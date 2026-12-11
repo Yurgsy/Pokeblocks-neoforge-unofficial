@@ -11,14 +11,8 @@ import dev.mrshawn.pokeblocks.client.renderer.atlas.DollTextureAtlas;
 import dev.mrshawn.pokeblocks.compendium.ClientCompendiumSync;
 import dev.mrshawn.pokeblocks.compendium.CompendiumSyncPayloads;
 import dev.mrshawn.pokeblocks.integration.trinkets.TrinketsIntegration;
-import dev.mrshawn.pokeblocks.phone.ClientDigSites;
-import dev.mrshawn.pokeblocks.phone.PhonePayloads;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ClientPackSync;
 import dev.mrshawn.pokeblocks.resourcepack.sync.PackSyncPayloads;
-import dev.mrshawn.pokeblocks.trapped.ClientTrappedDollTimers;
-import dev.mrshawn.pokeblocks.trapped.TrappedDollPayloads;
-import dev.mrshawn.pokeblocks.trapped.surgery.DollSurgery;
-import dev.mrshawn.pokeblocks.trapped.surgery.SurgeryPayloads;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
@@ -73,22 +67,6 @@ public final class PokeblocksFabricClient implements ClientModInitializer {
         // Compendium progress snapshots fill in the collection screens' silhouettes.
         ClientPlayNetworking.registerGlobalReceiver(CompendiumSyncPayloads.ProgressPayload.TYPE, (payload, context) ->
                 ClientCompendiumSync.handleProgress(payload.data()));
-
-        // Pokedoll Phone: dig-site markers down, the call answer back up.
-        ClientPlayNetworking.registerGlobalReceiver(PhonePayloads.DigSitesPayload.TYPE, (payload, context) ->
-                ClientDigSites.handleDigSites(payload.data()));
-        ClientDigSites.setResponseSender(data ->
-                ClientPlayNetworking.send(new PhonePayloads.CallResponsePayload(data)));
-
-        // Trapped dolls: timer snapshots drive the countdown above other players' heads. (The
-        // wearer's own HUD countdown is a common Gui mixin — no per-loader hook needed.)
-        ClientPlayNetworking.registerGlobalReceiver(TrappedDollPayloads.TimersPayload.TYPE, (payload, context) ->
-                ClientTrappedDollTimers.handleTimers(payload.data()));
-
-        // Doll surgery: the server opens the minigame, we report how it went.
-        ClientPlayNetworking.registerGlobalReceiver(SurgeryPayloads.StartPayload.TYPE, (payload, context) ->
-                DollSurgery.handleStartOnClient(payload));
-        DollSurgery.setResultSender(ClientPlayNetworking::send);
 
         for (PokeblocksFabricAddon addon : PokeblocksAddons.load(PokeblocksFabricAddon.class)) {
             addon.onInitializeClient();

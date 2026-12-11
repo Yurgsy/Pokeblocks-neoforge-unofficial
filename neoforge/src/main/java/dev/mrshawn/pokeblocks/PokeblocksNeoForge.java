@@ -7,22 +7,12 @@ import dev.mrshawn.pokeblocks.compendium.ClientCompendiumSync;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
 import dev.mrshawn.pokeblocks.compendium.CompendiumSyncPayloads;
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
-import dev.mrshawn.pokeblocks.entity.custom.FigurineEntity;
 import dev.mrshawn.pokeblocks.interaction.PokeblocksDispenseBehaviors;
 import dev.mrshawn.pokeblocks.item.loot.LootInjector;
-import dev.mrshawn.pokeblocks.phone.ClientDigSites;
-import dev.mrshawn.pokeblocks.phone.PhoneCalls;
-import dev.mrshawn.pokeblocks.phone.PhonePayloads;
-import dev.mrshawn.pokeblocks.registry.EntityRegistry;
 import dev.mrshawn.pokeblocks.resourcepack.CustomPackManager;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ClientPackSync;
 import dev.mrshawn.pokeblocks.resourcepack.sync.PackSyncPayloads;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ServerPackSync;
-import dev.mrshawn.pokeblocks.trapped.ClientTrappedDollTimers;
-import dev.mrshawn.pokeblocks.trapped.TrappedDollCountdown;
-import dev.mrshawn.pokeblocks.trapped.TrappedDollPayloads;
-import dev.mrshawn.pokeblocks.trapped.surgery.DollSurgery;
-import dev.mrshawn.pokeblocks.trapped.surgery.SurgeryPayloads;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -43,7 +33,6 @@ import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -84,10 +73,6 @@ public final class PokeblocksNeoForge {
 		modEventBus.addListener((FMLCommonSetupEvent event) ->
 				event.enqueueWork(PokeblocksDispenseBehaviors::register));
 
-		// Living entities need an attribute map before they can be constructed.
-		modEventBus.addListener((EntityAttributeCreationEvent event) ->
-				event.put(EntityRegistry.FIGURINE_ENTITY.get(), FigurineEntity.createAttributes().build()));
-
 		modEventBus.addListener(this::registerPayloads);
 		// Delta-pack handshake bridges. The payloads are optional, so a remote side without them
 		// (older Pokeblocks) still connects; hasChannel() gates the manifest send per player.
@@ -99,18 +84,6 @@ public final class PokeblocksNeoForge {
 		CompendiumProgressTracker.setNetworkBridge(
 				player -> player.connection.hasChannel(CompendiumSyncPayloads.ProgressPayload.TYPE),
 				(player, data) -> PacketDistributor.sendToPlayer(player, new CompendiumSyncPayloads.ProgressPayload(data)));
-		PhoneCalls.setNetworkBridge(
-				player -> player.connection.hasChannel(PhonePayloads.DigSitesPayload.TYPE),
-				(player, data) -> PacketDistributor.sendToPlayer(player, new PhonePayloads.DigSitesPayload(data)));
-		ClientDigSites.setResponseSender(data ->
-				PacketDistributor.sendToServer(new PhonePayloads.CallResponsePayload(data)));
-		TrappedDollCountdown.setNetworkBridge(
-				player -> player.connection.hasChannel(TrappedDollPayloads.TimersPayload.TYPE),
-				(player, data) -> PacketDistributor.sendToPlayer(player, new TrappedDollPayloads.TimersPayload(data)));
-		DollSurgery.setNetworkBridge(
-				player -> player.connection.hasChannel(SurgeryPayloads.StartPayload.TYPE),
-				PacketDistributor::sendToPlayer);
-		DollSurgery.setResultSender(payload -> PacketDistributor.sendToServer(payload));
 		for (PokeblocksNeoForgeAddon addon : PokeblocksAddons.load(PokeblocksNeoForgeAddon.class)) {
 			addon.onConstruct(modEventBus);
 		}
@@ -130,27 +103,6 @@ public final class PokeblocksNeoForge {
 				});
 		registrar.playToClient(CompendiumSyncPayloads.ProgressPayload.TYPE, CompendiumSyncPayloads.ProgressPayload.CODEC,
 				(payload, context) -> ClientCompendiumSync.handleProgress(payload.data()));
-		// Pokedoll Phone: dig-site sync down, call answers up. Optional like the rest.
-		registrar.playToClient(PhonePayloads.DigSitesPayload.TYPE, PhonePayloads.DigSitesPayload.CODEC,
-				(payload, context) -> ClientDigSites.handleDigSites(payload.data()));
-		registrar.playToServer(PhonePayloads.CallResponsePayload.TYPE, PhonePayloads.CallResponsePayload.CODEC,
-				(payload, context) -> {
-					if (context.player() instanceof ServerPlayer player) {
-						PhoneCalls.handleCallResponse(player.getServer(), player, payload.data());
-					}
-				});
-		// Trapped-doll countdown broadcast (S2C only), driving the overhead timers.
-		registrar.playToClient(TrappedDollPayloads.TimersPayload.TYPE, TrappedDollPayloads.TimersPayload.CODEC,
-				(payload, context) -> ClientTrappedDollTimers.handleTimers(payload.data()));
-		// Doll surgery (trapped-doll crafting minigame): open down, outcome up.
-		registrar.playToClient(SurgeryPayloads.StartPayload.TYPE, SurgeryPayloads.StartPayload.CODEC,
-				(payload, context) -> DollSurgery.handleStartOnClient(payload));
-		registrar.playToServer(SurgeryPayloads.ResultPayload.TYPE, SurgeryPayloads.ResultPayload.CODEC,
-				(payload, context) -> {
-					if (context.player() instanceof ServerPlayer player) {
-						DollSurgery.handleResult(player, payload.token(), payload.outcome());
-					}
-				});
 	}
 
 	@SubscribeEvent

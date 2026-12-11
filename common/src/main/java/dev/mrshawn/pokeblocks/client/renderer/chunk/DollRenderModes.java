@@ -3,18 +3,17 @@ package dev.mrshawn.pokeblocks.client.renderer.chunk;
 import dev.mrshawn.pokeblocks.block.entity.DollRenderMode;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.client.PokeblocksClientConfig;
-import dev.mrshawn.pokeblocks.client.laser.ActiveLaserDots;
 import dev.mrshawn.pokeblocks.client.screen.CompendiumScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 /**
  * Decides, per placed pokedoll on the client, whether it is drawn by the chunk mesh
@@ -23,9 +22,8 @@ import java.util.Map;
  * <p>
  * A doll is live while anything about it is in motion or render-time: its model's idle animation moves,
  * it is gigantic (reaches past its section, see {@code CullAwareGeoBlockRenderer}), it is squishing (held
- * for {@link #HOLD_TICKS} after the last click so rapid squeaking re-meshes once, not per click), the
- * compendium is open (dolls turn toward the camera), or a laser dot is near (dolls turn to the dot; held
- * {@link #HOLD_TICKS} after the dot leaves so the renderer can ease back). Everything else is baked.
+ * for {@link #HOLD_TICKS} after the last click so rapid squeaking re-meshes once, not per click), or the
+ * compendium is open (dolls turn toward the camera). Everything else is baked.
  * <p>
  * Runs once per client tick over every tracked doll (block entities register themselves via
  * {@link PokedollBlockEntity#setClientRenderHooks} when they get a client level): a handful of field
@@ -37,20 +35,13 @@ public final class DollRenderModes {
 
 	private DollRenderModes() {}
 
-	/** Ticks a doll stays live after its last squish / last nearby laser dot. */
+	/** Ticks a doll stays live after its last squish. */
 	public static final long HOLD_TICKS = 40;
 
-	/** {@code PokedollBlockRenderer.LASER_RADIUS} plus a margin, so the live renderer sees the dot first. */
-	private static final double LASER_RADIUS = 8.0 + 1.0;
-
-	private static final class Tracked {
-		long lastLaserTick = Long.MIN_VALUE;
-	}
-
-	private static final Map<PokedollBlockEntity, Tracked> DOLLS = new IdentityHashMap<>();
+	private static final Set<PokedollBlockEntity> DOLLS = Collections.newSetFromMap(new IdentityHashMap<>());
 
 	public static void track(PokedollBlockEntity doll) {
-		DOLLS.putIfAbsent(doll, new Tracked());
+		DOLLS.add(doll);
 	}
 
 	public static void untrack(PokedollBlockEntity doll) {
@@ -80,18 +71,6 @@ public final class DollRenderModes {
 		long squish = doll.squishStartTick();
 		if (squish >= 0 && now - squish <= HOLD_TICKS) return DollRenderMode.LIVE;
 		if (CompendiumScreen.isOpen()) return DollRenderMode.LIVE;
-
-		Tracked tracked = DOLLS.get(doll);
-		if (ActiveLaserDots.hasAny()) {
-			Vec3 dot = ActiveLaserDots.nearestWithin(Vec3.atCenterOf(doll.getBlockPos()), LASER_RADIUS);
-			if (dot != null) {
-				if (tracked != null) tracked.lastLaserTick = now;
-				return DollRenderMode.LIVE;
-			}
-		}
-		if (tracked != null && tracked.lastLaserTick != Long.MIN_VALUE && now - tracked.lastLaserTick <= HOLD_TICKS) {
-			return DollRenderMode.LIVE;
-		}
 		return DollRenderMode.BAKED;
 	}
 
@@ -103,7 +82,7 @@ public final class DollRenderModes {
 		}
 		if (DOLLS.isEmpty()) return;
 		// Copy: applyClientRenderMode never mutates DOLLS, but keep the iteration independent of callbacks.
-		List<PokedollBlockEntity> dolls = new ArrayList<>(DOLLS.keySet());
+		List<PokedollBlockEntity> dolls = new ArrayList<>(DOLLS);
 		for (PokedollBlockEntity doll : dolls) {
 			if (doll.isRemoved() || doll.getLevel() != mc.level) {
 				DOLLS.remove(doll);
@@ -118,7 +97,7 @@ public final class DollRenderModes {
 	 * re-decide every doll now rather than one tick later. Vanilla re-renders all sections on reload anyway.
 	 */
 	public static void onResourceReload() {
-		for (PokedollBlockEntity doll : new ArrayList<>(DOLLS.keySet())) {
+		for (PokedollBlockEntity doll : new ArrayList<>(DOLLS)) {
 			if (!doll.isRemoved()) doll.applyClientRenderMode(evaluate(doll));
 		}
 	}

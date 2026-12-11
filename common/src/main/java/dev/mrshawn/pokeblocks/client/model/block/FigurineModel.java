@@ -4,7 +4,7 @@ import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.block.FigurinePose;
 import dev.mrshawn.pokeblocks.block.entity.custom.FigurineBlockEntity;
 import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
-import dev.mrshawn.pokeblocks.client.model.entity.FigurineEntityModel;
+import dev.mrshawn.pokeblocks.client.model.entity.FigureBoneNames;
 import dev.mrshawn.pokeblocks.client.renderer.PokeblocksRenderTypes;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import net.minecraft.client.Minecraft;
@@ -20,7 +20,7 @@ public class FigurineModel extends DefaultedBlockGeoModel<FigurineBlockEntity> {
 
     // Frozen boxless-doll pose angles (radians) for models with REAL sided limb bones — the
     // bone-level counterpart of FigurineBlockRenderer's cube-level pose (which only covers rigid
-    // one-bone figures). Values sample FigurineEntityModel's live amplitudes at a natural point.
+    // one-bone figures).
     private static final float POSE_SIT_LEG_FOLD = 1.4f;
     private static final float POSE_SIT_SINK_LEGGED_PIXELS = 2.0f;
     private static final float POSE_WALK_LEG = 0.6f;
@@ -89,11 +89,11 @@ public class FigurineModel extends DefaultedBlockGeoModel<FigurineBlockEntity> {
         for (GeoBone bone : getAnimationProcessor().getRegisteredBones()) {
             String name = bone.getName();
             if (ModSettings.FIGURINE_BOX_BONE.equals(name)) continue;
-            if (!FigurineEntityModel.isLimb(name) || !FigurineEntityModel.hasSide(name)) continue;
+            if (!FigureBoneNames.isLimb(name) || !FigureBoneNames.hasSide(name)) continue;
             if (hasSidedLimbAncestor(bone)) continue;
 
-            boolean left = FigurineEntityModel.isLeft(name);
-            boolean arm = FigurineEntityModel.isArm(name);
+            boolean left = FigureBoneNames.isLeft(name);
+            boolean arm = FigureBoneNames.isArm(name);
             if (!arm) {
                 hasSidedLegBones = true;
             }
@@ -122,8 +122,8 @@ public class FigurineModel extends DefaultedBlockGeoModel<FigurineBlockEntity> {
         }
 
         if (wroteAny) {
-            // Same marker hygiene as FigurineEntityModel#clearSharedBoneMarkers: the baked model is
-            // shared with the figurine item and entity renderers — a left-set marker would make
+            // Marker hygiene: the baked model is shared with the figurine item renderer — a left-set
+            // marker would make
             // their reset-to-default pass skip the bone and inherit this doll's pose.
             for (GeoBone bone : getAnimationProcessor().getRegisteredBones()) {
                 bone.resetStateChanges();
@@ -133,7 +133,7 @@ public class FigurineModel extends DefaultedBlockGeoModel<FigurineBlockEntity> {
 
     private static boolean hasSidedLimbAncestor(GeoBone bone) {
         for (GeoBone parent = bone.getParent(); parent != null; parent = parent.getParent()) {
-            if (FigurineEntityModel.isLimb(parent.getName()) && FigurineEntityModel.hasSide(parent.getName())) {
+            if (FigureBoneNames.isLimb(parent.getName()) && FigureBoneNames.hasSide(parent.getName())) {
                 return true;
             }
         }

@@ -69,7 +69,7 @@ public class CullAwareGeoBlockRenderer<T extends BlockEntity & GeoAnimatable & D
 
 	/**
 	 * Extra blocks around the geo hitbox for culling: covers the strict box's conservative
-	 * undershoot, the squish animation, and compendium/laser turning of asymmetric models
+	 * undershoot, the squish animation, and compendium turning of asymmetric models
 	 * (worst case, a gigantic doll's footprint diagonal swings ~0.95 blocks past its box).
 	 */
 	private static final double CULL_MARGIN = 1.0;

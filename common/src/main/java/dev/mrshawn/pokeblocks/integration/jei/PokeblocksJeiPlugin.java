@@ -1,14 +1,10 @@
 package dev.mrshawn.pokeblocks.integration.jei;
 
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
-import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.recipe.GiganticDollRecipe;
 import dev.mrshawn.pokeblocks.recipe.HiddenFromRecipeViewers;
-import dev.mrshawn.pokeblocks.recipe.LaserPointerDyeRecipe;
 import dev.mrshawn.pokeblocks.recipe.PokeblocksShapedRecipe;
-import dev.mrshawn.pokeblocks.recipe.PokedollPhoneRecipe;
 import dev.mrshawn.pokeblocks.recipe.ThrowableDollRecipe;
-import dev.mrshawn.pokeblocks.recipe.TrappedDollRecipe;
 import dev.mrshawn.pokeblocks.registry.DecorativeRegistry;
 import dev.mrshawn.pokeblocks.registry.ItemRegistry;
 import mezz.jei.api.IModPlugin;
@@ -80,9 +76,6 @@ public final class PokeblocksJeiPlugin implements IModPlugin {
 		crafting.addExtension(PokeblocksShapedRecipe.class, new PokeblocksShapedRecipeExtension());
 		crafting.addExtension(GiganticDollRecipe.class, new GiganticDollRecipeExtension(catalog));
 		crafting.addExtension(ThrowableDollRecipe.class, DollTransformRecipeExtension.throwable(catalog));
-		crafting.addExtension(TrappedDollRecipe.class, DollTransformRecipeExtension.trapped(catalog));
-		crafting.addExtension(PokedollPhoneRecipe.class, new PokedollPhoneRecipeExtension(catalog));
-		crafting.addExtension(LaserPointerDyeRecipe.class, new LaserPointerDyeRecipeExtension());
 	}
 
 	@Override
@@ -96,14 +89,10 @@ public final class PokeblocksJeiPlugin implements IModPlugin {
 			PokeblocksCommon.LOGGER.warn("[JEI] No client level while registering recipes; Pokeblocks recipes will be missing");
 			return;
 		}
-		boolean showIncomplete = PokeblocksConfig.isShowIncompleteItems();
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
 		for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
 			CraftingRecipe recipe = holder.value();
 			if (!isPokeblocksRecipe(recipe) || recipe instanceof HiddenFromRecipeViewers) continue;
-			// The laser pointer is an incomplete feature hidden from the creative tabs unless opted in;
-			// keep its recipe hidden under the same switch.
-			if (recipe instanceof LaserPointerDyeRecipe && !showIncomplete) continue;
 			recipes.add(holder);
 		}
 		registration.addRecipes(RecipeTypes.CRAFTING, recipes);
@@ -129,9 +118,6 @@ public final class PokeblocksJeiPlugin implements IModPlugin {
 	static boolean isPokeblocksRecipe(CraftingRecipe recipe) {
 		return recipe instanceof PokeblocksShapedRecipe
 				|| recipe instanceof GiganticDollRecipe
-				|| recipe instanceof ThrowableDollRecipe
-				|| recipe instanceof TrappedDollRecipe
-				|| recipe instanceof PokedollPhoneRecipe
-				|| recipe instanceof LaserPointerDyeRecipe;
+				|| recipe instanceof ThrowableDollRecipe;
 	}
 }

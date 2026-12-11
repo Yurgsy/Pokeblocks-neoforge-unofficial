@@ -20,7 +20,6 @@ import java.util.List;
  * required; the gating and tooltip are applied generically by the call sites.
  */
 public interface IncompleteFeatureItem {
-
 	/**
 	 * Appends the standard "incomplete feature" warning lines to a tooltip. Call this from the item's
 	 * {@code appendHoverText} so every flagged item presents the same notice.

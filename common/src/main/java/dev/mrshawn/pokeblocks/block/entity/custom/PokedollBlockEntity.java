@@ -4,7 +4,6 @@ import dev.mrshawn.pokeblocks.block.entity.DollBlockEntity;
 import dev.mrshawn.pokeblocks.block.entity.DollRenderMode;
 import dev.mrshawn.pokeblocks.block.entity.DollRenderSnapshot;
 import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
-import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
@@ -57,34 +56,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	private int squeakIndex = -1;
 	/** Wrap point for {@link #squeakIndex}; a power of two so power-of-two frame counts keep cycling cleanly. */
 	private static final int SQUEAK_INDEX_WRAP = 1 << 16;
-	// Number of rapid clicks required to break the doll.
-	public static final int BREAK_CLICK_THRESHOLD = 9;
-	// Time window in ticks within which clicks count as "rapid" (1.5 seconds).
-	public static final long RAPID_CLICK_WINDOW_TICKS = 30;
-	// Tracks rapid click count (server-side only, not persisted).
-	private int rapidClickCount = 0;
-	// Game time of the first click in the current rapid-click window.
-	private long rapidClickWindowStart = -1;
-
-	/** Whether this doll has been waxed with honeycomb. */
-	private boolean waxed = false;
-
-	/**
-	 * Whether this doll was placed from a trapped stack (see
-	 * {@link dev.mrshawn.pokeblocks.item.TrappedDolls}): popping it explodes instead of dropping
-	 * wool, and mining it returns the trapped doll. Server-side only — deliberately absent from
-	 * {@link #getUpdateTag} and {@link #saveToItem}'s canonical identity tag, so clients (and
-	 * client-side mods) can't sniff a placed trap and the armed state rides drops/pick-block as
-	 * the {@code custom_data} marker instead ({@code PokedollBlock#getDrops}).
-	 */
-	private boolean trapped = false;
-
-	/**
-	 * Item id of the explosive this trapped doll was packed with ({@code TrappedDolls#KEY_EXPLOSIVE}),
-	 * or null for vanilla TNT. Server-side only, like {@link #trapped}.
-	 */
-	@org.jetbrains.annotations.Nullable
-	private net.minecraft.resources.ResourceLocation trappedExplosive = null;
 
 	// --- Render path (see DollRenderMode) ---------------------------------------------------------
 
@@ -261,40 +232,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		return getFlag(ModelFlag.GIGANTIC);
 	}
 
-	// --- Wax ---
-
-	public boolean isWaxed() {
-		return waxed;
-	}
-
-	public void setWaxed(boolean waxed) {
-		this.waxed = waxed;
-		syncToClient();
-	}
-
-	// --- Trapped ---
-
-	public boolean isTrapped() {
-		return trapped;
-	}
-
-	public void setTrapped(boolean trapped) {
-		setTrapped(trapped, null);
-	}
-
-	/** Arms (or disarms) the doll, remembering the explosive it was packed with (null = vanilla TNT). */
-	public void setTrapped(boolean trapped, @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceLocation explosive) {
-		this.trapped = trapped;
-		this.trappedExplosive = trapped ? explosive : null;
-		setChanged();
-	}
-
-	/** The explosive this trapped doll was packed with, or null for vanilla TNT. */
-	@org.jetbrains.annotations.Nullable
-	public net.minecraft.resources.ResourceLocation getTrappedExplosive() {
-		return trappedExplosive;
-	}
-
 	// --- Squish animation ---
 
 	public void triggerSquish() {
@@ -349,61 +286,13 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		return 1.0f / xzScale;
 	}
 
-	// --- Rapid click tracking ---
-
-	/**
-	 * Records a click and returns true if the doll should break.
-	 * Waxed dolls and dolls with popping disabled never break from clicking.
-	 */
-	public boolean recordClick() {
-		if (waxed || level == null) return false;
-		if (!PokeblocksConfig.isDollPoppingEnabled()) return false;
-
-		long now = level.getGameTime();
-
-		if (rapidClickWindowStart < 0 || (now - rapidClickWindowStart) > RAPID_CLICK_WINDOW_TICKS) {
-			rapidClickCount = 0;
-			rapidClickWindowStart = now;
-		}
-
-		rapidClickCount++;
-
-		return rapidClickCount >= BREAK_CLICK_THRESHOLD;
-	}
-
-	/**
-	 * Returns the current rapid click count (for particle effects on waxed dolls).
-	 */
-	public int getRapidClickCount() {
-		if (level == null) return 0;
-		long now = level.getGameTime();
-		if (rapidClickWindowStart < 0 || (now - rapidClickWindowStart) > RAPID_CLICK_WINDOW_TICKS) {
-			return 0;
-		}
-		return rapidClickCount;
-	}
-
-	/**
-	 * Increments the click counter without checking break threshold.
-	 * Used for waxed dolls to track spam clicking for particle effects.
-	 */
-	public void recordClickForParticles() {
-		if (level == null) return;
-		long now = level.getGameTime();
-		if (rapidClickWindowStart < 0 || (now - rapidClickWindowStart) > RAPID_CLICK_WINDOW_TICKS) {
-			rapidClickCount = 0;
-			rapidClickWindowStart = now;
-		}
-		rapidClickCount++;
-	}
-
 	/**
 	 * Called during ctrl+middle-click to write block entity data onto the picked item.
 	 * Writes only the pokemon name and active flags — the same minimal tag that
 	 * {@link dev.mrshawn.pokeblocks.item.custom.PokedollItem#createPokedoll} writes —
 	 * so that ctrl+pick produces an identical ItemStack to regular pick, and all dolls
 	 * with the same pokemon and flags stack together regardless of how they were obtained.
-	 * Transient state (squish tick, click counts, wax) is intentionally excluded.
+	 * Transient state (squish tick, squeak index) is intentionally excluded.
 	 */
 	@Override
 	public void saveToItem(ItemStack stack, HolderLookup.Provider registries) {
@@ -432,13 +321,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		}
 		tag.putLong("squishStartTick", this.squishStartTick);
 		tag.putInt("squeakIndex", this.squeakIndex);
-		tag.putBoolean("waxed", this.waxed);
-		if (this.trapped) {
-			tag.putBoolean("trapped", true);
-			if (this.trappedExplosive != null) {
-				tag.putString("trappedWith", this.trappedExplosive.toString());
-			}
-		}
 	}
 
 	@Override
@@ -462,15 +344,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		if (tag.contains("squeakIndex")) {
 			this.squeakIndex = tag.getInt("squeakIndex");
 		}
-		if (tag.contains("waxed")) {
-			this.waxed = tag.getBoolean("waxed");
-		}
-		if (tag.contains("trapped")) {
-			this.trapped = tag.getBoolean("trapped");
-			this.trappedExplosive = this.trapped && tag.contains("trappedWith")
-					? net.minecraft.resources.ResourceLocation.tryParse(tag.getString("trappedWith"))
-					: null;
-		}
 		refreshClientRender();
 	}
 
@@ -483,7 +356,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		}
 		tag.putLong("squishStartTick", this.squishStartTick);
 		tag.putInt("squeakIndex", this.squeakIndex);
-		tag.putBoolean("waxed", this.waxed);
 		return tag;
 	}
 

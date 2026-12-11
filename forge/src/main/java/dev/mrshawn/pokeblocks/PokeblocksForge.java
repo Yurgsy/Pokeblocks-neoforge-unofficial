@@ -7,22 +7,12 @@ import dev.mrshawn.pokeblocks.compendium.ClientCompendiumSync;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
 import dev.mrshawn.pokeblocks.compendium.CompendiumSyncPayloads;
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
-import dev.mrshawn.pokeblocks.entity.custom.FigurineEntity;
 import dev.mrshawn.pokeblocks.interaction.PokeblocksDispenseBehaviors;
 import dev.mrshawn.pokeblocks.item.loot.LootInjector;
-import dev.mrshawn.pokeblocks.phone.ClientDigSites;
-import dev.mrshawn.pokeblocks.phone.PhoneCalls;
-import dev.mrshawn.pokeblocks.phone.PhonePayloads;
-import dev.mrshawn.pokeblocks.registry.EntityRegistry;
 import dev.mrshawn.pokeblocks.resourcepack.CustomPackManager;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ClientPackSync;
 import dev.mrshawn.pokeblocks.resourcepack.sync.PackSyncPayloads;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ServerPackSync;
-import dev.mrshawn.pokeblocks.trapped.ClientTrappedDollTimers;
-import dev.mrshawn.pokeblocks.trapped.TrappedDollCountdown;
-import dev.mrshawn.pokeblocks.trapped.TrappedDollPayloads;
-import dev.mrshawn.pokeblocks.trapped.surgery.DollSurgery;
-import dev.mrshawn.pokeblocks.trapped.surgery.SurgeryPayloads;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -41,7 +31,6 @@ import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.LootTableLoadEvent;
 import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
 import net.minecraftforge.event.server.ServerStartedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -89,36 +78,6 @@ public final class PokeblocksForge {
 					.play();
 	public static Channel<CustomPacketPayload> COMPENDIUM_SYNC_CHANNEL;
 
-	// Pokedoll Phone traffic (dig-site sync + call answers) gets its own optional channel for the
-	// same reason the compendium did: older clients negotiate the existing channels by member list,
-	// so new payloads must never be appended to them.
-	private static final PayloadProtocol<RegistryFriendlyByteBuf, CustomPacketPayload> PHONE_SYNC_BUILDER =
-			ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(PokeblocksCommon.MOD_ID, "phone_sync"))
-					.networkProtocolVersion(1)
-					.optional()
-					.payloadChannel()
-					.play();
-	public static Channel<CustomPacketPayload> PHONE_SYNC_CHANNEL;
-
-	// Trapped-doll countdown broadcast (clientbound only) — again its own optional channel so the
-	// member lists of the already-shipped channels stay untouched for older clients.
-	private static final PayloadProtocol<RegistryFriendlyByteBuf, CustomPacketPayload> TRAPPED_SYNC_BUILDER =
-			ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(PokeblocksCommon.MOD_ID, "trapped_sync"))
-					.networkProtocolVersion(1)
-					.optional()
-					.payloadChannel()
-					.play();
-	public static Channel<CustomPacketPayload> TRAPPED_SYNC_CHANNEL;
-
-	// Doll surgery (the trapped-doll crafting minigame) — its own optional channel, same reasoning.
-	private static final PayloadProtocol<RegistryFriendlyByteBuf, CustomPacketPayload> SURGERY_SYNC_BUILDER =
-			ChannelBuilder.named(ResourceLocation.fromNamespaceAndPath(PokeblocksCommon.MOD_ID, "surgery_sync"))
-					.networkProtocolVersion(1)
-					.optional()
-					.payloadChannel()
-					.play();
-	public static Channel<CustomPacketPayload> SURGERY_SYNC_CHANNEL;
-
 	/**
 	 * Adapts a payload codec written against {@link net.minecraft.network.FriendlyByteBuf} to the
 	 * {@link RegistryFriendlyByteBuf} the Forge payload channel is parameterized with. Safe because
@@ -150,10 +109,6 @@ public final class PokeblocksForge {
 		// supplier only resolves after the registry events; enqueueWork puts us on the main thread.
 		modEventBus.addListener((FMLCommonSetupEvent event) ->
 				event.enqueueWork(PokeblocksDispenseBehaviors::register));
-
-		// Living entities need an attribute map before they can be constructed.
-		modEventBus.addListener((EntityAttributeCreationEvent event) ->
-				event.put(EntityRegistry.FIGURINE_ENTITY.get(), FigurineEntity.createAttributes().build()));
 
 		PokeblocksConfig.initialize(FMLPaths.GAMEDIR.get());
 		CustomPackManager.registerCustomAssets(FMLPaths.GAMEDIR.get());
@@ -190,63 +145,6 @@ public final class PokeblocksForge {
 		CompendiumProgressTracker.setNetworkBridge(
 				player -> COMPENDIUM_SYNC_CHANNEL.isRemotePresent(player.connection.getConnection()),
 				(player, data) -> COMPENDIUM_SYNC_CHANNEL.send(new CompendiumSyncPayloads.ProgressPayload(data), PacketDistributor.PLAYER.with(player)));
-
-		PHONE_SYNC_BUILDER.clientbound().addMain(PhonePayloads.DigSitesPayload.TYPE,
-				regCodec(PhonePayloads.DigSitesPayload.CODEC),
-				(payload, context) -> {
-					ClientDigSites.handleDigSites(payload.data());
-					context.setPacketHandled(true);
-				});
-		PHONE_SYNC_BUILDER.serverbound().addMain(PhonePayloads.CallResponsePayload.TYPE,
-				regCodec(PhonePayloads.CallResponsePayload.CODEC),
-				(payload, context) -> {
-					ServerPlayer sender = context.getSender();
-					if (sender != null) {
-						PhoneCalls.handleCallResponse(sender.getServer(), sender, payload.data());
-					}
-					context.setPacketHandled(true);
-				});
-		PHONE_SYNC_CHANNEL = PHONE_SYNC_BUILDER.bidirectional().build();
-
-		PhoneCalls.setNetworkBridge(
-				player -> PHONE_SYNC_CHANNEL.isRemotePresent(player.connection.getConnection()),
-				(player, data) -> PHONE_SYNC_CHANNEL.send(new PhonePayloads.DigSitesPayload(data), PacketDistributor.PLAYER.with(player)));
-		ClientDigSites.setResponseSender(data ->
-				PHONE_SYNC_CHANNEL.send(new PhonePayloads.CallResponsePayload(data), PacketDistributor.SERVER.noArg()));
-
-		TRAPPED_SYNC_BUILDER.clientbound().addMain(TrappedDollPayloads.TimersPayload.TYPE,
-				regCodec(TrappedDollPayloads.TimersPayload.CODEC),
-				(payload, context) -> {
-					ClientTrappedDollTimers.handleTimers(payload.data());
-					context.setPacketHandled(true);
-				});
-		TRAPPED_SYNC_CHANNEL = TRAPPED_SYNC_BUILDER.bidirectional().build();
-
-		TrappedDollCountdown.setNetworkBridge(
-				player -> TRAPPED_SYNC_CHANNEL.isRemotePresent(player.connection.getConnection()),
-				(player, data) -> TRAPPED_SYNC_CHANNEL.send(new TrappedDollPayloads.TimersPayload(data), PacketDistributor.PLAYER.with(player)));
-
-		SURGERY_SYNC_BUILDER.clientbound().addMain(SurgeryPayloads.StartPayload.TYPE,
-				SurgeryPayloads.StartPayload.CODEC,
-				(payload, context) -> {
-					DollSurgery.handleStartOnClient(payload);
-					context.setPacketHandled(true);
-				});
-		SURGERY_SYNC_BUILDER.serverbound().addMain(SurgeryPayloads.ResultPayload.TYPE,
-				regCodec(SurgeryPayloads.ResultPayload.CODEC),
-				(payload, context) -> {
-					ServerPlayer sender = context.getSender();
-					if (sender != null) {
-						DollSurgery.handleResult(sender, payload.token(), payload.outcome());
-					}
-					context.setPacketHandled(true);
-				});
-		SURGERY_SYNC_CHANNEL = SURGERY_SYNC_BUILDER.bidirectional().build();
-
-		DollSurgery.setNetworkBridge(
-				player -> SURGERY_SYNC_CHANNEL.isRemotePresent(player.connection.getConnection()),
-				(player, payload) -> SURGERY_SYNC_CHANNEL.send(payload, PacketDistributor.PLAYER.with(player)));
-		DollSurgery.setResultSender(payload -> SURGERY_SYNC_CHANNEL.send(payload, PacketDistributor.SERVER.noArg()));
 
 		for (PokeblocksForgeAddon addon : PokeblocksAddons.load(PokeblocksForgeAddon.class)) {
 			addon.onConstruct(modEventBus);

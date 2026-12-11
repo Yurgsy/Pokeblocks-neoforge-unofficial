@@ -38,10 +38,10 @@ import java.util.Set;
  *       {@code applin_basket, eiscue_head_pile, luvdisc_cushion, magikarp_fishbowl, pokemon_trophy}
  *       → {@code pokeblocks:<base>}, flags from the prefixes.</li>
  * </ul>
- * The legacy {@code pokeblock_*} cube blocks and the misc items (poke coin, vouchers, …) need no entry
- * here: they were re-added natively under their original ids ({@code PokeBlockRegistry},
- * {@code ItemRegistry.MISC_ITEMS}), so their ids are unchanged and load directly — {@link #migrate}
- * returns empty for them and the rename fixes leave them alone.
+ * The legacy {@code pokeblock_*} cube blocks need no entry here: they were re-added natively under
+ * their original ids ({@code PokeBlockRegistry}), so their ids are unchanged and load directly —
+ * {@link #migrate} returns empty for them and the rename fixes leave them alone. (The old misc items
+ * — poke coin, vouchers, … — were removed in this fork and have no target.)
  */
 public final class LegacyIdMigrator {
 

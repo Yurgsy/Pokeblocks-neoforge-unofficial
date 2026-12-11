@@ -41,16 +41,6 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	/** Sign-style rotation segment 0-15; only meaningful while {@link #boxless}. */
 	private int rotation16 = 0;
 
-	/**
-	 * Honeycomb seals the display box shut (see {@code FigurineBlock#useItemOn}): a waxed box can't be
-	 * sheared open to free its figurine. Deliberately block-only — it is persisted in world NBT and
-	 * synced to clients, but never written to the dropped/picked item ({@link #saveToItem}), so breaking
-	 * the box wipes the wax (a re-placed figurine starts un-waxed).
-	 */
-	private boolean waxed = false;
-	/** BE-only NBT key for {@link #waxed}; never appears on an item stack, unlike {@link PokeblocksItemData#KEY_BOXLESS}. */
-	private static final String TAG_WAXED = "waxed";
-
 	public FigurineBlockEntity(BlockPos pos, BlockState state) {
 		super(BlockEntityRegistry.FIGURINE_BLOCK_ENTITY.get(), pos, state);
 	}
@@ -110,16 +100,6 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		sync();
 	}
 
-	/** Whether honeycomb has sealed this box shut so shears can't free the figurine. */
-	public boolean isWaxed() {
-		return this.waxed;
-	}
-
-	public void setWaxed(boolean waxed) {
-		this.waxed = waxed;
-		sync();
-	}
-
 	public FigurinePose getPose() {
 		return this.pose;
 	}
@@ -158,7 +138,6 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		if (this.gigantic) activeFlags.add(ModelFlag.GIGANTIC);
 		// Boxless-ness survives the break→place round trip (a freed doll never regains its case);
 		// the pose deliberately doesn't — a re-placed doll stands, like the canonical-minimal rule.
-		// The wax (see #waxed) deliberately isn't written either: breaking the box wipes the honeycomb.
 		PokeblocksItemData.apply(stack, PokeblocksItemData.figurineTag(this.figurine, activeFlags, this.figurineFlags, this.boxless));
 	}
 
@@ -169,7 +148,6 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		tag.putBoolean("gigantic", this.gigantic);
 		writeFigurineFlags(tag);
 		writeBoxlessState(tag);
-		writeWaxState(tag);
 	}
 
 	@Override
@@ -189,7 +167,6 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		this.boxless = tag.getBoolean(PokeblocksItemData.KEY_BOXLESS);
 		this.pose = FigurinePose.byId(tag.getInt("pose"));
 		this.rotation16 = Math.floorMod(tag.getInt("rotation16"), 16);
-		this.waxed = tag.getBoolean(TAG_WAXED);
 	}
 
 	@Override
@@ -199,15 +176,7 @@ public class FigurineBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		tag.putBoolean("gigantic", this.gigantic);
 		writeFigurineFlags(tag);
 		writeBoxlessState(tag);
-		writeWaxState(tag);
 		return tag;
-	}
-
-	/** Wax state, synced to clients so shears/honeycomb interactions predict correctly (canonical-minimal). */
-	private void writeWaxState(CompoundTag tag) {
-		if (this.waxed) {
-			tag.putBoolean(TAG_WAXED, true);
-		}
 	}
 
 	/** Boxless doll state, written only when it deviates from the boxed default (canonical-minimal). */

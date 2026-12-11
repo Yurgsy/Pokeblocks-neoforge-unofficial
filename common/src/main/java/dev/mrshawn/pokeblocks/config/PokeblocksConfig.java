@@ -15,9 +15,6 @@ import java.util.regex.Pattern;
 
 public class PokeblocksConfig {
 
-	// [eastereggs]
-	private static boolean dollPoppingEnabled = true;
-
 	// [creative] — controls visibility of unfinished content in the creative menu.
 	private static boolean showIncompleteItems = false;
 
@@ -30,24 +27,6 @@ public class PokeblocksConfig {
 	private static String remotePackUrl = "";
 	private static String remotePackSha1 = "";
 	private static String selfHostAddress = "";
-
-	// [phone] — the Pokedoll Phone's ring cadence and dig-site quest shape.
-	private static boolean phoneEnabled = true;
-	private static int phoneAverageCallIntervalMinutes = 15;
-	private static int phoneRingSeconds = 30;
-	private static int phoneDigSites = 6;
-	private static int phoneSiteRadius = 32;
-	private static int phoneGuaranteedAttempts = 3;
-	private static int phoneDurability = 4;
-	private static int phoneDigSitesPerRarity = 1;
-	private static int phoneGuaranteedAttemptsPerRarity = 1;
-	private static float phoneLootDropChance = 0.03f;
-
-	// [trapped] — the doll-surgery minigame behind crafting trapped (explosive) dolls.
-	private static boolean surgeryMinigame = true;
-
-	// [figurine] — the walking figurine companion.
-	private static int figurineMemorialWanderRadius = 16;
 
 	// [loot]
 	private static float lootDropChance = 0.33f;
@@ -67,10 +46,6 @@ public class PokeblocksConfig {
 	private static final Set<String> hiddenConfigFiles = new LinkedHashSet<>();
 
 	private static Path configPath;
-
-	public static boolean isDollPoppingEnabled() {
-		return dollPoppingEnabled;
-	}
 
 	/**
 	 * Whether items flagged as incomplete (see {@link dev.mrshawn.pokeblocks.item.IncompleteFeatureItem})
@@ -120,84 +95,6 @@ public class PokeblocksConfig {
 	/** Optional host/IP to advertise in the self-hosted pack URL (e.g. a public address); blank = auto-detect. */
 	public static String getSelfHostAddress() {
 		return selfHostAddress;
-	}
-
-	/** Whether Pokedoll Phones ring at all (existing quests still resolve when off). */
-	public static boolean isPhoneEnabled() {
-		return phoneEnabled;
-	}
-
-	/** Average minutes between calls while a phone sits in an inventory. */
-	public static int getPhoneAverageCallIntervalMinutes() {
-		return phoneAverageCallIntervalMinutes;
-	}
-
-	/** How long a call rings before it counts as missed. */
-	public static int getPhoneRingSeconds() {
-		return phoneRingSeconds;
-	}
-
-	/** How many dig sites an accepted call scatters around the player. */
-	public static int getPhoneDigSites() {
-		return phoneDigSites;
-	}
-
-	/** Radius (blocks) around the player the dig sites spawn in. */
-	public static int getPhoneSiteRadius() {
-		return phoneSiteRadius;
-	}
-
-	/** The buried doll is guaranteed within this many fully-dug sites. */
-	public static int getPhoneGuaranteedAttempts() {
-		return phoneGuaranteedAttempts;
-	}
-
-	/**
-	 * How many calls a Pokedoll Phone can answer before it wears out: each accepted call costs one
-	 * durability point and the phone breaks when it hits zero. Applied to phones as they are crafted;
-	 * a value of 1 or more (defaults to 4).
-	 */
-	public static int getPhoneDurability() {
-		return phoneDurability;
-	}
-
-	/**
-	 * Chance (0.0–1.0) that an unattuned Pokedoll Phone shows up in a configured loot chest (the same
-	 * tables as the {@code [loot] loot_tables} list). 0 removes the phone from loot entirely.
-	 */
-	public static float getPhoneLootDropChance() {
-		return phoneLootDropChance;
-	}
-
-	/**
-	 * How far (blocks) a memorial-revived figurine wanders from its memorial doll. A figurine brought
-	 * back by placing its memorial doll stays tamed but no longer follows its owner — it roams around
-	 * the doll within this radius instead.
-	 */
-	public static int getFigurineMemorialWanderRadius() {
-		return figurineMemorialWanderRadius;
-	}
-
-	/**
-	 * Extra dig sites added per rarity tier of the phone's attuned doll (Common +0, Uncommon +1×, …
-	 * Gigantic +6×). 0 disables the scaling. Added on top of {@link #getPhoneDigSites()}.
-	 */
-	public static int getPhoneDigSitesPerRarity() {
-		return phoneDigSitesPerRarity;
-	}
-
-	/**
-	 * Extra guaranteed attempts added per rarity tier of the phone's attuned doll (same tier scale as
-	 * {@link #getPhoneDigSitesPerRarity()}). 0 disables the scaling. Added on top of
-	 * {@link #getPhoneGuaranteedAttempts()}.
-	 */
-	public static int getPhoneGuaranteedAttemptsPerRarity() {
-		return phoneGuaranteedAttemptsPerRarity;
-	}
-
-	/** Whether crafting a trapped doll opens the doll-surgery minigame (else it crafts instantly). */
-	public static boolean isSurgeryMinigame() {
-		return surgeryMinigame;
 	}
 
 	public static float getLootDropChance() {
@@ -274,7 +171,6 @@ public class PokeblocksConfig {
 
 	public static void reload() {
 		// Reset to defaults
-		dollPoppingEnabled = true;
 		showIncompleteItems = false;
 		kickOnDecline = true;
 		includeBuiltinAssets = true;
@@ -283,18 +179,6 @@ public class PokeblocksConfig {
 		remotePackUrl = "";
 		remotePackSha1 = "";
 		selfHostAddress = "";
-		phoneEnabled = true;
-		phoneAverageCallIntervalMinutes = 15;
-		phoneRingSeconds = 30;
-		phoneDigSites = 6;
-		phoneSiteRadius = 32;
-		phoneGuaranteedAttempts = 3;
-		phoneDurability = 4;
-		phoneDigSitesPerRarity = 1;
-		phoneGuaranteedAttemptsPerRarity = 1;
-		phoneLootDropChance = 0.03f;
-		figurineMemorialWanderRadius = 16;
-		surgeryMinigame = true;
 		lootDropChance = 0.33f;
 		lootTables.clear();
 		lootTableWildcards.clear();
@@ -343,11 +227,6 @@ public class PokeblocksConfig {
 				}
 
 				switch (currentCategory) {
-					case "eastereggs" -> {
-						if (key.equals("doll_popping_enabled")) {
-							dollPoppingEnabled = parseBoolean(value, true);
-						}
-					}
 					case "creative" -> {
 						if (key.equals("show_incomplete_items")) {
 							showIncompleteItems = parseBoolean(value, false);
@@ -362,30 +241,6 @@ public class PokeblocksConfig {
 							case "remote_url" -> remotePackUrl = unquote(value);
 							case "remote_sha1" -> remotePackSha1 = unquote(value);
 							case "self_host_address" -> selfHostAddress = unquote(value);
-						}
-					}
-					case "figurine" -> {
-						if (key.equals("memorial_wander_radius")) {
-							figurineMemorialWanderRadius = parsePositiveInt(value, 16);
-						}
-					}
-					case "trapped" -> {
-						if (key.equals("surgery_minigame")) {
-							surgeryMinigame = parseBoolean(value, true);
-						}
-					}
-					case "phone" -> {
-						switch (key) {
-							case "enabled" -> phoneEnabled = parseBoolean(value, true);
-							case "average_call_interval_minutes" -> phoneAverageCallIntervalMinutes = parsePositiveInt(value, 15);
-							case "ring_seconds" -> phoneRingSeconds = parsePositiveInt(value, 30);
-							case "dig_sites" -> phoneDigSites = parsePositiveInt(value, 6);
-							case "site_radius" -> phoneSiteRadius = parsePositiveInt(value, 32);
-							case "guaranteed_attempts" -> phoneGuaranteedAttempts = parsePositiveInt(value, 3);
-							case "durability" -> phoneDurability = parsePositiveInt(value, 4);
-							case "dig_sites_per_rarity" -> phoneDigSitesPerRarity = parseNonNegativeInt(value, 1);
-							case "guaranteed_attempts_per_rarity" -> phoneGuaranteedAttemptsPerRarity = parseNonNegativeInt(value, 1);
-							case "loot_drop_chance" -> phoneLootDropChance = parseFloat(value, 0.03f);
 						}
 					}
 					case "loot" -> {
@@ -424,11 +279,11 @@ public class PokeblocksConfig {
 				}
 			}
 
-			PokeblocksLog.LOGGER.debug("Loaded config: doll_popping_enabled={}, kick_on_decline={}, include_builtin_assets={}, "
+			PokeblocksLog.LOGGER.debug("Loaded config: kick_on_decline={}, include_builtin_assets={}, "
 					+ "pack_distribution={}, remote_url_set={}, self_host_address={}, drop_chance={}, "
 					+ "loot_tables={}, loot_table_wildcards={}, excluded_flags={}, excluded_dolls={}, "
 					+ "config_update_mode={}, config_backup={}, frozen_config_files={}, shown_config_files={}, hidden_config_files={}",
-					dollPoppingEnabled, kickOnDecline, includeBuiltinAssets, packDistribution.token(), !remotePackUrl.isBlank(),
+					kickOnDecline, includeBuiltinAssets, packDistribution.token(), !remotePackUrl.isBlank(),
 					selfHostAddress.isBlank() ? "(auto)" : selfHostAddress, lootDropChance, lootTables, lootTableWildcards.size(),
 					excludedLootFlags, excludedLootDolls, configUpdateMode, configBackupBeforeUpdate, frozenConfigFiles,
 					shownConfigFiles, hiddenConfigFiles);
@@ -485,83 +340,12 @@ public class PokeblocksConfig {
 					"""
 					[
 					]"""),
-			new KeyDef("eastereggs", "doll_popping_enabled",
-					"# Whether dolls can \"pop\" (break into wool and string) when right-clicked too many times quickly.",
-					"true"),
 			new KeyDef("creative", "show_incomplete_items",
 					"""
-					# Whether items whose feature is still unfinished (the laser pointer, the doll compendium and
-					# the figurine compendium) appear in the creative menu. When false (default) they are hidden.
-					# When true they show up but carry a tooltip warning that the feature may not be fully working.""",
+					# Whether items whose feature is still unfinished appear in the creative menu. When false
+					# (default) they are hidden. When true they show up but carry a tooltip warning that the
+					# feature may not be fully working.""",
 					"false"),
-			new KeyDef("phone", "enabled",
-					"""
-					# Whether Pokedoll Phones ring at all. When false a phone never starts a new call;
-					# an already-active dig quest still finishes normally.""",
-					"true"),
-			new KeyDef("phone", "average_call_interval_minutes",
-					"""
-					# Roughly how many minutes pass, on average, between calls while a Pokedoll Phone sits
-					# in someone's inventory. Calls arrive randomly around this average.""",
-					"15"),
-			new KeyDef("phone", "ring_seconds",
-					"# How long an incoming call rings (and the phone buzzes) before it counts as missed.",
-					"30"),
-			new KeyDef("phone", "dig_sites",
-					"# How many dig sites an accepted call scatters around the player.",
-					"6"),
-			new KeyDef("phone", "site_radius",
-					"""
-					# Radius in blocks around the player that dig sites can appear in. Sites only spawn in
-					# open air above grass/dirt-type ground and never replace existing blocks.""",
-					"32"),
-			new KeyDef("phone", "guaranteed_attempts",
-					"""
-					# The buried doll is guaranteed to turn up within this many fully-dug sites (the winning
-					# site index is rolled when the quest starts). The other sites yield junk.""",
-					"3"),
-			new KeyDef("phone", "durability",
-					"""
-					# How many calls a Pokedoll Phone can answer before it wears out. Each accepted call
-					# costs one durability point and the phone breaks when it runs out. Applied as phones
-					# are crafted (existing phones keep the durability they were made with).""",
-					"4"),
-			new KeyDef("phone", "dig_sites_per_rarity",
-					"""
-					# Extra dig sites added per rarity tier of the phone's attuned doll (Common +0,
-					# Uncommon +1, Rare +2, Epic +3, Legendary +4, Shiny +5, Gigantic +6, times this
-					# number), on top of dig_sites. So a Rare phone with the default scatters 6 + 2 = 8
-					# sites. Set to 0 to disable rarity scaling of dig sites.""",
-					"1"),
-			new KeyDef("phone", "guaranteed_attempts_per_rarity",
-					"""
-					# Extra guaranteed attempts added per rarity tier of the phone's attuned doll (same
-					# tier scale as dig_sites_per_rarity, times this number), on top of guaranteed_attempts.
-					# So a Rare phone with the default guarantees the doll within 3 + 2 = 5 digs. Set to 0
-					# to disable rarity scaling of the guarantee.""",
-					"1"),
-			new KeyDef("phone", "loot_drop_chance",
-					"""
-					# Chance (0.0 to 1.0) that an unattuned Pokedoll Phone appears in a configured loot chest
-					# (the same tables as [loot] loot_tables). Unattuned phones ring with random doll callers.
-					# Set to 0 to keep phones out of loot entirely.""",
-					"0.03"),
-			new KeyDef("trapped", "surgery_minigame",
-					"""
-					# Whether crafting a trapped (explosive) doll opens the doll-surgery minigame: unpick the
-					# stitches, tweezer the stuffing out, slide the explosive in, restuff and sew it shut -
-					# without touching the sides. Rip the stitches and the explosive really goes off at the
-					# player (its own explosion, breaking blocks, like a popped trapped doll) - doll lost.
-					# When false, trapped dolls craft instantly like a normal recipe. The redstone Crafter
-					# can't trap dolls while this is on. Players whose game lacks the minigame always
-					# craft instantly.""",
-					"true"),
-			new KeyDef("figurine", "memorial_wander_radius",
-					"""
-					# How far (in blocks) a figurine revived by placing its memorial doll wanders from the
-					# doll. Memorial figurines stay tamed (sit/stand on right-click) but no longer follow
-					# their owner — they roam around the memorial spot within this radius instead.""",
-					"16"),
 			new KeyDef("resourcepack", "kick_on_decline",
 					"# Whether to kick players who decline the custom Pokeblocks resource pack.",
 					"true"),

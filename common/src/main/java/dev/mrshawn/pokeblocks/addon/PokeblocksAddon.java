@@ -42,18 +42,12 @@ public interface PokeblocksAddon {
 
 	/**
 	 * Server side: a player right-clicked a placed pokedoll with an empty hand. Runs before the
-	 * squeak / pop handling; return a result to consume the click, or {@code null} to let it through.
+	 * squeak; return a result to consume the click, or {@code null} to let it through.
 	 */
 	@Nullable
 	default InteractionResult useDoll(ServerLevel level, BlockPos pos, BlockState state, PokedollBlockEntity doll, Player player) {
 		return null;
 	}
-
-	/**
-	 * Server side: a player popped a placed pokedoll by spam-clicking it. Runs after the pop's own drops
-	 * (or a trapped doll's blast), so anything dropped here survives; the block is already gone.
-	 */
-	default void onDollPopped(ServerLevel level, BlockPos pos, String pokemon, Player player) {}
 
 	/**
 	 * Server side: a pokedoll was placed from {@code stack}, its block entity already filled in.
@@ -62,14 +56,14 @@ public interface PokeblocksAddon {
 	default void onDollPlaced(ServerLevel level, BlockPos pos, PokedollBlockEntity doll, @Nullable LivingEntity placer, ItemStack stack) {}
 
 	/**
-	 * Whether a doll variant must never come from a random source (loot tables, the phone's buried
-	 * dolls), on top of the config's own exclusions.
+	 * Whether a doll variant must never come from a random source (loot tables), on top of the
+	 * config's own exclusions.
 	 */
 	default boolean excludesFromLoot(String pokemon, Set<ModelFlag> flags) {
 		return false;
 	}
 
-	/** Extra tooltip lines for a pokedoll item, added after its throwable/trapped lines and before its rarity. */
+	/** Extra tooltip lines for a pokedoll item, added after its throwable line and before its rarity. */
 	default void appendDollTooltip(String pokemon, ItemStack stack, List<Component> tooltip) {}
 
 	/**

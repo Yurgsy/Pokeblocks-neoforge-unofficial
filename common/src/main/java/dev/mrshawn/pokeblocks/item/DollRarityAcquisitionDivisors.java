@@ -15,10 +15,9 @@ import java.util.*;
  * standard rarity weight, representing an extra rarity penalty imposed by
  * the mechanic through which that variant is obtained.
  *
- * <p>Example: the substitute doll can only be obtained by popping a pokedoll
- * (1-in-{@link dev.mrshawn.pokeblocks.constants.ModSettings#SUBSTITUTE_POP_CHANCE}).
- * Registering it with a divisor of 12 means its effective loot weight is divided
- * by 12, so the displayed drop chance correctly reflects the pop mechanic.
+ * <p>Example: upstream gave the substitute doll a divisor of 12 because it could only be obtained
+ * by popping a pokedoll (a 1-in-12 roll). Doll popping has been removed in this fork, but the
+ * divisor still applies to the displayed rarity score until the default file is changed.
  *
  * <p>Config format ({@code rarity_acquisition_divisors.json}) — JSON array of strings:
  * <pre>  "pokemon [flag1 flag2 ...] divisor"</pre>

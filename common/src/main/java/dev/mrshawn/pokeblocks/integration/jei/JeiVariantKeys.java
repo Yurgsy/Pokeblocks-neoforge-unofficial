@@ -9,7 +9,7 @@ import java.util.TreeSet;
 
 /**
  * Canonical variant keys used as JEI subtype data. Two stacks with equal keys are the same JEI entry;
- * anything not in the key (throwable/trapped markers, phone state, head-pile counts, block-entity
+ * anything not in the key (throwable marker, head-pile counts, block-entity
  * leftovers) is deliberately invisible to JEI so that, e.g., a throwable Applin still resolves to the
  * Applin entry when you look up its recipes or uses.
  *

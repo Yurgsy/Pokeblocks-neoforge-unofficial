@@ -2,7 +2,6 @@ package dev.mrshawn.pokeblocks.client;
 
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.PokeblocksLog;
-import dev.mrshawn.pokeblocks.block.custom.PokedollBlock;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.client.addon.PokeblocksClientAddon;
 import dev.mrshawn.pokeblocks.client.addon.PokeblocksClientAddons;
@@ -15,14 +14,8 @@ import dev.mrshawn.pokeblocks.item.ServerOverrides;
 import dev.mrshawn.pokeblocks.utils.ColorFactory;
 import dev.mrshawn.pokeblocks.client.renderer.block.CustomDecorationBlockRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.block.DecorativeBlockRenderer;
-import dev.mrshawn.pokeblocks.client.renderer.block.DigSiteBlockRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.block.FigurineBlockRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.block.PokedollBlockRenderer;
-import dev.mrshawn.pokeblocks.client.renderer.entity.FigurineEntityRenderer;
-import dev.mrshawn.pokeblocks.client.renderer.entity.LaserDotRenderer;
-import dev.mrshawn.pokeblocks.client.screen.DollSurgeryScreen;
-import dev.mrshawn.pokeblocks.trapped.surgery.DollSurgery;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.registry.*;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
 import net.minecraft.client.Minecraft;
@@ -33,44 +26,14 @@ import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import org.jetbrains.annotations.Nullable;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
-import java.util.Set;
 import java.util.function.BiConsumer;
 
 public final class PokeblocksClient {
 	private static final boolean DEBUG_SKIP_RENDERING = Boolean.getBoolean("pokedoll.debug.skip_rendering");
-
-	static {
-		// Install the wool-drop color sampler on the client ONLY. PokedollBlock's break logic runs on the
-		// logical server and must never touch client-only classes (Minecraft / NativeImage); a dedicated
-		// server never loads this client class, so the sampler stays null there and dolls drop fallback
-		// wool. This class is initialized during client renderer setup — long before any doll can be broken.
-		PokedollBlock.setClientWoolSampler(PokeblocksClient::sampleDollWools);
-		// The trapped-doll crafting minigame: the server's "start surgery" payload opens the screen.
-		DollSurgery.setClientOpener(payload -> Minecraft.getInstance().execute(() -> DollSurgeryScreen.open(payload)));
-	}
-
-	/**
-	 * Client-side {@link PokedollBlock.WoolSampler}: resolves the doll's texture from the client resource
-	 * manager (the same lookup the renderer uses) and returns its saturation-weighted dominant wool colors,
-	 * or {@code null} if the texture can't be resolved or has no sampleable pixels.
-	 */
-	@Nullable
-	private static List<Block> sampleDollWools(String pokemon, Set<ModelFlag> activeFlags) {
-		ResourceLocation textureLoc = PokeblocksAssetResolver.pokedollTextureOrNull(
-				Minecraft.getInstance().getResourceManager(), pokemon, activeFlags);
-		if (textureLoc == null) return null;
-		// Empty fallback here so an unsampleable texture returns empty and PokedollBlock applies its own
-		// FALLBACK_WOOLS — the fallback definition stays in one place.
-		List<Block> sampled = ColorFactory.sampleDominantWools(textureLoc, 2, List.of());
-		return sampled.isEmpty() ? null : sampled;
-	}
 
 	public static void registerRenderers(BiConsumer<BlockEntityType<? extends BlockEntity>, BlockEntityRendererProvider> blockEntityRenderers) {
 		// Give the geo-derived hitbox pipeline access to resource-pack geo files (server-pushed custom
@@ -97,7 +60,6 @@ public final class PokeblocksClient {
 		blockEntityRenderers.accept(BlockEntityRegistry.POKEDOLL_BLOCK_ENTITY.get(), context -> new PokedollBlockRenderer());
 		blockEntityRenderers.accept(BlockEntityRegistry.FIGURINE_BLOCK_ENTITY.get(), context -> new FigurineBlockRenderer());
 		blockEntityRenderers.accept(BlockEntityRegistry.CUSTOM_DECORATION_BLOCK_ENTITY.get(), context -> new CustomDecorationBlockRenderer());
-		blockEntityRenderers.accept(BlockEntityRegistry.DIG_SITE_BLOCK_ENTITY.get(), DigSiteBlockRenderer::new);
 
 		for (DecorativeRegistry.DecorativeEntry entry : DecorativeRegistry.ALL_ENTRIES) {
 			blockEntityRenderers.accept(entry.blockEntityType().get(),
@@ -112,11 +74,9 @@ public final class PokeblocksClient {
 				return null;
 			}
 		});
-		entityRenderers.accept(EntityRegistry.LASER_DOT_ENTITY.get(), LaserDotRenderer::new);
 		// Vanilla snowball-style renderer: draws the entity's synched item stack, which routes through
 		// the pokedoll's GeckoLib item renderer — so the actual 3D doll model tumbles through the air.
 		entityRenderers.accept(EntityRegistry.THROWN_POKEDOLL_ENTITY.get(), ThrownItemRenderer::new);
-		entityRenderers.accept(EntityRegistry.FIGURINE_ENTITY.get(), FigurineEntityRenderer::new);
 		for (PokeblocksClientAddon addon : PokeblocksClientAddons.all()) {
 			addon.registerEntityRenderers(entityRenderers);
 		}
@@ -145,7 +105,7 @@ public final class PokeblocksClient {
 		// Baked chunk-mesh dolls point at the old models and atlas regions; the client config may have changed too.
 		PokeblocksClientConfig.reload();
 		StaticDollMeshes.clear();
-		// Texture-derived color samples (wool drops + particle tints) can go stale when a resource pack
+		// Texture-derived color samples (particle tints) can go stale when a resource pack
 		// swaps textures under the same id.
 		ColorFactory.clearCaches();
 		for (PokeblocksClientAddon addon : PokeblocksClientAddons.all()) {

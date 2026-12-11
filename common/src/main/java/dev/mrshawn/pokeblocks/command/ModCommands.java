@@ -8,7 +8,6 @@ public class ModCommands {
         DollInfoCMD.register(dispatcher);
 		PokeGiveCMD.register(dispatcher);
 		FigurineGiveCMD.register(dispatcher);
-		FigurineSpawnCMD.register(dispatcher);
 		DecorativeGiveCMD.register(dispatcher);
 		ResourcePackCMD.register(dispatcher);
 		ReloadRarityCMD.register(dispatcher);
@@ -16,6 +15,5 @@ public class ModCommands {
 		ReloadLootGroupsCMD.register(dispatcher);
 		IntableSearchCMD.register(dispatcher);
 		ConfigSyncCMD.register(dispatcher);
-		PhoneRingCMD.register(dispatcher);
     }
 }

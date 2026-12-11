@@ -16,10 +16,9 @@ import java.util.Optional;
 
 /**
  * Builds the cube-level limb-swing plan for a baked figurine model: which cubes are legs/arms
- * ({@link FigureCubeClassifier}) and how far the figure sinks when it sits. Shared by the walking
- * {@code FigurineEntityRenderer} (live procedural animation) and the boxless-doll
- * {@code FigurineBlockRenderer} (static {@code FigurinePose}s) — both rotate the same cube groups,
- * just with different swing inputs. The display-box bone is excluded throughout.
+ * ({@link FigureCubeClassifier}) and how far the figure sinks when it sits. Used by the boxless-doll
+ * {@code FigurineBlockRenderer} for its static {@code FigurinePose}s. The display-box bone is
+ * excluded throughout.
  */
 public final class FigureSwingPlans {
 
@@ -39,7 +38,7 @@ public final class FigureSwingPlans {
 			collectOutsideBox(top, bones);
 		}
 		for (GeoBone bone : bones) {
-			if (FigurineEntityModel.isLimb(bone.getName()) && FigurineEntityModel.hasSide(bone.getName())) {
+			if (FigureBoneNames.isLimb(bone.getName()) && FigureBoneNames.hasSide(bone.getName())) {
 				return Optional.empty();
 			}
 		}

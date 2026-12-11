@@ -117,24 +117,18 @@ public final class ItemGroupRegistry {
 				for (Supplier<net.minecraft.world.item.Item> item : PokeBlockRegistry.ITEMS) {
 					entries.accept(new ItemStack(item.get()));
 				}
-				// Misc items (poke coin, vouchers, etc.)
-				for (Supplier<net.minecraft.world.item.Item> item : ItemRegistry.MISC_ITEMS) {
-					entries.accept(new ItemStack(item.get()));
-				}
 				// Compendium books
 				entries.accept(new ItemStack(ItemRegistry.COMPENDIUM_ITEM.get()));
 				entries.accept(new ItemStack(ItemRegistry.FIGURINE_COMPENDIUM_ITEM.get()));
-				// Pokedoll Phone
-				entries.accept(new ItemStack(ItemRegistry.POKEDOLL_PHONE_ITEM.get()));
-				// Laser pointer (incomplete feature)
-				acceptIfShown(entries, new ItemStack(ItemRegistry.LASER_POINTER_ITEM.get()));
 			})
 			.build());
 
 	/**
 	 * Adds a stack to the creative tab, but skips items flagged {@link IncompleteFeatureItem} unless
 	 * {@code [creative] show_incomplete_items} is enabled. Non-incomplete items are always added.
+	 * No item is flagged right now; route new unfinished items through this.
 	 */
+	@SuppressWarnings("unused")
 	private static void acceptIfShown(CreativeModeTab.Output entries, ItemStack stack) {
 		if (!(stack.getItem() instanceof IncompleteFeatureItem) || PokeblocksConfig.isShowIncompleteItems()) {
 			entries.accept(stack);

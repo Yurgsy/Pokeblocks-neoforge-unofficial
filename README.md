@@ -1,6 +1,9 @@
-# Pokeblocks
+# Plushies Unlimited (Pokeblocks Lite)
 
-A 1.21.1 Minecraft mod that introduces animated 3D Pokemon collectibles. 
+Adds plushies to the game.
+Forked from MrShawns pokeblocks mod, aims to reduce AI assets to zero and then expand beyond Pokemon.
+
+1.21.1 mod for Neoforge, Forge (for now), and Fabric.
 
 ## Features
 
@@ -17,7 +20,7 @@ Rarities and weights are managed via `config/Pokeblocks`.
 * `/pokeblocks reload_rarity`: Reloads Pokemon rarity assignments.
 * `/pokeblocks reload_weights`: Reloads rarity weight configurations.
 
-## Included Pokemon
+## Included Plushies
 
 * **Common**: Bulbasaur, Charmander, Squirtle, Smoliv, Rellor, Swinub, Happiny.
 * **Uncommon**: Lickitung, Mareep, Dolliv, Arboliva, Wooper, Gastly, Shellder.
@@ -28,13 +31,6 @@ Rarities and weights are managed via `config/Pokeblocks`.
 ## Documentation
 
 * **[Adding Models Guide](ADDING_MODELS.md)**: Instructions for importing new 3D assets.
-
-## Extensions and Ports
-
-For users seeking additional features, a NeoForge 1.21.1 port is available which adds:
-* Native audio cues for models.
-* Dungeon loot table integration.
-* Configurable loot weights and hot-reloading.
 
 ## Mod Compatibility
 
@@ -54,26 +50,10 @@ All integrations are optional: the mod runs unchanged when the other mod is abse
 `./gradlew --offline build` (everything needed is in Gradle's cache). CI has no such cache and will
 fail until the host is back.
 
-## Discord build notifications
-
-The `discord-build` GitHub Action (`.github/workflows/discord-build.yml`) builds the Fabric, Forge and
-NeoForge jars on every push to `master` or a `multiloader/**` branch and posts them to a Discord
-channel together with release notes from [`CHANGELOG.md`](CHANGELOG.md).
-
-One-time setup:
-
-1. In Discord, open the target channel's settings → **Integrations** → **Webhooks** → **New Webhook**
-   and copy the webhook URL. The webhook's channel is where builds are posted.
-2. In GitHub, go to the repository's **Settings** → **Secrets and variables** → **Actions** and add a
-   repository secret named `DISCORD_WEBHOOK_URL` containing that URL.
-
-Before each push, write the notes for the build under a new `## ` heading at the **top** of
-`CHANGELOG.md`; only the topmost section is posted. The jars are also attached to the workflow run
-as an artifact for 30 days.
-
 ## Credits and License
 
 * **Original Author**: Shawn11564 (MrShawn)
+* **Author**: I'd still say it's Shawn11564 until meaningful additions are added
 * **Contributors**: KaptainWutax, Yurgsy
 * **License**: [CC BY-NC-SA 4.0](LICENSE). This covers the code and all assets. You may share and
   adapt them for non-commercial purposes if you credit the authors and release your changes under

@@ -1,8 +1,6 @@
 package dev.mrshawn.pokeblocks.mixin;
 
 import dev.mrshawn.pokeblocks.block.ParticleSourceBlock;
-import dev.mrshawn.pokeblocks.block.custom.PokedollBlock;
-import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.utils.ColorFactory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.particle.ParticleEngine;
@@ -35,8 +33,6 @@ import software.bernie.geckolib.renderer.GeoBlockRenderer;
 @Mixin(ParticleEngine.class)
 public class PokedollParticleMixin {
 
-    /** Amber/honey color used for wax particles, matching {@code PokedollBlock.WAX_PARTICLE_COLOR}. */
-    private static final Vector3f WAX_COLOR = new Vector3f(0.95f, 0.75f, 0.2f);
 
     // -----------------------------------------------------------------------
     // destroy — block fully broken
@@ -71,24 +67,6 @@ public class PokedollParticleMixin {
                     level.random.nextDouble() * 0.1,
                     (level.random.nextDouble() - 0.5) * 0.2
             );
-        }
-
-        // Mix in wax particles if the doll is waxed (BE is still present at destroy time)
-        if (state.getBlock() instanceof PokedollBlock
-                && level.getBlockEntity(pos) instanceof PokedollBlockEntity dollBe
-                && dollBe.isWaxed()) {
-            for (int i = 0; i < 8; i++) {
-                double px = pos.getX() + level.random.nextDouble();
-                double py = pos.getY() + level.random.nextDouble();
-                double pz = pos.getZ() + level.random.nextDouble();
-                level.addParticle(
-                        new DustParticleOptions(WAX_COLOR, 0.8f),
-                        px, py, pz,
-                        (level.random.nextDouble() - 0.5) * 0.15,
-                        level.random.nextDouble() * 0.15,
-                        (level.random.nextDouble() - 0.5) * 0.15
-                );
-            }
         }
     }
 

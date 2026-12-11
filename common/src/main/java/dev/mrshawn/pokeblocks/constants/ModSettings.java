@@ -20,16 +20,4 @@ public class ModSettings {
 	/** Fallback decoration id used when a stack/block-entity has no decoration set or its assets are missing. */
 	public static final String DEFAULT_DECORATION = "missing";
 
-	/** 1-in-N chance that popping a doll yields a substitute doll instead of wool. */
-	public static final int SUBSTITUTE_POP_CHANCE = 12;
-
-	/**
-	 * The one figurine that detonates when shears set it free ({@code FigurineBlock#useItemOn}):
-	 * it walks for {@link #EXPLODING_FIGURINE_FUSE_TICKS}, then goes off in a harmless flash —
-	 * no block or entity damage — and dies (dropping its figurine item back, like any death).
-	 */
-	public static final String EXPLODING_FIGURINE = "strawberr1shake";
-	/** How long the freed exploding figurine gets to live: 3 seconds. */
-	public static final int EXPLODING_FIGURINE_FUSE_TICKS = 60;
-
 }

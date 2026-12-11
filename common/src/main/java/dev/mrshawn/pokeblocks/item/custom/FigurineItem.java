@@ -106,8 +106,6 @@ public class FigurineItem extends BlockItem implements GeoItem {
 	/**
 	 * A figurine's bare display name — the configured override if one exists, else the id capitalized
 	 * with underscores as spaces (e.g. {@code doncheadle} → {@code DonCheadle} or {@code Doncheadle}).
-	 * Shared by the item name above and the walking {@link dev.mrshawn.pokeblocks.entity.custom.FigurineEntity},
-	 * whose default entity name is {@code Mini <this>}.
 	 */
 	public static String baseDisplayName(String figurine) {
 		String id = figurine == null || figurine.isEmpty() ? ModSettings.DEFAULT_FIGURINE : figurine;
@@ -180,8 +178,7 @@ public class FigurineItem extends BlockItem implements GeoItem {
 	}
 
 	/**
-	 * The boxless figurine DOLL: what honeycombing a walking figurine entity yields. Same item, with
-	 * the {@link PokeblocksItemData#KEY_BOXLESS} marker — it renders without the display case, places
+	 * The boxless figurine DOLL. Same item, with the {@link PokeblocksItemData#KEY_BOXLESS} marker — it renders without the display case, places
 	 * with pokedoll-style 16-segment rotation and can be pose-cycled by sneak-right-click.
 	 */
 	public static ItemStack createBoxlessFigurine(String figurine, Collection<FigurineFlag> flags) {

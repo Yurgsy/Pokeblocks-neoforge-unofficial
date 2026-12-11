@@ -29,14 +29,12 @@ import java.util.WeakHashMap;
  * all) at the block's 4-way FACING. A <b>boxless figurine doll</b> (see {@link FigurinePose})
  * renders caseless at the block entity's fine 16-segment rotation (pokedoll-style), frozen in its
  * chosen pose — the sit fold/sink, a mid-stride walk frame or the strike punch, applied at the
- * cube level via the same {@link FigureSwingPlans} classification the walking entity animates
- * with. Models with real sided limb bones get their pose from {@link FigurineModel} instead
+ * cube level via the {@link FigureSwingPlans} classification. Models with real sided limb bones get their pose from {@link FigurineModel} instead
  * (bone-level), so this renderer's cube pass leaves them alone.
  */
 public class FigurineBlockRenderer extends CullAwareGeoBlockRenderer<FigurineBlockEntity> {
 
-	// Frozen-pose swing angles (radians): the walking entity's cube-swing constants sampled at the
-	// pose's peak — see FigurineEntityRenderer (CUBE_*) for the live-animation equivalents.
+	// Frozen-pose swing angles (radians) at the pose's peak.
 	private static final float POSE_SIT_LEG_FOLD = 1.45f;
 	private static final float POSE_WALK_LEG = 0.45f;
 	private static final float POSE_WALK_ARM = 0.3f;
@@ -49,7 +47,7 @@ public class FigurineBlockRenderer extends CullAwareGeoBlockRenderer<FigurineBlo
 	/** Cube→limb assignments per baked model; empty = model has limb bones, cubes stay put. */
 	private final Map<BakedGeoModel, Optional<CubeSwingPlan>> planCache = new WeakHashMap<>();
 
-	// Per-frame render state (render thread only, same pattern as FigurineEntityRenderer).
+	// Per-frame render state (render thread only).
 	private boolean boxless;
 	private FigurinePose pose = FigurinePose.STANDING;
 	@Nullable
@@ -127,7 +125,7 @@ public class FigurineBlockRenderer extends CullAwareGeoBlockRenderer<FigurineBlo
 		for (GeoCube cube : bone.getCubes()) {
 			FigureCubeClassifier.Group group = activePlan.cubeGroups().get(cube);
 			float swing = group == null ? 0.0f : poseSwingOf(group);
-			// Per-cube push/pop isolation, exactly like FigurineEntityRenderer: renderCube leaves a
+			// Per-cube push/pop isolation: renderCube leaves a
 			// net rotation on the stack for cubes with a baked pivot rotation.
 			poseStack.pushPose();
 			if (Math.abs(swing) >= 1.0e-4f) {

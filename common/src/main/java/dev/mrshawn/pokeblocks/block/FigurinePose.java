@@ -1,13 +1,11 @@
 package dev.mrshawn.pokeblocks.block;
 
 /**
- * The static pose a placed <b>boxless figurine doll</b> (a figurine freed of its display case by
- * honeycombing the walking {@link dev.mrshawn.pokeblocks.entity.custom.FigurineEntity}) is frozen
- * in. Sneak-right-clicking the placed doll with an empty hand cycles through these in order.
+ * The static pose a placed <b>boxless figurine doll</b> (a figurine without its display case) is
+ * frozen in. Sneak-right-clicking the placed doll with an empty hand cycles through these in order.
  * <p>
- * Figurines ship no animation files, so these mirror the entity's <b>procedural</b> animation
- * states: the authored idle pose, the sit fold, a mid-stride walk frame and the strike punch —
- * applied at render time by {@code FigurineBlockRenderer} (cube-level, for rigid one-bone figures)
+ * Figurines ship no animation files, so these are procedural: the authored idle pose, a sit fold,
+ * a mid-stride walk frame and a strike punch — applied at render time by {@code FigurineBlockRenderer} (cube-level, for rigid one-bone figures)
  * and {@code FigurineModel} (bone-level, for figures with real limb bones).
  */
 public enum FigurinePose {
