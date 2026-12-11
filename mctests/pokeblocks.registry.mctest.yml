@@ -44,6 +44,7 @@ steps:
   # ── Asset-scanned Pokémon registry: the jar's geo models were discovered on the dedicated server ──
   # Complements statetruth's bulbasaur/calyrex with later/edge entries and a figurine negative control.
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "substitute" }, expect: true }
+  - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "placeholder" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "washing_machine" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "skibidi_mewlet" }, expect: true }
   # doncheadle is a figurine model (pokedoll_ prefix absent), so it must NOT be in the Pokémon registry.

@@ -115,7 +115,7 @@ public final class DollShapes {
 	 * Shape for a pokedoll variant without needing a block entity (also used by the mc-test state
 	 * provider). Resolution mirrors the renderer ({@code PokeblocksAssetResolver} +
 	 * {@code PokedollModel}): a pokemon whose base geo doesn't resolve renders wholesale as the
-	 * substitute doll (geo <b>and</b> idle pose); otherwise the flag-suffixed variant model falls
+	 * placeholder doll (geo <b>and</b> idle pose); otherwise the flag-suffixed variant model falls
 	 * back to the base model, and — independently — the flag-suffixed idle animation falls back to
 	 * the base one (chikorita's posed variant is its base geo with a different pose).
 	 */

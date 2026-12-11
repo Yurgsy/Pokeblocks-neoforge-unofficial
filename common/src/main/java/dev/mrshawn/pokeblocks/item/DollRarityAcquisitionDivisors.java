@@ -15,16 +15,15 @@ import java.util.*;
  * standard rarity weight, representing an extra rarity penalty imposed by
  * the mechanic through which that variant is obtained.
  *
- * <p>Example: upstream gave the substitute doll a divisor of 12 because it could only be obtained
- * by popping a pokedoll (a 1-in-12 roll). Doll popping has been removed in this fork, but the
- * divisor still applies to the displayed rarity score until the default file is changed.
+ * <p>Example: a variant that only drops 1 time in 12 through its special mechanic gets a divisor
+ * of 12, so its effective loot weight is divided by 12 and the displayed drop chance reflects it.
  *
  * <p>Config format ({@code rarity_acquisition_divisors.json}) — JSON array of strings:
  * <pre>  "pokemon [flag1 flag2 ...] divisor"</pre>
  * Examples:
  * <ul>
- *   <li>{@code "substitute 12"} — plain substitute, effective weight ÷ 12</li>
- *   <li>{@code "substitute shiny 12"} — shiny substitute, effective weight ÷ 12</li>
+ *   <li>{@code "sinistea antique 100"} — antique sinistea, effective weight ÷ 100</li>
+ *   <li>{@code "sinistea antique shiny 100"} — shiny antique sinistea, effective weight ÷ 100</li>
  * </ul>
  */
 public class DollRarityAcquisitionDivisors {

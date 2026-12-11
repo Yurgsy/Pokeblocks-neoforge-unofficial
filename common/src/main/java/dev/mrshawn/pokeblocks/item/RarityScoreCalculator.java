@@ -74,10 +74,10 @@ public class RarityScoreCalculator {
         // A gigantic doll is crafted from FLAG_RARITY_DIVISOR (4) copies of its non-gigantic
         // counterpart, so its rarity is that of the WHOLE base doll divided once more for the
         // crafting cost. Computing the base weight recursively means the gigantic automatically
-        // inherits every penalty the base carries — acquisition divisors (e.g. the substitute
-        // pop chance), extra-flag penalties and rarity overrides — instead of silently dropping
-        // them. Without this, a gigantic shiny substitute would lose the base's 1-in-12 pop
-        // penalty and end up barely rarer than (and rounding to the same % as) a shiny substitute.
+        // inherits every penalty the base carries — acquisition divisors (e.g. antique sinistea's
+        // ÷100), extra-flag penalties and rarity overrides — instead of silently dropping them.
+        // Without this, a gigantic variant would lose its base's divisor and end up barely rarer
+        // than (and rounding to the same % as) the plain variant.
         if (flags.contains(ModelFlag.GIGANTIC)) {
             Set<ModelFlag> nonGiganticFlags = EnumSet.copyOf(flags);
             nonGiganticFlags.remove(ModelFlag.GIGANTIC);

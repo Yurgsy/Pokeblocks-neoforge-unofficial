@@ -152,7 +152,7 @@ public class PokedollBlock extends BaseEntityBlock implements EntityBlock, Simpl
 
 	/**
 	 * Returns a copy of the doll with its pokemon and flags intact, so middle-clicking
-	 * in creative gives the exact variant rather than the default substitute.
+	 * in creative gives the exact variant rather than the default placeholder.
 	 */
 	@Override
 	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {

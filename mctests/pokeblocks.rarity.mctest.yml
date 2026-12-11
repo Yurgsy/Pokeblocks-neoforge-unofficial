@@ -6,7 +6,7 @@ name: pokeblocks-rarity-engine
 # divisors" are fixed config integers, not seeded randomness.
 #
 # The "score" (effective weight) is asserted ×1000 (the SPI scales + rounds) so fractional values like
-# a gigantic substitute's 0.625 are exact integers, sidestepping any float-comparison ambiguity.
+# a gigantic doll's 1.250 are exact integers, sidestepping any float-comparison ambiguity.
 # Server-truth-only (cap pluginState -> cost-1 server driver, no player join).
 requires:
   pluginState: true
@@ -32,17 +32,16 @@ steps:
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "bulbasaur" }, expect: { equals: 500000 } }
   # calyrex (EPIC override, weight 70) -> 70.000
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "calyrex" }, expect: { equals: 70000 } }
-  # substitute (LEGENDARY weight 30) ÷ acquisition divisor 12 (the 1-in-12 pop) -> 2.500
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute" }, expect: { equals: 2500 } }
-  # gigantic substitute = the WHOLE base substitute (2.5) ÷ 4 craft cost -> 0.625. Guards the bug the
-  # GIGANTIC recursion exists to prevent (a gigantic that silently drops the base's pop penalty).
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute", flags: ["gigantic"] }, expect: { equals: 625 } }
+  # substitute (LEGENDARY weight 30, no acquisition divisor) -> 30.000
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute" }, expect: { equals: 30000 } }
+  # gigantic substitute = the WHOLE base substitute (30) ÷ 4 craft cost -> 7.500.
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute", flags: ["gigantic"] }, expect: { equals: 7500 } }
   # bulbasaur posed: override RARE (150), and POSED is an EXTRA flag (rarity NONE != RARE) -> ÷4 -> 37.5
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "bulbasaur", flags: ["posed"] }, expect: { equals: 37500 } }
   # eiscue noice: override RARE (150); NOICE is IGNORED for eiscue so it adds NO ÷4 penalty -> 150.000
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "eiscue", flags: ["noice"] }, expect: { equals: 150000 } }
-  # shiny substitute: SHINY tier (weight 5), shiny is the primary (no extra penalty), ÷12 pop -> 0.41666 -> 417
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute", flags: ["shiny"] }, expect: { equals: 417 } }
+  # shiny substitute: SHINY tier (weight 5), shiny is the primary (no extra penalty) -> 5.000
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "substitute", flags: ["shiny"] }, expect: { equals: 5000 } }
   # gigantic shiny bulbasaur = base shiny bulbasaur (SHINY 5) ÷ 4 -> 1.250
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.weightX1000", args: { pokemon: "bulbasaur", flags: ["shiny", "gigantic"] }, expect: { equals: 1250 } }
 
@@ -54,10 +53,12 @@ steps:
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.tierWeight", args: { rarity: "gigantic" }, expect: { equals: 0 } }
 
   # ── Acquisition divisors (rarity_acquisition_divisors.json) ──
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "substitute" }, expect: { equals: 12 } }
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "substitute", flags: ["shiny"] }, expect: { equals: 12 } }
-  # No "substitute gigantic" divisor entry — the ÷ comes from the gigantic base recursion, not here -> 1.
-  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "substitute", flags: ["gigantic"] }, expect: { equals: 1 } }
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "sinistea", flags: ["antique"] }, expect: { equals: 100 } }
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "sinistea", flags: ["antique", "shiny"] }, expect: { equals: 100 } }
+  # No "sinistea antique gigantic" entry — the ÷ comes from the gigantic base recursion, not here -> 1.
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "sinistea", flags: ["antique", "gigantic"] }, expect: { equals: 1 } }
+  # Substitute's old 1-in-12 pop divisor is gone.
+  - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "substitute" }, expect: { equals: 1 } }
   - assertPluginState: { requires: { pluginState: true }, query: "rarity.acquisitionDivisor", args: { pokemon: "bulbasaur" }, expect: { equals: 1 } }
 
   # ── Ignored flags (ignored_rarity_flags.json: only "eiscue noice") ──

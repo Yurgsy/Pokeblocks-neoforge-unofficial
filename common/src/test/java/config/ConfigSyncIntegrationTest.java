@@ -207,8 +207,8 @@ class ConfigSyncIntegrationTest {
 
         DollRarityAcquisitionDivisors.initialize(serverDir);
         assertFalse(Files.exists(hidden), "a hidden-by-default file must not be written into the config folder");
-        assertEquals(12, DollRarityAcquisitionDivisors.getAcquisitionDivisor("substitute", Set.<ModelFlag>of()),
-                "the hidden file's bundled default (substitute divisor 12) must still apply");
+        assertEquals(100, DollRarityAcquisitionDivisors.getAcquisitionDivisor("sinistea", Set.of(ModelFlag.ANTIQUE)),
+                "the hidden file's bundled default (antique sinistea divisor 100) must still apply");
 
         // Opting it in via show_files extracts it for editing.
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");

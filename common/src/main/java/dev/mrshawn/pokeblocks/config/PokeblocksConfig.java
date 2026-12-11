@@ -451,10 +451,10 @@ public class PokeblocksConfig {
 					"""
 					# Specific doll IDs to exclude from loot table drops, regardless of their rarity.
 					# Format: "pokemon" to exclude all variants, or "pokemon flag1 flag2" for a specific variant.
-					# Example: "substitute" excludes all substitute variants; "substitute shiny" excludes only the shiny one.""",
+					# Example: "placeholder" excludes all placeholder variants; "placeholder shiny" excludes only the shiny one.""",
 					"""
 					[
-					  "substitute"
+					  "placeholder"
 					]""")
 	);
 
@@ -779,8 +779,8 @@ public class PokeblocksConfig {
 
 	/**
 	 * Returns true if this doll variant should be excluded from loot tables.
-	 * A bare pokemon name (e.g. "substitute") matches all variants of that pokemon;
-	 * a name with flags (e.g. "substitute shiny") matches only that exact variant.
+	 * A bare pokemon name (e.g. "placeholder") matches all variants of that pokemon;
+	 * a name with flags (e.g. "placeholder shiny") matches only that exact variant.
 	 * Add-ons can keep further dolls out (see {@link PokeblocksAddon#excludesFromLoot}).
 	 */
 	public static boolean isDollExcludedFromLoot(String pokemon, Set<ModelFlag> flags) {

@@ -3,7 +3,11 @@ package dev.mrshawn.pokeblocks.constants;
 public class ModSettings {
 
 	public static final String DOLL_ID = "pokedoll";
-	public static final String DEFAULT_POKEMON = "substitute";
+	/**
+	 * The fallback doll: used for stacks/blocks with no species, unknown ids and missing models. Its files
+	 * ({@code pokedoll_placeholder*}) are a copy of the substitute doll for now. Excluded from loot by default.
+	 */
+	public static final String DEFAULT_POKEMON = "placeholder";
 	public static final float GIGANTIC_SCALE = 2.0f;
 
 	public static final String FIGURINE_ID = "figurine";

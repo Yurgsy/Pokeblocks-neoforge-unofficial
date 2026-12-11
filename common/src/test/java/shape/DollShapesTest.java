@@ -15,7 +15,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The MC-facing layer: candidate-path resolution (variant → base → substitute), id sanitizing,
+ * The MC-facing layer: candidate-path resolution (variant → base → placeholder), id sanitizing,
  * single-box VoxelShape assembly/caching, the fallback discriminator, and the gigantic scale —
  * using the real bundled models off the classpath, exactly like a dedicated server would.
  */
@@ -38,14 +38,14 @@ class DollShapesTest {
 	}
 
 	@Test
-	void unknownAndUnsafeIdsFallBackToTheSubstituteDollShape() {
-		VoxelShape substitute = DollShapes.pokedollVariant("substitute", NO_FLAGS, 0);
-		// Unknown id resolves to the substitute model — the exact same cached shape instance.
-		assertSame(substitute, DollShapes.pokedollVariant("definitely_not_a_pokemon", NO_FLAGS, 0));
+	void unknownAndUnsafeIdsFallBackToThePlaceholderDollShape() {
+		VoxelShape placeholder = DollShapes.pokedollVariant("placeholder", NO_FLAGS, 0);
+		// Unknown id resolves to the placeholder model — the exact same cached shape instance.
+		assertSame(placeholder, DollShapes.pokedollVariant("definitely_not_a_pokemon", NO_FLAGS, 0));
 		// Ids that can't be asset file names (path chars, uppercase) must not touch the file system.
-		assertSame(substitute, DollShapes.pokedollVariant("../../evil", NO_FLAGS, 0));
-		assertSame(substitute, DollShapes.pokedollVariant("UPPER", NO_FLAGS, 0));
-		assertSame(substitute, DollShapes.pokedollVariant(null, NO_FLAGS, 0));
+		assertSame(placeholder, DollShapes.pokedollVariant("../../evil", NO_FLAGS, 0));
+		assertSame(placeholder, DollShapes.pokedollVariant("UPPER", NO_FLAGS, 0));
+		assertSame(placeholder, DollShapes.pokedollVariant(null, NO_FLAGS, 0));
 	}
 
 	@Test

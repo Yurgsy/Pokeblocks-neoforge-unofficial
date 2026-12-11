@@ -40,10 +40,12 @@ steps:
   # Archaeology tables belong to the named GROUP, not the default pool — proving the two are separate.
   - assertPluginState: { requires: { pluginState: true }, query: "loot.targetsTable", args: { id: "minecraft:archaeology/desert_well" }, expect: false }
 
-  # ── Loot exclusions ([loot] excluded_dolls = ["substitute"], excluded_flags = ["gigantic","noice"]) ──
+  # ── Loot exclusions ([loot] excluded_dolls = ["placeholder"], excluded_flags = ["gigantic","noice"]) ──
   # A bare name excludes ALL of that pokemon's variants.
-  - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "substitute" }, expect: true }
-  - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "substitute", flags: ["shiny"] }, expect: true }
+  - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "placeholder" }, expect: true }
+  - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "placeholder", flags: ["shiny"] }, expect: true }
+  # Substitute is an ordinary loot doll in this fork.
+  - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "substitute" }, expect: false }
   - assertPluginState: { requires: { pluginState: true }, query: "loot.dollExcluded", args: { pokemon: "bulbasaur" }, expect: false }
   - assertPluginState: { requires: { pluginState: true }, query: "loot.flagExcluded", args: { flag: "gigantic" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "loot.flagExcluded", args: { flag: "noice" }, expect: true }

@@ -128,16 +128,49 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
 - [x] `gen_phone_assets.py` and `surgery_check.py` removed with their features.
 - [ ] Remove the remaining generators once their assets are replaced or removed. Each run overwrites its output files.
 
-## To-do (follow-ups from the removals)
+## To-do
 
-- [ ] Boxless figurine dolls can no longer be obtained (the walking figurine was their only source).
-      Plan: convert them into pokedolls and add them to the loot pool. Later: make boxed figurines
-      shearable (like Eiscue) to remove the box.
-- [ ] Substitute dolls can no longer be obtained (popping was their only source). Plan: add
-      substitute to the loot pool, and add a `placeholder` doll that uses the substitute model for now
-      and takes over the substitute's fallback roles (`ModSettings.DEFAULT_POKEMON`, etc.).
+### Follow-ups from the removals
+- [x] Substitute in the loot pool (removed from the default `excluded_dolls`, 1-in-12 divisor dropped).
+      New `placeholder` doll (files copied from substitute) is the fallback (`ModSettings.DEFAULT_POKEMON`),
+      excluded from loot, still in the creative tab. It will get its own acquisition later.
+- [ ] Add the figurines as simple plushes (no box, no poses) and put them in the loot pool.
+- [ ] Then: analysis of the current coding patterns and code smells, before any further changes.
 - [ ] Possible later: drop the Fabric 1.5.0 data fixers and the legacy `pokeblock_*` cubes, since this
       fork doesn't need to load upstream worlds.
+
+### Plushie traits (design target for the refactor)
+Plushies carry traits (flags) that change how they look or behave:
+- `gigantic`: from crafting; larger model.
+- `shiny`: from loot; uses the `_shiny` texture when one exists.
+- `animated`: from loot; only for models that have an animation.
+- `throwable`: from crafting; right-click to throw.
+- `sealed` (new): only for plushies with a box variant; shears remove it.
+- `interactable` (new): only for plushies whose files support it; petting cycles through numbered
+  `_state_#` files, one per pose.
+
+File-name suffixes follow a strict order: alphabetical, with `state` always last. Trait handling
+should follow clear, consistent design patterns. For now, `interactable`/state and `sealed`/box are
+out of scope.
+
+### Backlog
+- [ ] Investigate the compendium.
+- [ ] Rename pokedoll / pokeblock to `uplush` / `uplushblock` everywhere; project name to
+      `unlimited-plushies`; package/author `dev.mrshawn` to `yurgsy` with a `.net` domain. Use
+      "plushie"/"plush" as the project's term instead of "doll".
+- [ ] Loot box / lucky block and scrap system: scrap plushies into rarity-matched plushie material
+      (shears, stonecutter, maybe loom), combine material into higher rarities, or craft a lucky
+      block that drops a random plushie.
+- [ ] Artist credit lore line on every plushie, and a way to package the artist name into plushies
+      from imported resource packs.
+- [ ] Restore the hololive plushies from before (two separate artists).
+- [ ] Head-worn plushies sit on the right shoulder or above the head instead of inside it.
+- [ ] Throwable plushies use the trident wind-up (overhand charged throw).
+- [ ] Script/tool that converts a user's files into a valid importable plushie resource pack.
+- [ ] Rework Eiscue as an `interactable` plushie instead of special-case logic.
+- [ ] Comparator signal based on a placed plushie's rotation.
+- [ ] Sophisticated Backpacks compatibility: a plushie upgrade that renders the backpack as the
+      selected plushie for all players.
 
 ## 2. Other AI-written text
 

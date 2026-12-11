@@ -54,7 +54,7 @@ public final class ConfigSync {
      * A managed config file.
      *
      * @param shownByDefault whether the file is written into the config folder by default. Niche
-     *        files tied to hardcoded values (e.g. the substitute acquisition divisor) are hidden to
+     *        files tied to hardcoded values (e.g. the acquisition divisors) are hidden to
      *        reduce clutter; their bundled defaults still apply via
      *        {@link PokeblocksConfigFiles#readConfigContent}. Admins override visibility per file
      *        with the {@code show_files}/{@code hide_files} lists in {@code config.toml} (#68).
