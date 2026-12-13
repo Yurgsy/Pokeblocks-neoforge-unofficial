@@ -118,7 +118,6 @@ public final class PokeblocksCommon {
 		CustomDecorationRegistry.init();
 		BlockRegistry.init();
 		DecorativeRegistry.init();
-		PokeBlockRegistry.init();
 		EntityRegistry.init();
 		BlockEntityRegistry.init();
 		ItemRegistry.init();

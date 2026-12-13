@@ -3,7 +3,7 @@
 // Every folder under <root>/addons is an add-on: an extension versioned on its own (the folder is
 // git-ignored here) and compiled into the mod when present. An add-on mirrors this project's layout,
 //
-//   addons/<name>/<common|fabric|forge|neoforge>/src/<main|test>/<java|resources>
+//   addons/<name>/<common|fabric|neoforge>/src/<main|test>/<java|resources>
 //
 // and plugs into the mod through the interfaces in dev.mrshawn.pokeblocks.addon (found with
 // ServiceLoader). Without an addons folder this script changes nothing.

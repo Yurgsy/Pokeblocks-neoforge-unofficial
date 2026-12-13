@@ -27,9 +27,8 @@ steps:
   - assertPluginState: { requires: { pluginState: true }, query: "block.exists", args: { id: "pokeblocks:magikarp_fishbowl" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "item.exists",  args: { id: "pokeblocks:pokemon_trophy" }, expect: true }
 
-  # ── PokeBlock cubes (PokeBlockRegistry): legacy pokeblock_* cubes, block + block-item per id ──
-  - assertPluginState: { requires: { pluginState: true }, query: "block.exists", args: { id: "pokeblocks:pokeblock_bulbasaur" }, expect: true }
-  - assertPluginState: { requires: { pluginState: true }, query: "item.exists",  args: { id: "pokeblocks:pokeblock_shiny_squirtle" }, expect: true }
+  # The legacy pokeblock_* cubes were removed in this fork.
+  - assertPluginState: { requires: { pluginState: true }, query: "block.exists", args: { id: "pokeblocks:pokeblock_bulbasaur" }, expect: false }
 
   # Negative control: figurines are NOT distinct items (the generic pokeblocks:figurine item carries the
   # id in NBT), so an item named after a figurine must NOT exist.

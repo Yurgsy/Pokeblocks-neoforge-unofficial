@@ -71,9 +71,8 @@ Commit: `8c2011b`. Upstream lists these textures as human-made.
 - [x] Remove. They had no behaviour; they only existed as data-fixer targets for 1.5.0 worlds.
 
 ### Legacy `pokeblock_*` cube blocks
-Re-added for the data fixer. Upstream lists the textures as human-made. Upstream's next commit
-`bcd7b79` (not on this branch) splits their textures into one file per face.
-- [ ] Remove or keep
+Re-added for the data fixer. Upstream lists the textures as human-made.
+- [x] Removed (the same Pokémon exist as plushies).
 
 ### Custom crafting recipes (3 crafting groups)
 Commit: `376c08a`
@@ -133,14 +132,14 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
 1. **Delete things marked for deletion** (one at a time, build between each):
    - [x] Fabric 1.5.0 data fixers (`fabric/.../data/**`, 3 mixins, `pokeblocks.fabric.mixins.json`,
          `DATA_FIXER_VERSION`) and the legacy `[config_sync] auto_update` key migration.
-   - [ ] Forge module.
+   - [x] Forge module (`forge/`, its Gradle include, versions and maven repo).
    - [ ] Move test/benchmark code out of the production jar (`DollWallBenchmark`,
          `ItemCenteringCheck`, mc-test provider, render counters).
    - [ ] Archive the add-on hook system (not used for the foreseeable future).
    - [ ] Disable the compendium (it uses AI-generated art); keep the code for later.
-   - [ ] Legacy `pokeblock_*` cube blocks? (awaiting decision)
-   - [ ] Config three-way merge system? (awaiting decision)
-   - Keep: delta pack serving (for now).
+   - [x] Legacy `pokeblock_*` cube blocks (Bulbasaur, Charmander and Squirtle remain as plushies).
+   - Keep: the config three-way merge (useful for updating a friends' server with new plushies),
+     delta pack serving (for now).
 2. **Fix critical bugs** (Fabric only): hitbox pose (simplest performant fix), `pack_format` 34,
    `drop_chance` parse fallback = default, z-fight cache key (verify first).
 3. **Plushie core:** `id__flag_flag` file names (double underscore separates id from flags; flags
@@ -169,8 +168,7 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
       `figurine_names.json` / `figurine_descriptions.json` by id (shown in the tooltip and the
       compendium); rename those files to plushie ones when figurines are removed.
 - [ ] Then: analysis of the current coding patterns and code smells, before any further changes.
-- [x] Drop the Fabric 1.5.0 data fixers (see Plan step 1). The legacy `pokeblock_*` cubes are still
-      undecided.
+- [x] Drop the Fabric 1.5.0 data fixers and the legacy `pokeblock_*` cubes (see Plan step 1).
 
 ### Plushie traits (design target for the refactor)
 Plushies carry traits (flags) that change how they look or behave:

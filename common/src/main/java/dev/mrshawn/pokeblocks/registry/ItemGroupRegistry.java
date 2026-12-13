@@ -113,10 +113,6 @@ public final class ItemGroupRegistry {
 						entries.accept(variant);
 					}
 				}
-				// Pokeblock cube blocks
-				for (Supplier<net.minecraft.world.item.Item> item : PokeBlockRegistry.ITEMS) {
-					entries.accept(new ItemStack(item.get()));
-				}
 				// Compendium books
 				entries.accept(new ItemStack(ItemRegistry.COMPENDIUM_ITEM.get()));
 				entries.accept(new ItemStack(ItemRegistry.FIGURINE_COMPENDIUM_ITEM.get()));
