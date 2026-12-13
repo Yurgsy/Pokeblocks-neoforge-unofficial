@@ -318,7 +318,7 @@ public class CustomPackBuilder {
 			zip.write("""
             {
               "pack": {
-                "pack_format": 26,
+                "pack_format": 34,
                 "description": "Pokeblocks Custom Dolls"
               }
             }

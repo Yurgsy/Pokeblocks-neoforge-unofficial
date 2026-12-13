@@ -27,7 +27,8 @@ public class PokeblocksConfig {
 	private static String selfHostAddress = "";
 
 	// [loot]
-	private static float lootDropChance = 0.33f;
+	private static final float DEFAULT_LOOT_DROP_CHANCE = 0.33f;
+	private static float lootDropChance = DEFAULT_LOOT_DROP_CHANCE;
 	private static final Set<ResourceLocation> lootTables = new HashSet<>();
 	private static final List<Pattern> lootTableWildcards = new ArrayList<>();
 	private static final Set<ModelFlag> excludedLootFlags = EnumSet.noneOf(ModelFlag.class);
@@ -177,7 +178,7 @@ public class PokeblocksConfig {
 		remotePackUrl = "";
 		remotePackSha1 = "";
 		selfHostAddress = "";
-		lootDropChance = 0.33f;
+		lootDropChance = DEFAULT_LOOT_DROP_CHANCE;
 		lootTables.clear();
 		lootTableWildcards.clear();
 		excludedLootFlags.clear();
@@ -239,7 +240,7 @@ public class PokeblocksConfig {
 							case "loot_tables" -> i = parseLootTableList(lines, i, value);
 							case "excluded_flags" -> i = parseExcludedFlagsList(lines, i, value);
 							case "excluded_dolls" -> i = parseExcludedDollsList(lines, i, value);
-							case "drop_chance" -> lootDropChance = parseFloat(value, 0.15f);
+							case "drop_chance" -> lootDropChance = parseFloat(value, DEFAULT_LOOT_DROP_CHANCE);
 						}
 					}
 					case "config_sync" -> {

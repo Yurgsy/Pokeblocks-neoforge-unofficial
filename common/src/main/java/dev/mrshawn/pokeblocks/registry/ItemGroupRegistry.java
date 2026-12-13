@@ -113,18 +113,17 @@ public final class ItemGroupRegistry {
 						entries.accept(variant);
 					}
 				}
-				// Compendium books
-				entries.accept(new ItemStack(ItemRegistry.COMPENDIUM_ITEM.get()));
-				entries.accept(new ItemStack(ItemRegistry.FIGURINE_COMPENDIUM_ITEM.get()));
+				// Compendium books (incomplete: hidden unless show_incomplete_items is on)
+				acceptIfShown(entries, new ItemStack(ItemRegistry.COMPENDIUM_ITEM.get()));
+				acceptIfShown(entries, new ItemStack(ItemRegistry.FIGURINE_COMPENDIUM_ITEM.get()));
 			})
 			.build());
 
 	/**
 	 * Adds a stack to the creative tab, but skips items flagged {@link IncompleteFeatureItem} unless
 	 * {@code [creative] show_incomplete_items} is enabled. Non-incomplete items are always added.
-	 * No item is flagged right now; route new unfinished items through this.
+	 * Route new unfinished items through this.
 	 */
-	@SuppressWarnings("unused")
 	private static void acceptIfShown(CreativeModeTab.Output entries, ItemStack stack) {
 		if (!(stack.getItem() instanceof IncompleteFeatureItem) || PokeblocksConfig.isShowIncompleteItems()) {
 			entries.accept(stack);

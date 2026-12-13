@@ -54,3 +54,14 @@ To restore: move the files back to their original paths, re-add
 restore the hook loops at the call sites (`PokeblocksCommon`, `PokeblocksServerLifecycle`,
 `PokedollBlock`, `PokedollItem`, `PlayerJoinMixin`, `ServerTickMixin`, `PokeblocksConfig`,
 `PokeblocksClient`, `CompendiumScreen` and the loader entry points; see git history).
+
+## `compendium/`
+
+The crafting recipes for the two compendium books, removed while the compendium is disabled (its
+art is AI-generated). The items, screens and progress tracking are still in the mod. Both books are
+flagged `IncompleteFeatureItem`, so they only show in the creative tab with
+`[creative] show_incomplete_items = true`.
+
+To restore: move `recipe/*.json` back to `common/src/main/resources/data/pokeblocks/recipe/`, drop
+`implements IncompleteFeatureItem` and the incomplete tooltip line from `CompendiumItem` and
+`FigurineCompendiumItem`.

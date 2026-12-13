@@ -4,6 +4,7 @@ import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.PokeblocksLog;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
+import dev.mrshawn.pokeblocks.client.renderer.GeoDepthBias;
 import dev.mrshawn.pokeblocks.client.renderer.block.BakedBoneMesh;
 import dev.mrshawn.pokeblocks.client.renderer.chunk.DollRenderModes;
 import dev.mrshawn.pokeblocks.client.renderer.chunk.StaticDollMeshes;
@@ -96,6 +97,8 @@ public final class PokeblocksClient {
 		// GeckoLib re-bakes its models on reload, so the per-bone meshes baked from the old ones are dead;
 		// culling boxes may have been derived from fallback shapes before the geo was available.
 		BakedBoneMesh.clearCache();
+		GeoDepthBias.clearCache();
+		FigurineBlockRenderer.clearPlanCache();
 		CullAwareGeoBlockRenderer.invalidateRenderBoxes();
 		// Baked chunk-mesh dolls point at the old models and atlas regions; the client config may have changed too.
 		PokeblocksClientConfig.reload();

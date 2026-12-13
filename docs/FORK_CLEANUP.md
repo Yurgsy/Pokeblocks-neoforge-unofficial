@@ -138,12 +138,23 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
          mc-test harness (provider, `mctest-spi`, `mctests/`, `mc-test.yml`, CI workflow).
    - [x] Archive the add-on hook system (not used for the foreseeable future). Moved to
          `archive/addons/`; hook call sites removed.
-   - [ ] Disable the compendium (it uses AI-generated art); keep the code for later.
+   - [x] Disable the compendium (it uses AI-generated art); keep the code for later. Recipes moved
+         to `archive/compendium/`; both books flagged incomplete (creative tab only with
+         `show_incomplete_items`).
    - [x] Legacy `pokeblock_*` cube blocks (Bulbasaur, Charmander and Squirtle remain as plushies).
    - Keep: the config three-way merge (useful for updating a friends' server with new plushies),
      delta pack serving (for now).
-2. **Fix critical bugs** (Fabric only): hitbox pose (simplest performant fix), `pack_format` 34,
-   `drop_chance` parse fallback = default, z-fight cache key (verify first).
+2. **Fix critical bugs** (Fabric only):
+   - [x] Served pack `pack_format` 26 → 34 (`CustomPackBuilder`).
+   - [x] `drop_chance` parse fallback was 0.15; now the 0.33 default (`DEFAULT_LOOT_DROP_CHANCE`).
+   - [x] Z-fight / swing-plan cache key: `GeoDepthBias.CACHE` and `FigurineBlockRenderer`'s plan
+         cache were `WeakHashMap`s keyed on `BakedGeoModel`, a record whose equality goes through
+         `GeoBone.equals` (name, parent name, cube and child counts only), so different models
+         could share an entry. Now `IdentityHashMap`s, cleared on resource reload.
+   - [x] Hitbox pose: checked, no change. `DollShapes.pokedollAnimPath` doesn't call
+         `AnimationResolver`, but the animation profile is built from the same file names, so both
+         pick the same file. Switching would make the server hitbox depend on the server's registry
+         scan, which only covers the jar.
 3. **Plushie core:** `id__flag_flag` file names (double underscore separates id from flags; flags
    alphabetical, `state` last); one id+traits value and serializer if simple and non-destructive;
    stop persisting the squish/squeak counters; shared appearance for the draw paths if simple.

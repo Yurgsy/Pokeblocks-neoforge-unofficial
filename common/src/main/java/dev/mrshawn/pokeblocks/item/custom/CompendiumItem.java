@@ -1,6 +1,7 @@
 package dev.mrshawn.pokeblocks.item.custom;
 
 import dev.mrshawn.pokeblocks.client.screen.CompendiumClientHooks;
+import dev.mrshawn.pokeblocks.item.IncompleteFeatureItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -20,7 +21,7 @@ import java.util.List;
  * {@code CompendiumProgressTracker}) and synced to the client, so entries stay filled after the
  * doll is placed, traded away or lost.
  */
-public class CompendiumItem extends Item {
+public class CompendiumItem extends Item implements IncompleteFeatureItem {
 
 	public CompendiumItem(Properties properties) {
 		super(properties);
@@ -40,5 +41,6 @@ public class CompendiumItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
 		tooltip.add(Component.translatable("tooltip.pokeblocks.compendium.doll")
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		IncompleteFeatureItem.appendIncompleteTooltip(tooltip);
 	}
 }

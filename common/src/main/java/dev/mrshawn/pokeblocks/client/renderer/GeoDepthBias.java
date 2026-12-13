@@ -9,9 +9,9 @@ import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 
 /**
  * Render-time depth-bias that fixes GeckoLib z-fighting <em>without touching any {@code .geo.json}</em>.
@@ -77,8 +77,17 @@ public final class GeoDepthBias {
     /** Faces closer than this are treated as exactly coincident; the later-painted cube is the outer. */
     private static final double TIE_EPS = 1.0e-7;
 
-    /** Per-model quad→bias map, computed once. Identity-keyed; weak so unloaded models are collected. */
-    private static final Map<BakedGeoModel, float[]> CACHE = new WeakHashMap<>();
+    /**
+     * Per-model quad→bias map, computed once. Identity-keyed: {@link BakedGeoModel} is a record and
+     * GeckoLib's {@link GeoBone#equals} only compares names and counts, so different models can be
+     * equal. Cleared on resource reload, when GeckoLib re-bakes its models.
+     */
+    private static final Map<BakedGeoModel, float[]> CACHE = new IdentityHashMap<>();
+
+    /** Drops every cached bias map; call on resource reload. */
+    public static void clearCache() {
+        CACHE.clear();
+    }
 
     /**
      * Wraps the model's vertex buffer so its fighting cubes are depth-biased — but only for this mod's

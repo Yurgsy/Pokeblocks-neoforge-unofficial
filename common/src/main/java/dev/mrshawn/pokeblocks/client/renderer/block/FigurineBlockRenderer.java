@@ -20,9 +20,9 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.cache.object.GeoCube;
 import software.bernie.geckolib.renderer.GeoBlockRenderer;
 
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.WeakHashMap;
 
 /**
  * Renders placed figurines. A boxed figurine renders exactly as before: the whole geo (case and
@@ -44,8 +44,16 @@ public class FigurineBlockRenderer extends CullAwareGeoBlockRenderer<FigurineBlo
 	private static final float POSE_SIT_LEAN_BACK = 0.12f;
 	private static final float POSE_STRIKE_LUNGE = -0.3f;
 
-	/** Cube→limb assignments per baked model; empty = model has limb bones, cubes stay put. */
-	private final Map<BakedGeoModel, Optional<CubeSwingPlan>> planCache = new WeakHashMap<>();
+	/**
+	 * Cube→limb assignments per baked model; empty = model has limb bones, cubes stay put.
+	 * Identity-keyed (see {@code GeoDepthBias}); cleared on resource reload.
+	 */
+	private static final Map<BakedGeoModel, Optional<CubeSwingPlan>> PLAN_CACHE = new IdentityHashMap<>();
+
+	/** Drops every cached swing plan; call on resource reload, when GeckoLib re-bakes its models. */
+	public static void clearPlanCache() {
+		PLAN_CACHE.clear();
+	}
 
 	// Per-frame render state (render thread only).
 	private boolean boxless;
@@ -64,7 +72,7 @@ public class FigurineBlockRenderer extends CullAwareGeoBlockRenderer<FigurineBlo
 		this.boxless = animatable != null && animatable.isBoxless();
 		this.pose = this.boxless ? animatable.getPose() : FigurinePose.STANDING;
 		this.plan = this.boxless && this.pose != FigurinePose.STANDING
-				? this.planCache.computeIfAbsent(model, FigureSwingPlans::buildPlan).orElse(null)
+				? PLAN_CACHE.computeIfAbsent(model, FigureSwingPlans::buildPlan).orElse(null)
 				: null;
 		super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick,
 				packedLight, packedOverlay, colour);

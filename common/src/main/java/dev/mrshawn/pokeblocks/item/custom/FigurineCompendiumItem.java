@@ -1,6 +1,7 @@
 package dev.mrshawn.pokeblocks.item.custom;
 
 import dev.mrshawn.pokeblocks.client.screen.CompendiumClientHooks;
+import dev.mrshawn.pokeblocks.item.IncompleteFeatureItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -19,7 +20,7 @@ import java.util.List;
  * {@link CompendiumItem}, scoped to figurines and with per-entry descriptions from
  * {@code figurine_descriptions.json}.
  */
-public class FigurineCompendiumItem extends Item {
+public class FigurineCompendiumItem extends Item implements IncompleteFeatureItem {
 
 	public FigurineCompendiumItem(Properties properties) {
 		super(properties);
@@ -39,5 +40,6 @@ public class FigurineCompendiumItem extends Item {
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
 		tooltip.add(Component.translatable("tooltip.pokeblocks.compendium.figurine")
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		IncompleteFeatureItem.appendIncompleteTooltip(tooltip);
 	}
 }
