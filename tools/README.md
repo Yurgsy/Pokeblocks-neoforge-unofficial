@@ -114,31 +114,8 @@ kicks in only when the tool is run outside a checkout).
 `FigurineRegistry.parseSuffixes`. **If you change that suffix-parsing logic in Java** (not just
 add a flag), update the tool to match and run `python tools/doll_uploader.py --self-test`.
 
-## `doll_wall_bench.py` - chunk-mesh dolls before/after
+## Archived tools
 
-Launches a dev client, builds a wall of dolls in a fresh flat world and measures it three times:
-chunk-mesh dolls on (still dolls baked into the chunk mesh), forced off (every doll on the per-frame
-renderer) and on again. Prints FPS / frame time per phase, how many dolls were baked, and how much the
-on and off screenshots differ (they should look the same). `build/doll-wall-bench/` gets the result
-JSON and the screenshots. Run it after touching `client/renderer/chunk`, `PokedollBlockRenderer`,
-`BakedBoneMesh` or the doll block entity.
-
-```bash
-python tools/doll_wall_bench.py                       # 20x8 wall, 10 s per phase, Fabric
-python tools/doll_wall_bench.py --width 40 --height 10 --seconds 15
-python tools/doll_wall_bench.py --loader neoforge
-```
-
-## `item_centering_check.py` - how items sit in their slot
-
-Launches a dev client, draws every decoration item (plus vanilla stone and a doll as references)
-through the real GUI item path in a grid, screenshots it and measures how far each item sits from its
-slot centre and how big it is, in slot pixels (a slot is 16). Fails any item more than `--max-offset`
-(default 1.0) off centre horizontally. Run it after changing item display transforms
-(`GeneratedResourcePack`) or the item renderers. `build/item-centering-check/` gets the result JSON
-and the screenshot.
-
-```bash
-python tools/item_centering_check.py                  # Fabric
-python tools/item_centering_check.py --loader neoforge
-```
+`doll_wall_bench.py` (chunk-mesh performance benchmark) and `item_centering_check.py` (item slot
+centering check) needed Java hooks in the production jar, so they moved to `archive/dev-tools/`
+together with those hooks. See `archive/README.md` to restore them.

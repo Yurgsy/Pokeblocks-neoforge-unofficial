@@ -28,7 +28,6 @@ plugins {
 }
 
 rootProject.name = 'Pokeblocks'
-include("mctest-spi")
 include("common")
 include("fabric")
 include("neoforge")

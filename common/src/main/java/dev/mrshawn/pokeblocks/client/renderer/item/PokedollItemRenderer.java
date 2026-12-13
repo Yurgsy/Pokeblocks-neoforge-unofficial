@@ -5,7 +5,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.RenderType;
 import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
-import dev.mrshawn.pokeblocks.client.compat.RenderProbe;
 import dev.mrshawn.pokeblocks.client.model.item.PokedollItemModel;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
@@ -64,7 +63,6 @@ public class PokedollItemRenderer extends GeoItemRenderer<PokedollItem> {
 							 MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         this.model.setCurrentItemStack(stack);
         this.currentTransformType = transformType;
-        RenderProbe.dollItems++;
         super.renderByItem(stack, transformType, poseStack, bufferSource, packedLight, packedOverlay);
     }
 

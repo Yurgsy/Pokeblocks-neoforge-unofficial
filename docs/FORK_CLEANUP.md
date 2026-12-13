@@ -133,8 +133,9 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
    - [x] Fabric 1.5.0 data fixers (`fabric/.../data/**`, 3 mixins, `pokeblocks.fabric.mixins.json`,
          `DATA_FIXER_VERSION`) and the legacy `[config_sync] auto_update` key migration.
    - [x] Forge module (`forge/`, its Gradle include, versions and maven repo).
-   - [ ] Move test/benchmark code out of the production jar (`DollWallBenchmark`,
-         `ItemCenteringCheck`, mc-test provider, render counters).
+   - [x] Move test/benchmark code out of the production jar into `archive/` (see `archive/README.md`):
+         `DollWallBenchmark`, `ItemCenteringCheck`, `RenderProbe`, their Python scripts, and the
+         mc-test harness (provider, `mctest-spi`, `mctests/`, `mc-test.yml`, CI workflow).
    - [ ] Archive the add-on hook system (not used for the foreseeable future).
    - [ ] Disable the compendium (it uses AI-generated art); keep the code for later.
    - [x] Legacy `pokeblock_*` cube blocks (Bulbasaur, Charmander and Squirtle remain as plushies).

@@ -5,7 +5,6 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.mrshawn.pokeblocks.block.entity.DollBlockEntity;
-import dev.mrshawn.pokeblocks.client.compat.RenderProbe;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollRenderBatch;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollTextureAtlas;
 import net.minecraft.client.Minecraft;
@@ -183,9 +182,7 @@ public class CullAwareGeoBlockRenderer<T extends BlockEntity & GeoAnimatable & D
 		if (bufferSource == Minecraft.getInstance().renderBuffers().bufferSource()
 				&& DollTextureAtlas.lookup(getTextureLocation(animatable)) != null) {
 			target = DollRenderBatch.source();
-			RenderProbe.batchedBlockEntities++;
 		}
-		RenderProbe.blockEntities++;
 		super.render(animatable, partialTick, poseStack, target, packedLight, packedOverlay);
 	}
 

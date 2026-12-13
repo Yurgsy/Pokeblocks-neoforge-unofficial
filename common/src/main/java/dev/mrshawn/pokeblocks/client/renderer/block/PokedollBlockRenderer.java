@@ -3,7 +3,6 @@ package dev.mrshawn.pokeblocks.client.renderer.block;
 import dev.mrshawn.pokeblocks.block.custom.PokedollBlock;
 import dev.mrshawn.pokeblocks.block.entity.DollRenderMode;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
-import dev.mrshawn.pokeblocks.client.compat.RenderProbe;
 import dev.mrshawn.pokeblocks.client.model.block.PokedollModel;
 import dev.mrshawn.pokeblocks.client.screen.CompendiumScreen;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
@@ -62,8 +61,6 @@ public class PokedollBlockRenderer extends CullAwareGeoBlockRenderer<PokedollBlo
 	@Override
 	public void render(PokedollBlockEntity animatable, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
 		if (animatable.renderMode() == DollRenderMode.BAKED) {
-			RenderProbe.blockEntities++;
-			RenderProbe.bakedBlockEntities++;
 			return;
 		}
 		super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);

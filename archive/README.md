@@ -1,0 +1,34 @@
+# Archive
+
+Code that isn't part of the mod's build. Nothing in this folder is compiled or shipped in the jar.
+Each subfolder keeps the original layout so it can be moved back if it's needed again.
+
+## `dev-tools/`
+
+Developer test tools, removed from the production jar.
+
+- `java/client/bench/DollWallBenchmark.java`: builds a wall of plushies in a test world and measures
+  frame times with the chunk mesh on and off. Armed by `tools/doll_wall_bench.py`.
+- `java/client/bench/ItemCenteringCheck.java`: renders items in slots and screenshots them to check
+  centering. Armed by `tools/item_centering_check.py`.
+- `java/client/compat/RenderProbe.java`: render-call counters the benchmark read.
+- `tools/`: the two Python scripts that drove them.
+
+To restore: move the Java files back under `common/src/main/java/dev/mrshawn/pokeblocks/` (same
+subpaths), call `DollWallBenchmark.tick(mc)` and `ItemCenteringCheck.tick(mc)` from `ClientTickMixin`,
+and add the `RenderProbe` counters back to the block and item renderers (see git history).
+
+## `mc-test/`
+
+The mc-test server-truth harness and its CI workflow.
+
+- `java/mctest/PokeblocksStateProvider.java` and `resources/META-INF/services/...`: the provider the
+  test agent queried on a running server.
+- `mctest-spi/`: the vendored provider interface (was a Gradle subproject).
+- `mctests/`: the YAML test specs. `mc-test.yml`: the target matrix.
+- `github-workflows/mc-test.yml`: the CI workflow. It called the upstream author's reusable workflow
+  unpinned (`@main`) with write permissions; pin it to a commit before re-enabling it.
+
+To restore: move these back to their original paths, re-add `include("mctest-spi")` to
+`settings.gradle` and `compileOnly project(":mctest-spi")` to the common, fabric and neoforge builds
+(see git history).
