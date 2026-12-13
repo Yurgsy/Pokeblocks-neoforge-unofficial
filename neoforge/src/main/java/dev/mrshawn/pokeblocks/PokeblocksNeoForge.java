@@ -1,7 +1,5 @@
 package dev.mrshawn.pokeblocks;
 
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
-import dev.mrshawn.pokeblocks.addon.PokeblocksNeoForgeAddon;
 import dev.mrshawn.pokeblocks.command.ModCommands;
 import dev.mrshawn.pokeblocks.compendium.ClientCompendiumSync;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
@@ -84,9 +82,6 @@ public final class PokeblocksNeoForge {
 		CompendiumProgressTracker.setNetworkBridge(
 				player -> player.connection.hasChannel(CompendiumSyncPayloads.ProgressPayload.TYPE),
 				(player, data) -> PacketDistributor.sendToPlayer(player, new CompendiumSyncPayloads.ProgressPayload(data)));
-		for (PokeblocksNeoForgeAddon addon : PokeblocksAddons.load(PokeblocksNeoForgeAddon.class)) {
-			addon.onConstruct(modEventBus);
-		}
 
 		NeoForge.EVENT_BUS.register(this);
 	}

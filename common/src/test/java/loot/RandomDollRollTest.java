@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * The selection behind {@code pokeblocks:random_doll} / {@code random_figurine}: the parameter-less roll
  * is the chest-injection distribution, {@code rarity} / {@code group} / {@code pokemon} narrow it as
- * documented, the shiny upgrade only produces real variants, and the add-on exclusion hook
- * ({@link LootTestAddon}) is respected everywhere.
+ * documented, the shiny upgrade only produces real variants, and the config's {@code excluded_dolls}
+ * ({@link LootTestSupport#EXCLUDED_POKEMON}) is respected everywhere.
  */
 class RandomDollRollTest {
 
@@ -46,10 +46,10 @@ class RandomDollRollTest {
 	}
 
 	@Test
-	void addonExclusionReachesTheConfigHook() {
-		assertTrue(PokeblocksConfig.isDollExcludedFromLoot(LootTestAddon.EXCLUDED_POKEMON, EnumSet.noneOf(ModelFlag.class)),
-				"the test add-on must be picked up by ServiceLoader and consulted by isDollExcludedFromLoot");
-		assertTrue(PokemonRegistry.isRegistered(LootTestAddon.EXCLUDED_POKEMON), "sanity: the excluded doll is a real registered doll");
+	void configExclusionReachesTheConfigHook() {
+		assertTrue(PokeblocksConfig.isDollExcludedFromLoot(LootTestSupport.EXCLUDED_POKEMON, EnumSet.noneOf(ModelFlag.class)),
+				"the test config's excluded_dolls must be consulted by isDollExcludedFromLoot");
+		assertTrue(PokemonRegistry.isRegistered(LootTestSupport.EXCLUDED_POKEMON), "sanity: the excluded doll is a real registered doll");
 	}
 
 	@Test
@@ -74,7 +74,7 @@ class RandomDollRollTest {
 		assertEquals(expected, actual);
 
 		Set<String> pokemon = pokemonOf(candidates);
-		assertFalse(pokemon.contains(LootTestAddon.EXCLUDED_POKEMON), "add-on excluded doll must not be in the default pool");
+		assertFalse(pokemon.contains(LootTestSupport.EXCLUDED_POKEMON), "config-excluded doll must not be in the default pool");
 		assertFalse(pokemon.contains(LootTestSupport.GROUPED_POKEMON), "a group-routed doll must leave the default pool");
 		assertTrue(candidates.stream().noneMatch(c -> c.flags().contains(ModelFlag.GIGANTIC)), "config excluded_flags apply");
 		assertTrue(candidates.stream().noneMatch(c -> c.rarity() == DollRarity.NONE));
@@ -110,26 +110,26 @@ class RandomDollRollTest {
 
 	@Test
 	void pokemonListIsHonouredAndStillFilteredByExclusions() {
-		List<String> wanted = List.of("Applin", LootTestAddon.EXCLUDED_POKEMON, LootTestSupport.GROUPED_POKEMON, "not_a_real_doll");
+		List<String> wanted = List.of("Applin", LootTestSupport.EXCLUDED_POKEMON, LootTestSupport.GROUPED_POKEMON, "not_a_real_doll");
 		List<DollCandidate> candidates = DollLootRolls.dollCandidates(Optional.empty(), Optional.empty(), wanted);
 
 		Set<String> pokemon = pokemonOf(candidates);
 		assertTrue(pokemon.contains("applin"), "listed dolls are matched case-insensitively");
 		assertTrue(pokemon.contains(LootTestSupport.GROUPED_POKEMON), "an explicit list reaches dolls routed to a named group");
-		assertFalse(pokemon.contains(LootTestAddon.EXCLUDED_POKEMON), "an explicit list cannot bypass the add-on exclusion");
+		assertFalse(pokemon.contains(LootTestSupport.EXCLUDED_POKEMON), "an explicit list cannot bypass the config exclusion");
 		assertEquals(Set.of("applin", LootTestSupport.GROUPED_POKEMON), pokemon);
 
 		RandomSource random = RandomSource.create(11);
 		Set<String> seen = new HashSet<>();
 		for (int i = 0; i < ROLLS; i++) {
 			DollCandidate pick = DollLootRolls.rollDoll(random, candidates, 0f).orElseThrow();
-			assertNotEquals(LootTestAddon.EXCLUDED_POKEMON, pick.pokemon());
+			assertNotEquals(LootTestSupport.EXCLUDED_POKEMON, pick.pokemon());
 			seen.add(pick.pokemon());
 		}
 		assertEquals(pokemon, seen, "every listed eligible doll should be rolled within " + ROLLS + " rolls");
 
 		assertTrue(DollLootRolls.rollDoll(random, DollLootRolls.dollCandidates(Optional.empty(), Optional.empty(),
-				List.of(LootTestAddon.EXCLUDED_POKEMON)), 0f).isEmpty(), "nothing to roll when every listed doll is excluded");
+				List.of(LootTestSupport.EXCLUDED_POKEMON)), 0f).isEmpty(), "nothing to roll when every listed doll is excluded");
 	}
 
 	@Test
@@ -166,7 +166,7 @@ class RandomDollRollTest {
 		}
 
 		// The excluded doll's shiny form is not eligible either, so a (hypothetical) plain pick of it would stay plain.
-		DollCandidate excluded = new DollCandidate(LootTestAddon.EXCLUDED_POKEMON, EnumSet.noneOf(ModelFlag.class), DollRarity.COMMON, 100, "");
+		DollCandidate excluded = new DollCandidate(LootTestSupport.EXCLUDED_POKEMON, EnumSet.noneOf(ModelFlag.class), DollRarity.COMMON, 100, "");
 		assertTrue(DollLootRolls.shinyCounterpart(excluded).isEmpty(), "the shiny upgrade must respect the exclusion hook too");
 	}
 

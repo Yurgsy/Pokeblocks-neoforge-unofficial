@@ -1,7 +1,5 @@
 package dev.mrshawn.pokeblocks.item.custom;
 
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddon;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
 import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.client.renderer.item.PokedollItemRenderer;
 import dev.mrshawn.pokeblocks.compendium.CompendiumKind;
@@ -133,19 +131,6 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 
 		if (ThrowableDolls.isThrowable(stack)) {
 			tooltip.add(Component.literal("Right-click to throw").withStyle(ChatFormatting.AQUA));
-		}
-
-		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-			addon.appendDollTooltip(pokemon, stack, tooltip);
-		}
-
-		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-			List<Component> rarityLines = addon.dollRarityLines(pokemon, stack);
-			if (rarityLines != null) {
-				tooltip.add(Component.empty());
-				tooltip.addAll(rarityLines);
-				return;
-			}
 		}
 
 		DollRarity rarity = DollRarity.getRarity(stack);
@@ -315,15 +300,10 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 	}
 
 	/**
-	 * A species' display spelling: an add-on's own, then a configured name ({@code figurine_names.json},
-	 * shared with figurines until they are merged into plushies), else derived from the id
-	 * ({@code mr_mime} -> "Mr Mime").
+	 * A species' display spelling: a configured name ({@code figurine_names.json}, shared with
+	 * figurines until they are merged into plushies), else derived from the id ({@code mr_mime} -> "Mr Mime").
 	 */
 	private static String speciesName(String pokemon) {
-		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-			String name = addon.dollSpeciesName(pokemon);
-			if (name != null) return name;
-		}
 		String configured = FigurineNameOverrides.getOverride(pokemon);
 		if (configured != null) return configured;
 		return capitalize(pokemon.replace("_", " "));

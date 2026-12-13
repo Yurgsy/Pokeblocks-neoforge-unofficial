@@ -1,9 +1,6 @@
 package dev.mrshawn.pokeblocks.client.screen;
 
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
-import dev.mrshawn.pokeblocks.client.addon.CompendiumSection;
-import dev.mrshawn.pokeblocks.client.addon.PokeblocksClientAddon;
-import dev.mrshawn.pokeblocks.client.addon.PokeblocksClientAddons;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -30,8 +27,8 @@ import org.lwjgl.glfw.GLFW;
  * drawn on a wood-framed parchment panel. Entries the player has collected render in full colour;
  * the rest are dark 3D silhouettes (shape only, name hidden). Supports searching collected entries,
  * page-turn arrows, mouse-wheel and arrow-key paging, and clicking an entry for its detail page.
- * Add-on {@link CompendiumSection}s the player has unlocked hang off the panel's right edge as
- * bookmark tabs.
+ * {@link CompendiumSection}s the player has unlocked hang off the panel's right edge as bookmark
+ * tabs (none exist since add-ons were archived).
  */
 public class CompendiumScreen extends Screen {
 
@@ -122,25 +119,12 @@ public class CompendiumScreen extends Screen {
 	public CompendiumScreen(CompendiumType type) {
 		super(type.title());
 		this.type = type;
-		this.entries = visibleEntries(type);
-		List<CompendiumSection> sections = new ArrayList<>();
-		for (PokeblocksClientAddon addon : PokeblocksClientAddons.all()) {
-			sections.addAll(addon.compendiumSections(type.kind()));
-		}
-		this.sections = List.copyOf(sections);
+		this.entries = List.copyOf(type.entries());
+		// Sections came from add-ons (archived); none exist now, so no bookmark tabs are drawn.
+		this.sections = List.of();
 		for (int i = 0; i < entries.size(); i++) {
 			spins.add(new DollSpin());
 		}
-	}
-
-	/** The type's entries minus any an add-on presents elsewhere (they don't count toward progress either). */
-	private static List<ItemStack> visibleEntries(CompendiumType type) {
-		List<ItemStack> entries = new ArrayList<>(type.entries());
-		List<PokeblocksClientAddon> addons = PokeblocksClientAddons.all();
-		if (!addons.isEmpty()) {
-			entries.removeIf(stack -> addons.stream().anyMatch(addon -> addon.hidesCompendiumEntry(type.kind(), type.idOf(stack))));
-		}
-		return entries;
 	}
 
 	private static ResourceLocation sprite(String path) {

@@ -1,8 +1,6 @@
 package dev.mrshawn.pokeblocks.config;
 
 import dev.mrshawn.pokeblocks.PokeblocksLog;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddon;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
 import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import net.minecraft.resources.ResourceLocation;
@@ -190,10 +188,6 @@ public class PokeblocksConfig {
 		frozenConfigFiles.clear();
 		shownConfigFiles.clear();
 		hiddenConfigFiles.clear();
-		List<ConfigSection> addonSections = PokeblocksAddons.configSections();
-		for (ConfigSection section : addonSections) {
-			section.reset();
-		}
 
 		if (configPath == null || !Files.exists(configPath)) return;
 
@@ -255,13 +249,6 @@ public class PokeblocksConfig {
 							case "frozen_files" -> i = parseStringFileList(lines, i, value, frozenConfigFiles);
 							case "show_files" -> i = parseStringFileList(lines, i, value, shownConfigFiles);
 							case "hide_files" -> i = parseStringFileList(lines, i, value, hiddenConfigFiles);
-						}
-					}
-					default -> {
-						for (ConfigSection section : addonSections) {
-							if (section.category().equals(currentCategory)) {
-								section.set(key, value);
-							}
 						}
 					}
 				}
@@ -446,17 +433,9 @@ public class PokeblocksConfig {
 					]""")
 	);
 
-	/** {@link #ALL_KEYS} followed by every add-on's sections (see {@link ConfigSection}). */
+	/** Every config key (see {@link #ALL_KEYS}). */
 	private static List<KeyDef> allKeys() {
-		List<ConfigSection> sections = PokeblocksAddons.configSections();
-		if (sections.isEmpty()) return ALL_KEYS;
-		List<KeyDef> keys = new ArrayList<>(ALL_KEYS);
-		for (ConfigSection section : sections) {
-			for (ConfigSection.Key key : section.keys()) {
-				keys.add(new KeyDef(section.category(), key.key(), key.comment(), key.defaultValue()));
-			}
-		}
-		return keys;
+		return ALL_KEYS;
 	}
 
 	/**
@@ -729,18 +708,13 @@ public class PokeblocksConfig {
 	 * Returns true if this doll variant should be excluded from loot tables.
 	 * A bare pokemon name (e.g. "placeholder") matches all variants of that pokemon;
 	 * a name with flags (e.g. "placeholder shiny") matches only that exact variant.
-	 * Add-ons can keep further dolls out (see {@link PokeblocksAddon#excludesFromLoot}).
 	 */
 	public static boolean isDollExcludedFromLoot(String pokemon, Set<ModelFlag> flags) {
 		// Bare pokemon name in the set means all variants of that pokemon are excluded.
 		// Lowercase to match the canonical keys (buildKey lowercases) and LootGroup.containsDoll.
 		if (excludedLootDolls.contains(pokemon.toLowerCase())) return true;
 		// Check for an exact variant match using the canonical key
-		if (excludedLootDolls.contains(DollRarityOverrides.buildKey(pokemon, flags))) return true;
-		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-			if (addon.excludesFromLoot(pokemon, flags)) return true;
-		}
-		return false;
+		return excludedLootDolls.contains(DollRarityOverrides.buildKey(pokemon, flags));
 	}
 
 	public static Pattern globToPattern(String glob) {

@@ -1,7 +1,5 @@
 package dev.mrshawn.pokeblocks;
 
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
-import dev.mrshawn.pokeblocks.addon.PokeblocksFabricAddon;
 import dev.mrshawn.pokeblocks.client.FabricChunkDollModel;
 import dev.mrshawn.pokeblocks.client.PokeblocksClient;
 import dev.mrshawn.pokeblocks.client.renderer.chunk.ChunkDollModel;
@@ -67,10 +65,6 @@ public final class PokeblocksFabricClient implements ClientModInitializer {
         // Compendium progress snapshots fill in the collection screens' silhouettes.
         ClientPlayNetworking.registerGlobalReceiver(CompendiumSyncPayloads.ProgressPayload.TYPE, (payload, context) ->
                 ClientCompendiumSync.handleProgress(payload.data()));
-
-        for (PokeblocksFabricAddon addon : PokeblocksAddons.load(PokeblocksFabricAddon.class)) {
-            addon.onInitializeClient();
-        }
 
         // Re-scan client assets on every resource (re)load. This fires on the initial client resource
         // load (replacing the former one-shot CLIENT_STARTED scan) and again whenever packs change

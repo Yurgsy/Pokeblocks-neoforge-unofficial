@@ -110,7 +110,7 @@ Commits: `6caf215` (JEI), `fb471bf` (Curios and Trinkets)
 
 ### Add-on hooks (doll events, loot, tooltips, compendium sections; locally compiled add-ons)
 Commits: `3657290`, `3c1707c`. Adds `gradle/addons.gradle`.
-- [ ] Remove or keep
+- [x] Archived to `archive/addons/` (see `archive/README.md`).
 
 ### Test harness and CI (mc-test)
 Commits: `790278d`, `56398aa`, `f5844b4`, `718c2c8`, `4eac8c1`, `0e29d5d`, `3f57b77`.
@@ -136,7 +136,8 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
    - [x] Move test/benchmark code out of the production jar into `archive/` (see `archive/README.md`):
          `DollWallBenchmark`, `ItemCenteringCheck`, `RenderProbe`, their Python scripts, and the
          mc-test harness (provider, `mctest-spi`, `mctests/`, `mc-test.yml`, CI workflow).
-   - [ ] Archive the add-on hook system (not used for the foreseeable future).
+   - [x] Archive the add-on hook system (not used for the foreseeable future). Moved to
+         `archive/addons/`; hook call sites removed.
    - [ ] Disable the compendium (it uses AI-generated art); keep the code for later.
    - [x] Legacy `pokeblock_*` cube blocks (Bulbasaur, Charmander and Squirtle remain as plushies).
    - Keep: the config three-way merge (useful for updating a friends' server with new plushies),

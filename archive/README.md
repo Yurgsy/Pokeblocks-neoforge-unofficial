@@ -32,3 +32,25 @@ The mc-test server-truth harness and its CI workflow.
 To restore: move these back to their original paths, re-add `include("mctest-spi")` to
 `settings.gradle` and `compileOnly project(":mctest-spi")` to the common, fabric and neoforge builds
 (see git history).
+
+## `addons/`
+
+The add-on hook system: a service-loaded API that let separately compiled add-ons react to doll
+events, adjust loot, add tooltip lines, add compendium sections and add config sections.
+
+- `common/java/addon/`, `common/java/client/addon/`: the API, registry and client hooks.
+- `common/java/config/ConfigSection.java`: the add-on config section interface.
+- `fabric/`, `neoforge/`: the loader-side add-on discovery.
+- `gradle/addons.gradle`: bundled locally compiled add-ons into the build.
+- `common/test/`: `LootTestAddon` and its `META-INF/services` file, used by the loot tests to exclude
+  a doll. The tests now exclude it through the `excluded_dolls` config key instead.
+
+Every hook call site was a loop over the (always empty) add-on list, so removing them changed no
+behaviour. A copy of `CompendiumSection` moved to `client/screen/` because the compendium tab UI uses
+it.
+
+To restore: move the files back to their original paths, re-add
+`apply from: rootProject.file("gradle/addons.gradle")` to the common, fabric and neoforge builds, and
+restore the hook loops at the call sites (`PokeblocksCommon`, `PokeblocksServerLifecycle`,
+`PokedollBlock`, `PokedollItem`, `PlayerJoinMixin`, `ServerTickMixin`, `PokeblocksConfig`,
+`PokeblocksClient`, `CompendiumScreen` and the loader entry points; see git history).

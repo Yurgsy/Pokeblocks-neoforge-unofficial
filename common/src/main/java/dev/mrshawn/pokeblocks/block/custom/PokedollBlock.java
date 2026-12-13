@@ -3,8 +3,6 @@ package dev.mrshawn.pokeblocks.block.custom;
 import com.mojang.serialization.MapCodec;
 import dev.mrshawn.pokeblocks.block.ParticleSourceBlock;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddon;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
 import dev.mrshawn.pokeblocks.interaction.DollInteractionRegistry;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
@@ -13,12 +11,10 @@ import dev.mrshawn.pokeblocks.registry.SoundRegistry;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -97,16 +93,6 @@ public class PokedollBlock extends BaseEntityBlock implements EntityBlock, Simpl
 				// Face the placer. (No +180 offset; the model's authored front already faces the player.)
 				.setValue(ROTATION, RotationSegment.convertToSegment(context.getRotation()))
 				.setValue(WATERLOGGED, fluidState.getType() == Fluids.WATER);
-	}
-
-	@Override
-	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
-		super.setPlacedBy(level, pos, state, placer, stack);
-		if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof PokedollBlockEntity pokedoll) {
-			for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-				addon.onDollPlaced(serverLevel, pos, pokedoll, placer, stack);
-			}
-		}
 	}
 
 	@Override
@@ -201,13 +187,6 @@ public class PokedollBlock extends BaseEntityBlock implements EntityBlock, Simpl
 
 		BlockEntity be = level.getBlockEntity(pos);
 		if (be instanceof PokedollBlockEntity pokedoll) {
-			if (level instanceof ServerLevel serverLevel) {
-				for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-					InteractionResult result = addon.useDoll(serverLevel, pos, state, pokedoll, player);
-					if (result != null) return result;
-				}
-			}
-
 			pokedoll.triggerSquish();
 
 			level.playSound(

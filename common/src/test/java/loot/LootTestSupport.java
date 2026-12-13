@@ -15,7 +15,8 @@ import java.nio.file.Path;
 /**
  * Shared set-up for the loot API tests: boots the vanilla registries (so {@code ItemStack}s and the
  * loot codecs work) and loads the rarity/loot-group config from a temp server dir whose
- * {@code loot_groups.json} routes {@link #GROUPED_POKEMON} into {@link #TEST_GROUP}.
+ * {@code loot_groups.json} routes {@link #GROUPED_POKEMON} into {@link #TEST_GROUP} and whose
+ * {@code config.toml} excludes {@link #EXCLUDED_POKEMON} from loot.
  * <p>
  * The mod's own item registry is NOT available here (there is no loader platform in unit tests, and
  * the vanilla registries are frozen after bootstrap), which is why the loot classes keep their
@@ -27,6 +28,8 @@ final class LootTestSupport {
 	static final String TEST_GROUP = "test_group";
 	/** The doll routed into {@link #TEST_GROUP} (all of its variants). */
 	static final String GROUPED_POKEMON = "chikorita";
+	/** A real doll the test {@code config.toml} keeps out of loot ({@code [loot] excluded_dolls}). */
+	static final String EXCLUDED_POKEMON = "luvdisc";
 
 	private static boolean ready;
 
@@ -51,12 +54,19 @@ final class LootTestSupport {
 				  }
 				}
 				""".formatted(TEST_GROUP, GROUPED_POKEMON));
+		// Missing keys are filled in with their defaults by initialize (patchMissingKeys).
+		Files.writeString(configDir.resolve("config.toml"), """
+				[loot]
+				excluded_dolls = [
+				  "%s"
+				]
+				""".formatted(EXCLUDED_POKEMON));
 
 		DollRarityOverrides.initialize(serverDir);
 		DollRarityIgnoredFlags.initialize(serverDir);
 		DollRarityAcquisitionDivisors.initialize(serverDir);
 		LootGroupConfig.initialize(serverDir);
-		PokeblocksConfig.reload();
+		PokeblocksConfig.initialize(serverDir);
 		ready = true;
 	}
 }

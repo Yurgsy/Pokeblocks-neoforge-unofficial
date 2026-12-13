@@ -1,7 +1,5 @@
 package dev.mrshawn.pokeblocks.mixin;
 
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddon;
-import dev.mrshawn.pokeblocks.addon.PokeblocksAddons;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
 import dev.mrshawn.pokeblocks.resourcepack.sync.ServerPackSync;
 import net.minecraft.network.Connection;
@@ -29,8 +27,5 @@ public abstract class PlayerJoinMixin {
 		ServerPackSync.onPlayerJoin(server, player);
 		// Sends the player's compendium discoveries; no-op for clients without the payload.
 		CompendiumProgressTracker.syncTo(player);
-		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
-			addon.onPlayerJoin(player);
-		}
 	}
 }

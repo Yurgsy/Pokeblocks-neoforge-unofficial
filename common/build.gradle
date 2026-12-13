@@ -38,4 +38,3 @@ repositories {
     mavenCentral()
 }
 
-apply from: rootProject.file("gradle/addons.gradle")
