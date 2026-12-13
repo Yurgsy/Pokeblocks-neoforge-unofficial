@@ -10,6 +10,8 @@ import dev.mrshawn.pokeblocks.compendium.CompendiumVariantKey;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.entity.custom.ThrownPokedollEntity;
 import dev.mrshawn.pokeblocks.item.DollRarity;
+import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
+import dev.mrshawn.pokeblocks.item.FigurineNameOverrides;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.ThrowableDolls;
@@ -123,6 +125,11 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 	public void appendHoverText(ItemStack stack, TooltipContext tooltipContext, List<Component> tooltip, TooltipFlag flag) {
 		String pokemon = getPokemonFromStack(stack);
 		Set<ModelFlag> activeFlags = getFlagsFromStack(stack);
+
+		String description = description(pokemon);
+		if (description != null) {
+			tooltip.add(Component.literal(description).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
+		}
 
 		if (ThrowableDolls.isThrowable(stack)) {
 			tooltip.add(Component.literal("Right-click to throw").withStyle(ChatFormatting.AQUA));
@@ -307,13 +314,28 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 		return buildDisplayName(pokemon, flags, true);
 	}
 
-	/** A species' display spelling: an add-on's own, else derived from the id ({@code mr_mime} -> "Mr Mime"). */
+	/**
+	 * A species' display spelling: an add-on's own, then a configured name ({@code figurine_names.json},
+	 * shared with figurines until they are merged into plushies), else derived from the id
+	 * ({@code mr_mime} -> "Mr Mime").
+	 */
 	private static String speciesName(String pokemon) {
 		for (PokeblocksAddon addon : PokeblocksAddons.all()) {
 			String name = addon.dollSpeciesName(pokemon);
 			if (name != null) return name;
 		}
+		String configured = FigurineNameOverrides.getOverride(pokemon);
+		if (configured != null) return configured;
 		return capitalize(pokemon.replace("_", " "));
+	}
+
+	/**
+	 * The plushie's flavor text ({@code figurine_descriptions.json}, shared with figurines until they are
+	 * merged into plushies), or {@code null} when it has none.
+	 */
+	@org.jetbrains.annotations.Nullable
+	public static String description(String pokemon) {
+		return FigurineDescriptionOverrides.getOverride(pokemon);
 	}
 
 	/**

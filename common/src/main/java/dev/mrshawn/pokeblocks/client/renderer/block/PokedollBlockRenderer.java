@@ -8,16 +8,19 @@ import dev.mrshawn.pokeblocks.client.model.block.PokedollModel;
 import dev.mrshawn.pokeblocks.client.screen.CompendiumScreen;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.properties.RotationSegment;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -132,6 +135,16 @@ public class PokedollBlockRenderer extends CullAwareGeoBlockRenderer<PokedollBlo
 		double dx = (pos.getX() + 0.5) - cam.x;
 		double dz = (pos.getZ() + 0.5) - cam.z;
 		return (float) Math.toDegrees(Math.atan2(dx, dz));
+	}
+
+	/** Bones only a sealed plushie shows (see {@link ModSettings#PLUSH_SEALED_BONES}) are skipped with their subtree. */
+	@Override
+	public void renderRecursively(PoseStack poseStack, PokedollBlockEntity animatable, GeoBone bone, RenderType renderType,
+								  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+								  float partialTick, int packedLight, int packedOverlay, int colour) {
+		if (ModSettings.PLUSH_SEALED_BONES.contains(bone.getName())) return;
+		super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
+				partialTick, packedLight, packedOverlay, colour);
 	}
 
 	@Override

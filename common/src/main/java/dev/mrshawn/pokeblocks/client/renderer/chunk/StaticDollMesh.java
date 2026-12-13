@@ -19,6 +19,7 @@ import software.bernie.geckolib.cache.object.GeoVertex;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * A pokedoll's posed GeckoLib model baked into vanilla {@link BakedQuad}s in block space, ready to be
@@ -67,15 +68,26 @@ public record StaticDollMesh(List<BakedQuad> quads, boolean translucent, Texture
 	 *               texture space (tests)
 	 */
 	public static List<BakedQuad> bakeQuads(BakedGeoModel model, GeoPose pose, @Nullable TextureAtlasSprite sprite, float yawDegrees) {
+		return bakeQuads(model, pose, sprite, yawDegrees, Set.of());
+	}
+
+	/**
+	 * As {@link #bakeQuads(BakedGeoModel, GeoPose, TextureAtlasSprite, float)}, leaving out every bone named in
+	 * {@code skippedBones} together with its subtree (e.g. the bones only a sealed plushie shows).
+	 */
+	public static List<BakedQuad> bakeQuads(BakedGeoModel model, GeoPose pose, @Nullable TextureAtlasSprite sprite, float yawDegrees,
+											Set<String> skippedBones) {
 		Matrix4f root = new Matrix4f().translation(0.5f, 0f, 0.5f).rotateY((float) Math.toRadians(yawDegrees));
 		List<BakedQuad> out = new ArrayList<>();
 		for (GeoBone bone : model.topLevelBones()) {
-			visit(bone, root, pose, sprite, out);
+			visit(bone, root, pose, sprite, skippedBones, out);
 		}
 		return List.copyOf(out);
 	}
 
-	private static void visit(GeoBone bone, Matrix4f parent, GeoPose pose, @Nullable TextureAtlasSprite sprite, List<BakedQuad> out) {
+	private static void visit(GeoBone bone, Matrix4f parent, GeoPose pose, @Nullable TextureAtlasSprite sprite,
+							  Set<String> skippedBones, List<BakedQuad> out) {
+		if (skippedBones.contains(bone.getName())) return;
 		Matrix4f chain = new Matrix4f(parent).mul(boneLocalMatrix(bone, pose.bone(bone.getName())));
 		if (Math.abs(chain.determinant3x3()) < DEGENERATE_DET) return;
 
@@ -85,7 +97,7 @@ public record StaticDollMesh(List<BakedQuad> quads, boolean translucent, Texture
 		}
 		if (!bone.isHidingChildren()) {
 			for (GeoBone child : bone.getChildBones()) {
-				visit(child, chain, pose, sprite, out);
+				visit(child, chain, pose, sprite, skippedBones, out);
 			}
 		}
 	}

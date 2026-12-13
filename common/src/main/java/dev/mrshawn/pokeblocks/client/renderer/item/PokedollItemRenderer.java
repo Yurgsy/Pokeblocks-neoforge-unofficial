@@ -7,6 +7,7 @@ import org.jetbrains.annotations.Nullable;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mrshawn.pokeblocks.client.compat.RenderProbe;
 import dev.mrshawn.pokeblocks.client.model.item.PokedollItemModel;
+import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
@@ -16,6 +17,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.animatable.GeoItem;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
@@ -96,6 +98,16 @@ public class PokedollItemRenderer extends GeoItemRenderer<PokedollItem> {
             }
         }
         super.scaleModelForRender(widthScale, heightScale, poseStack, animatable, model, isReRender, partialTick, packedLight, packedOverlay);
+    }
+
+    /** Bones only a sealed plushie shows (see {@link ModSettings#PLUSH_SEALED_BONES}) are skipped with their subtree. */
+    @Override
+    public void renderRecursively(PoseStack poseStack, PokedollItem animatable, GeoBone bone, RenderType renderType,
+                                  MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
+                                  float partialTick, int packedLight, int packedOverlay, int colour) {
+        if (ModSettings.PLUSH_SEALED_BONES.contains(bone.getName())) return;
+        super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender,
+                partialTick, packedLight, packedOverlay, colour);
     }
 
     /**

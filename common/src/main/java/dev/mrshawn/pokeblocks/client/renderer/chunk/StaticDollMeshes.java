@@ -6,6 +6,7 @@ import dev.mrshawn.pokeblocks.client.renderer.PokeblocksRenderTypes;
 import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollAtlasNaming;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollTextureAtlas;
+import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
@@ -152,7 +153,8 @@ public final class StaticDollMeshes {
 		boolean translucent = DollTextureAtlas.isTranslucent(info.spriteId()) || PokeblocksRenderTypes.needsTranslucency(info.pokemon());
 		// Same yaw as PokedollBlockRenderer.rotateBlock: -convertToDegrees(segment).
 		float yaw = -RotationSegment.convertToDegrees(rotationSegment);
-		return new StaticDollMesh(StaticDollMesh.bakeQuads(model, info.pose(), sprite, yaw), translucent, sprite);
+		return new StaticDollMesh(StaticDollMesh.bakeQuads(model, info.pose(), sprite, yaw, ModSettings.PLUSH_SEALED_BONES),
+				translucent, sprite);
 	}
 
 	/** The block-atlas sprite for an id (vanilla stitches every namespace's {@code textures/block} into it). */

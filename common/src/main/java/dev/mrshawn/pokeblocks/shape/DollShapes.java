@@ -410,13 +410,26 @@ public final class DollShapes {
 		return Shapes.box(box[0], box[1], box[2], box[3], box[4], box[5]);
 	}
 
+	/** Asset path prefix of plushie (pokedoll) models; see {@link #excludedBonesFor}. */
+	private static final String PLUSH_GEO_PREFIX = "geo/block/pokedoll_";
+
+	/**
+	 * Bones left out of a geo's hitbox and bounds. Plushie models drop the bones only a sealed plushie
+	 * shows ({@link ModSettings#PLUSH_SEALED_BONES}), matching what the renderers draw; every other model
+	 * (boxed figurines, decorations) keeps all its bones. Decided by path, so the geometry cache stays
+	 * keyed by path. When a {@code sealed} trait exists this must move into the cache key.
+	 */
+	private static Set<String> excludedBonesFor(String path) {
+		return path.startsWith(PLUSH_GEO_PREFIX) ? ModSettings.PLUSH_SEALED_BONES : Set.of();
+	}
+
 	private static Optional<GeoGeometry> loadGeometry(String path, GeoPose pose) {
 		byte[] bytes = loadBytes(path);
 		if (bytes == null) {
 			return Optional.empty();
 		}
 		try {
-			return Optional.of(GeoGeometry.parse(bytes, pose));
+			return Optional.of(GeoGeometry.parse(bytes, pose, excludedBonesFor(path)));
 		} catch (Exception e) {
 			// Cached as empty, so this logs once per (re)load rather than once per shape query.
 			PokeblocksLog.LOGGER.warn("Could not derive a hitbox from '{}' ({}); using the default doll hitbox.",

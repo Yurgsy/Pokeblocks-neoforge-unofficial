@@ -98,7 +98,11 @@ public enum CompendiumType {
 
 		@Override
 		public Component descriptionFor(String id) {
-			return Component.translatable("screen.pokeblocks.compendium.description.doll");
+			// Same source as the item tooltip's flavor text; plushies without one get the generic line.
+			String custom = PokedollItem.description(id);
+			return custom != null
+					? Component.literal(custom)
+					: Component.translatable("screen.pokeblocks.compendium.description.doll");
 		}
 	},
 

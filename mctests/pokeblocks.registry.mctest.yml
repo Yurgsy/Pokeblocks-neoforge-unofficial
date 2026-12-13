@@ -47,8 +47,10 @@ steps:
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "placeholder" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "washing_machine" }, expect: true }
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "skibidi_mewlet" }, expect: true }
-  # doncheadle is a figurine model (pokedoll_ prefix absent), so it must NOT be in the Pokémon registry.
-  - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "doncheadle" }, expect: false }
+  # The figurines are also plushies now (pokedoll_<id> copies of their models).
+  - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "doncheadle" }, expect: true }
+  # The devoured variant becomes an interactable state later, so it is not a plushie of its own.
+  - assertPluginState: { requires: { pluginState: true }, query: "pokemon.registered", args: { name: "amongsans1015_devoured" }, expect: false }
   # The mod ships ~91 base models; assert a tighter floor than statetruth's 50. Stays gte (custom
   # resource packs can only ADD models), so it never goes falsely red as content grows.
   - assertPluginState: { requires: { pluginState: true }, query: "pokemon.count", expect: { gte: 91 } }

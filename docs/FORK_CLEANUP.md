@@ -134,7 +134,12 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
 - [x] Substitute in the loot pool (removed from the default `excluded_dolls`, 1-in-12 divisor dropped).
       New `placeholder` doll (files copied from substitute) is the fallback (`ModSettings.DEFAULT_POKEMON`),
       excluded from loot, still in the creative tab. It will get its own acquisition later.
-- [ ] Add the figurines as simple plushes (no box, no poses) and put them in the loot pool.
+- [x] Add the figurines as simple plushes (no box, no poses) and put them in the loot pool.
+      15 `pokedoll_<id>` copies of the figurine models and textures (devoured skipped). Plushies hide
+      the bones in `ModSettings.PLUSH_SEALED_BONES` (just `box` for now) in the block, item and
+      chunk-mesh renderers and in the hitbox. Plushie names and flavor text come from
+      `figurine_names.json` / `figurine_descriptions.json` by id (shown in the tooltip and the
+      compendium); rename those files to plushie ones when figurines are removed.
 - [ ] Then: analysis of the current coding patterns and code smells, before any further changes.
 - [ ] Possible later: drop the Fabric 1.5.0 data fixers and the legacy `pokeblock_*` cubes, since this
       fork doesn't need to load upstream worlds.
@@ -171,6 +176,15 @@ out of scope.
 - [ ] Comparator signal based on a placed plushie's rotation.
 - [ ] Sophisticated Backpacks compatibility: a plushie upgrade that renders the backpack as the
       selected plushie for all players.
+- [ ] Revise the file naming scheme to support multi-word ids (e.g. `mik_03`, `red_communism`
+      currently can't be told apart from flag suffixes reliably).
+- [ ] Restrict `interactable` features (state cycling) to using an item on the plushie (a stick).
+- [ ] Give the mod/plushies a dedicated creative tab (non-critical). The code currently registers
+      three tabs (`pokeblocks_1_regular`, `pokeblocks_2_gigantics`, `pokeblocks_3_misc`); check how
+      they show up in game and what's missing.
+- [ ] Remove figurines as a separate item class; plushies cover all of them. The `sealed` trait
+      shows the model's `box` bone (hidden otherwise). The `devoured` figurine variant becomes an
+      `interactable` state. Boxless figurines and their poses stay until then.
 
 ## 2. Other AI-written text
 
