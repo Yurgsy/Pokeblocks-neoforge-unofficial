@@ -128,6 +128,34 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
 - [x] `gen_phone_assets.py` and `surgery_check.py` removed with their features.
 - [ ] Remove the remaining generators once their assets are replaced or removed. Each run overwrites its output files.
 
+## Plan (in order)
+
+1. **Delete things marked for deletion** (one at a time, build between each):
+   - [x] Fabric 1.5.0 data fixers (`fabric/.../data/**`, 3 mixins, `pokeblocks.fabric.mixins.json`,
+         `DATA_FIXER_VERSION`) and the legacy `[config_sync] auto_update` key migration.
+   - [ ] Forge module.
+   - [ ] Move test/benchmark code out of the production jar (`DollWallBenchmark`,
+         `ItemCenteringCheck`, mc-test provider, render counters).
+   - [ ] Archive the add-on hook system (not used for the foreseeable future).
+   - [ ] Disable the compendium (it uses AI-generated art); keep the code for later.
+   - [ ] Legacy `pokeblock_*` cube blocks? (awaiting decision)
+   - [ ] Config three-way merge system? (awaiting decision)
+   - Keep: delta pack serving (for now).
+2. **Fix critical bugs** (Fabric only): hitbox pose (simplest performant fix), `pack_format` 34,
+   `drop_chance` parse fallback = default, z-fight cache key (verify first).
+3. **Plushie core:** `id__flag_flag` file names (double underscore separates id from flags; flags
+   alphabetical, `state` last); one id+traits value and serializer if simple and non-destructive;
+   stop persisting the squish/squeak counters; shared appearance for the draw paths if simple.
+   Trait logic stays hard-coded for now (Eiscue may become an interactable later).
+4. **Rename** to uplush / plushies-unlimited, during or right after step 3. One term everywhere
+   (`pokedoll` for now, `uplush` later) instead of doll/pokedoll/pokemon/figurine.
+5. **Collapse figurines into plushies:** remove redundant figurine files and code; names and
+   descriptions move to plushie terms.
+6. **Config files:** consolidate the override loaders.
+7. **Fix remaining and new bugs.**
+8. **Fix legacy references** (stale comments etc., low priority).
+9. **New features** from the backlog.
+
 ## To-do
 
 ### Follow-ups from the removals
@@ -141,8 +169,8 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
       `figurine_names.json` / `figurine_descriptions.json` by id (shown in the tooltip and the
       compendium); rename those files to plushie ones when figurines are removed.
 - [ ] Then: analysis of the current coding patterns and code smells, before any further changes.
-- [ ] Possible later: drop the Fabric 1.5.0 data fixers and the legacy `pokeblock_*` cubes, since this
-      fork doesn't need to load upstream worlds.
+- [x] Drop the Fabric 1.5.0 data fixers (see Plan step 1). The legacy `pokeblock_*` cubes are still
+      undecided.
 
 ### Plushie traits (design target for the refactor)
 Plushies carry traits (flags) that change how they look or behave:

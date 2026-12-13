@@ -113,7 +113,7 @@ class ConfigSyncIntegrationTest {
         // Freeze doll_rarity.json via config.toml, then reload settings.
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\n"
-                + "auto_update = true\n"
+                + "auto_update_configs = merge\n"
                 + "frozen_files = [\"doll_rarity.json\"]\n");
         PokeblocksConfig.reload();
         assertTrue(PokeblocksConfig.getFrozenConfigFiles().contains("doll_rarity.json"));
@@ -136,7 +136,7 @@ class ConfigSyncIntegrationTest {
         ConfigSync.sync(serverDir, false, false);
 
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
-        Files.writeString(toml, "[config_sync]\nauto_update = false\n");
+        Files.writeString(toml, "[config_sync]\nauto_update_configs = off\n");
         PokeblocksConfig.reload();
         assertFalse(PokeblocksConfig.isConfigAutoUpdate());
 

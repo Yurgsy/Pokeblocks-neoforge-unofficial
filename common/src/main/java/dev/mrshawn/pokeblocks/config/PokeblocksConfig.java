@@ -199,9 +199,6 @@ public class PokeblocksConfig {
 
 		try {
 			String currentCategory = "";
-			// Tracks whether the new `auto_update_configs` key set the mode, so a legacy
-			// `auto_update` boolean elsewhere in the file cannot override it.
-			boolean modeSetByNewKey = false;
 			List<String> lines = Files.readAllLines(configPath);
 
 			for (int i = 0; i < lines.size(); i++) {
@@ -253,16 +250,7 @@ public class PokeblocksConfig {
 					}
 					case "config_sync" -> {
 						switch (key) {
-							case "auto_update_configs" -> {
-								configUpdateMode = ConfigUpdateMode.parse(value, ConfigUpdateMode.MERGE);
-								modeSetByNewKey = true;
-							}
-							// Legacy boolean key — honored only if the new mode key is absent from the file.
-							case "auto_update" -> {
-								if (!modeSetByNewKey) {
-									configUpdateMode = parseBoolean(value, true) ? ConfigUpdateMode.MERGE : ConfigUpdateMode.OFF;
-								}
-							}
+							case "auto_update_configs" -> configUpdateMode = ConfigUpdateMode.parse(value, ConfigUpdateMode.MERGE);
 							case "backup_before_update" -> configBackupBeforeUpdate = parseBoolean(value, true);
 							case "frozen_files" -> i = parseStringFileList(lines, i, value, frozenConfigFiles);
 							case "show_files" -> i = parseStringFileList(lines, i, value, shownConfigFiles);
@@ -518,7 +506,7 @@ public class PokeblocksConfig {
 				for (String commentLine : def.comment().split("\n")) {
 					toInsert.add(commentLine);
 				}
-				toInsert.add(def.key() + " = " + resolveDefaultValue(def, lines));
+				toInsert.add(def.key() + " = " + def.defaultValue());
 
 				lines.addAll(insertIndex, toInsert);
 				existingKeys.get(def.category()).add(def.key());
@@ -534,46 +522,6 @@ public class PokeblocksConfig {
 		} catch (Exception e) {
 			PokeblocksLog.LOGGER.error("Failed to patch config.toml", e);
 		}
-	}
-
-	/**
-	 * The default value to write when inserting a missing key. Normally {@link KeyDef#defaultValue()},
-	 * but the new {@code auto_update_configs} key is seeded from a legacy {@code [config_sync] auto_update}
-	 * boolean so an admin's earlier on/off choice survives the upgrade.
-	 */
-	private static String resolveDefaultValue(KeyDef def, List<String> lines) {
-		if (def.category().equals("config_sync") && def.key().equals("auto_update_configs")) {
-			Boolean legacy = findLegacyAutoUpdate(lines);
-			if (legacy != null) {
-				String mode = legacy ? "merge" : "off";
-				PokeblocksLog.LOGGER.info("Migrated legacy [config_sync] auto_update={} to auto_update_configs={}; "
-						+ "the old auto_update line is now ignored and can be removed.", legacy, mode);
-				return mode;
-			}
-		}
-		return def.defaultValue();
-	}
-
-	/** Reads a legacy {@code [config_sync] auto_update} boolean from the file, or {@code null} if absent. */
-	private static Boolean findLegacyAutoUpdate(List<String> lines) {
-		boolean inConfigSync = false;
-		for (String rawLine : lines) {
-			String line = rawLine.trim();
-			if (line.startsWith("[") && line.endsWith("]")) {
-				inConfigSync = line.substring(1, line.length() - 1).trim().equalsIgnoreCase("config_sync");
-				continue;
-			}
-			if (!inConfigSync || line.startsWith("#")) continue;
-			int eqIndex = line.indexOf('=');
-			if (eqIndex <= 0) continue;
-			if (!line.substring(0, eqIndex).trim().equalsIgnoreCase("auto_update")) continue;
-			String value = line.substring(eqIndex + 1).trim();
-			int commentIndex = value.indexOf('#');
-			if (commentIndex >= 0) value = value.substring(0, commentIndex).trim();
-			if (value.equalsIgnoreCase("false")) return false;
-			if (value.equalsIgnoreCase("true")) return true;
-		}
-		return null;
 	}
 
 	/**

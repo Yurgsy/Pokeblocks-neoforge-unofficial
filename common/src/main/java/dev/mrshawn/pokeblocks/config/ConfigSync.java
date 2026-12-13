@@ -34,7 +34,7 @@ import java.util.Set;
  * baseline snapshot is advanced to the current bundled default so the next update diffs cleanly.
  *
  * <p>Behaviour is governed by the {@code [config_sync]} section of {@code config.toml}
- * ({@link PokeblocksConfig}): a master {@code auto_update} switch, {@code backup_before_update},
+ * ({@link PokeblocksConfig}): a master {@code auto_update_configs} switch, {@code backup_before_update},
  * and a {@code frozen_files} list for opting individual files out. When a file is frozen or
  * auto-update is off, its baseline is intentionally <em>not</em> advanced, so re-enabling later
  * replays every change accumulated in the meantime.
@@ -96,7 +96,7 @@ public final class ConfigSync {
      * @param serverDir the server root ({@code MinecraftServer#getServerDirectory})
      * @param dryRun    when true, computes what would change but writes nothing (no files, no
      *                  baselines, no backups) — used by the status command
-     * @param force     when true, ignores the global {@code auto_update} switch (frozen files are
+     * @param force     when true, ignores the global {@code auto_update_configs} switch (frozen files are
      *                  still respected) — used by the manual sync command so admins who keep
      *                  auto-update off can pull new content on demand
      */

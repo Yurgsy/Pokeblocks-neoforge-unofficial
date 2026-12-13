@@ -53,7 +53,7 @@ public final class PokeblocksServerLifecycle {
 
             // Merge any new/changed bundled defaults into the server's config files before the
             // loaders read them, preserving admin customizations. Honors the [config_sync]
-            // settings loaded above (auto_update / frozen_files); force = false here.
+            // settings loaded above (auto_update_configs / frozen_files); force = false here.
             ConfigSync.SyncReport syncReport = ConfigSync.sync(serverDir, false, false);
             if (syncReport.anyChanges()) {
                 PokeblocksLog.LOGGER.info("[ConfigSync] Applied config updates: +{} new entr{}, ~{} changed. "

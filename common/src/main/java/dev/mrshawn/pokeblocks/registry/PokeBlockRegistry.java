@@ -12,8 +12,7 @@ import java.util.function.Supplier;
 
 /**
  * The legacy {@code pokeblock_*} cube blocks, re-added as native content (they had no equivalent in the
- * initial rewrite). Each id registers a {@link PokeBlock} plus its {@link BlockItem}. The data fixer
- * ({@code LegacyIdMigrator}) maps the old ids straight onto these.
+ * initial rewrite). Each id registers a {@link PokeBlock} plus its {@link BlockItem}.
  */
 public final class PokeBlockRegistry {
 	private PokeBlockRegistry() {}

@@ -43,7 +43,7 @@ import java.util.Set;
  *       (readers fall back to the default when absent).</li>
  * </ul>
  * Nothing else is written: no {@code false} flags, no default-valued variants, no transient block-entity
- * state. This keeps the stored tag as small as possible and is the format the data fixers target.
+ * state. This keeps the stored tag as small as possible.
  */
 public final class PokeblocksItemData {
 

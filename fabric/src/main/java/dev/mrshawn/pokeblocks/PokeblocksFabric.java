@@ -6,7 +6,6 @@ import dev.mrshawn.pokeblocks.command.ModCommands;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
 import dev.mrshawn.pokeblocks.compendium.CompendiumSyncPayloads;
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
-import dev.mrshawn.pokeblocks.data.PokeblocksDataFixers;
 import dev.mrshawn.pokeblocks.interaction.PokeblocksDispenseBehaviors;
 import dev.mrshawn.pokeblocks.item.loot.LootInjector;
 import dev.mrshawn.pokeblocks.resourcepack.CustomPackManager;
@@ -53,8 +52,6 @@ public final class PokeblocksFabric implements ModInitializer {
 
 		PokeblocksConfig.initialize(FabricLoader.getInstance().getGameDir());
 		CustomPackManager.registerCustomAssets(FabricLoader.getInstance().getGameDir());
-
-		PokeblocksDataFixers.register();
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
 			ModCommands.registerCommands(dispatcher);
