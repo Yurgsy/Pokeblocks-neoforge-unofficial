@@ -55,6 +55,21 @@ restore the hook loops at the call sites (`PokeblocksCommon`, `PokeblocksServerL
 `PokedollBlock`, `PokedollItem`, `PlayerJoinMixin`, `ServerTickMixin`, `PokeblocksConfig`,
 `PokeblocksClient`, `CompendiumScreen` and the loader entry points; see git history).
 
+## `poses/`
+
+The figurine block, block entity, model and renderer, kept as the reference for bringing the
+sit/walk/strike poses to figurine-style plushies later (as a model-type flag or as states). Figurines
+were removed as a concept; every figurine already had a `pokedoll_<id>` plushie copy.
+
+- `java/block/custom/FigurineBlock.java`: sneak-right-click with an empty hand cycled the pose.
+- `java/block/entity/custom/FigurineBlockEntity.java`: stored `boxless`, `pose` and `rotation16`.
+- `java/client/model/block/FigurineModel.java`: bone-level posing for models with real limb bones.
+- `java/client/renderer/block/FigurineBlockRenderer.java`: cube-level posing for rigid one-bone
+  figures, using `FigureSwingPlans`.
+
+The pose library itself stayed in the mod and is still unit-tested: `block/FigurinePose`,
+`client/model/entity/FigureSwingPlans`, `FigureCubeClassifier` and `FigureBoneNames`.
+
 ## `compendium/`
 
 The crafting recipes for the two compendium books, removed while the compendium is disabled (its

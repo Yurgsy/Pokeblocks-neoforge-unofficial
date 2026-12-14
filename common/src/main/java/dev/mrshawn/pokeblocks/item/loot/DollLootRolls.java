@@ -5,7 +5,6 @@ import com.mojang.serialization.DataResult;
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.DollRarity;
 import dev.mrshawn.pokeblocks.item.loot.DollLootCandidates.DollCandidate;
-import dev.mrshawn.pokeblocks.item.loot.DollLootCandidates.FigurineCandidate;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.recipe.PokeblocksIngredient;
@@ -24,17 +23,16 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
- * The selection logic behind the {@code pokeblocks:random_doll} and {@code pokeblocks:random_figurine}
- * loot functions, kept apart from the {@code LootItemFunction} wrappers so it can be unit-tested
- * without a bootstrapped item registry.
+ * The selection logic behind the {@code pokeblocks:random_doll} loot function, kept apart from the
+ * {@code LootItemFunction} wrapper so it can be unit-tested without a bootstrapped item registry.
  *
- * <h2>Filter semantics (shared by both functions)</h2>
+ * <h2>Filter semantics</h2>
  * <ul>
  *   <li>No parameters: the {@link LootTableItemMap#DEFAULT_GROUP default pool} — the same weighted
  *       distribution the mod injects into chests.</li>
  *   <li>{@code group}: that {@code loot_groups.json} group's pool instead (a tiered group's pools are
  *       named {@code group:tier}).</li>
- *   <li>An explicit {@code pokemon} / {@code figurine} list replaces the group entirely: every eligible
+ *   <li>An explicit {@code pokemon} list replaces the group entirely: every eligible
  *       variant of the listed entries is a candidate wherever it is routed, still rarity-weighted.</li>
  *   <li>{@code rarity} then narrows whichever candidate set resulted to one resolved tier.</li>
  * </ul>
@@ -79,19 +77,6 @@ public final class DollLootRolls {
 		return result;
 	}
 
-	/** Figurine candidates for a parameter combination; see the class docs for the semantics. */
-	public static List<FigurineCandidate> figurineCandidates(Optional<DollRarity> rarity, Optional<String> group, List<String> figurines) {
-		List<FigurineCandidate> result = new ArrayList<>();
-		Set<String> wanted = lowerCase(figurines);
-		String wantedGroup = group.orElse(LootTableItemMap.DEFAULT_GROUP);
-		for (FigurineCandidate candidate : DollLootCandidates.figurines()) {
-			if (wanted.isEmpty() ? !candidate.group().equals(wantedGroup) : !wanted.contains(candidate.figurine())) continue;
-			if (rarity.isPresent() && candidate.rarity() != rarity.get()) continue;
-			result.add(candidate);
-		}
-		return result;
-	}
-
 	/**
 	 * Rolls one doll: a rarity-weighted pick among {@code candidates}, then an independent
 	 * {@code shinyChance} roll that upgrades the pick to its shiny counterpart when that counterpart
@@ -109,11 +94,6 @@ public final class DollLootRolls {
 			return Optional.of(pick);
 		}
 		return Optional.of(shinyCounterpart(pick).orElse(pick));
-	}
-
-	/** Rolls one figurine: a rarity-weighted pick among {@code candidates}. */
-	public static Optional<FigurineCandidate> rollFigurine(RandomSource random, List<FigurineCandidate> candidates) {
-		return Optional.ofNullable(pickWeighted(random, candidates, FigurineCandidate::weight));
 	}
 
 	/**

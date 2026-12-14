@@ -61,21 +61,6 @@ class MissingModelCacheTest {
 	}
 
 	@Test
-	void missingFigurineIsProbedOncePerReload() {
-		EmptyCountingResourceManager rm = new EmptyCountingResourceManager();
-		PokeblocksAssetResolver.clearFigurineCache();
-
-		assertEquals(ModSettings.DEFAULT_FIGURINE, PokeblocksAssetResolver.validatedFigurine(rm, "ghost_figurine_a"));
-		assertEquals(ModSettings.DEFAULT_FIGURINE, PokeblocksAssetResolver.validatedFigurine(rm, "ghost_figurine_a"));
-		assertEquals(ModSettings.DEFAULT_FIGURINE, PokeblocksAssetResolver.validatedFigurine(rm, "ghost_figurine_a"));
-		assertEquals(1, rm.probes, "one disk probe for a missing figurine, however often it renders");
-
-		PokeblocksAssetResolver.clearFigurineCache();
-		PokeblocksAssetResolver.validatedFigurine(rm, "ghost_figurine_a");
-		assertEquals(2, rm.probes, "re-probed after a resource reload");
-	}
-
-	@Test
 	void missingDecorationIsProbedOncePerReload() {
 		EmptyCountingResourceManager rm = new EmptyCountingResourceManager();
 		PokeblocksAssetResolver.clearDecorationCache();

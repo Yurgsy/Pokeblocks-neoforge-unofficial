@@ -1,16 +1,12 @@
 package dev.mrshawn.pokeblocks.client.screen;
 
-import dev.mrshawn.pokeblocks.client.renderer.item.FigurineItemRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.item.PokedollItemRenderer;
 import dev.mrshawn.pokeblocks.compendium.ClientCompendiumSync;
 import dev.mrshawn.pokeblocks.compendium.CompendiumKind;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgress;
 import dev.mrshawn.pokeblocks.compendium.CompendiumVariantKey;
-import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.custom.FigurineItem;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.registry.FigurineRegistry;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
@@ -26,13 +22,13 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The two collections a compendium book can browse. Everything type-specific about the shared
+ * The collections a compendium book can browse (only plushies for now). Everything type-specific about the shared
  * {@link CompendiumScreen}/{@link CompendiumDetailScreen} pair — which stacks to list, how to
  * identify one, what counts as collected, variants, silhouette toggling, descriptions — lives
  * here, so the screens themselves stay collection-agnostic.
  * <p>
- * Two granularities of identity: {@link #idOf} is the index-level id (doll species / figurine id),
- * while {@link #progressKeyOf} is the exact progress key (doll species + flags / figurine id).
+ * Two granularities of identity: {@link #idOf} is the index-level id (doll species),
+ * while {@link #progressKeyOf} is the exact progress key (doll species + flags).
  * Progress stores keys; the index derives species-level "collected" from them.
  */
 public enum CompendiumType {
@@ -104,68 +100,6 @@ public enum CompendiumType {
 					? Component.literal(custom)
 					: Component.translatable("screen.pokeblocks.compendium.description.doll");
 		}
-	},
-
-	FIGURINES(CompendiumKind.FIGURINE) {
-		@Override
-		public Component title() {
-			return Component.translatable("item.pokeblocks.figurine_compendium");
-		}
-
-		@Override
-		public List<ItemStack> entries() {
-			List<ItemStack> entries = new ArrayList<>();
-			// Alphabetical id order keeps page contents stable between opens.
-			for (String figurine : new TreeSet<>(FigurineRegistry.ALL_FIGURINES)) {
-				entries.add(FigurineItem.createFigurine(figurine));
-			}
-			return entries;
-		}
-
-		@Override
-		public List<ItemStack> variantsOf(String id) {
-			return FigurineItem.getAllMutations(id);
-		}
-
-		@Override
-		public String idOf(ItemStack stack) {
-			return FigurineItem.getFigurineFromStack(stack).toLowerCase(Locale.ROOT);
-		}
-
-		@Override
-		public String progressKeyOf(ItemStack stack) {
-			return FigurineItem.compendiumKey(stack);
-		}
-
-		@Override
-		boolean matches(ItemStack stack) {
-			return stack.getItem() instanceof FigurineItem;
-		}
-
-		@Override
-		public void setSilhouette(boolean silhouette) {
-			FigurineItemRenderer.SILHOUETTE = silhouette;
-		}
-
-		@Override
-		public boolean hasHideableBox() {
-			return true;
-		}
-
-		@Override
-		public Component lockedText() {
-			return Component.translatable("screen.pokeblocks.compendium.locked.figurine");
-		}
-
-		@Override
-		public Component descriptionFor(String id) {
-			// Per-figurine blurbs come from figurine_descriptions.json (server-authoritative when
-			// a served pack carries overrides); anything without one gets the generic line.
-			String custom = FigurineDescriptionOverrides.getOverride(id);
-			return custom != null
-					? Component.literal(custom)
-					: Component.translatable("screen.pokeblocks.compendium.description.figurine");
-		}
 	};
 
 	/**
@@ -198,10 +132,10 @@ public enum CompendiumType {
 	/** All valid variant stacks of one entry, display-ordered; empty for variant-less collections. */
 	public abstract List<ItemStack> variantsOf(String id);
 
-	/** The lower-case index-level id of a stack (doll species / figurine id, flags ignored). */
+	/** The lower-case index-level id of a stack (doll species, flags ignored). */
 	public abstract String idOf(ItemStack stack);
 
-	/** The exact progress key of a stack (doll species + flags / figurine id). */
+	/** The exact progress key of a stack (doll species + flags). */
 	public abstract String progressKeyOf(ItemStack stack);
 
 	/** Whether an inventory stack belongs to this collection. */

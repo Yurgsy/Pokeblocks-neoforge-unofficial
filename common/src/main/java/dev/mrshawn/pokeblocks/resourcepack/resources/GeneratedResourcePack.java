@@ -40,9 +40,6 @@ public class GeneratedResourcePack {
         // Pokedoll – uses the doll-specific display transforms (scale 0.5; gigantic handled by renderer)
         addBlock(resources, "pokedoll", blockModel, dollItemModel);
 
-        // Figurine
-        addBlock(resources, "figurine", blockModel, itemModel);
-
         // Generic custom-decoration block (single block; specific decoration resolved by NBT id)
         addBlock(resources, ModSettings.CUSTOM_DECORATION_ID, blockModel, itemModel);
 

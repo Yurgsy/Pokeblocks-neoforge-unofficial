@@ -1,10 +1,8 @@
 {
   "block.pokeblocks.pokedoll": "Pokedoll",
-  "block.pokeblocks.figurine": "Figurine",
   "block.pokeblocks.custom_decoration": "Decoration",
 
   "item.pokeblocks.pokedoll": "Pokedoll",
-  "item.pokeblocks.figurine": "Figurine",
   "item.pokeblocks.custom_decoration": "Decoration",
 
   "itemgroup.pokeblocks.regular": "Pokeblocks - Regular",
@@ -12,16 +10,11 @@
   "itemgroup.pokeblocks.misc": "Pokeblocks - Misc",
 
   "item.pokeblocks.compendium": "Doll Compendium",
-  "item.pokeblocks.figurine_compendium": "Figurine Compendium",
-
-  "tooltip.pokeblocks.figurine_doll": "A figurine set free of its case — soft as a doll now.",
-  "tooltip.pokeblocks.figurine_doll.pose": "Place it, then sneak-right-click with an empty hand to change its pose.",
 
   "tooltip.pokeblocks.incomplete": "⚠ Incomplete Feature",
   "tooltip.pokeblocks.incomplete.detail": "Functionality may not be fully working.",
 
   "tooltip.pokeblocks.compendium.doll": "Records every doll you have ever collected.",
-  "tooltip.pokeblocks.compendium.figurine": "Records every figurine you have ever collected.",
 
   "screen.pokeblocks.compendium.search": "Search",
   "screen.pokeblocks.compendium.page": "Page %s / %s",
@@ -35,9 +28,7 @@
   "screen.pokeblocks.compendium.hide_box": "Hide Box",
   "screen.pokeblocks.compendium.show_box": "Show Box",
   "screen.pokeblocks.compendium.locked.doll": "You haven't collected this doll yet. Its silhouette hints at who it might be...",
-  "screen.pokeblocks.compendium.locked.figurine": "You haven't collected this figurine yet. Its silhouette hints at who it might be...",
   "screen.pokeblocks.compendium.description.doll": "Not much is known about this doll.",
-  "screen.pokeblocks.compendium.description.figurine": "A collectible figurine.",
 
   "subtitles.pokeblocks.pokedoll_squeak": "Pokedoll squeaks",
 

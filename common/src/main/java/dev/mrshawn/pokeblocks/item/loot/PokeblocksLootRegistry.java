@@ -7,8 +7,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import java.util.function.Supplier;
 
 /**
- * Registers the data-driven loot API — the {@code pokeblocks:random_doll} / {@code pokeblocks:random_figurine}
- * loot functions and the {@code pokeblocks:doll} item sub-predicate — on every loader through
+ * Registers the data-driven loot API — the {@code pokeblocks:random_doll} loot function and the {@code pokeblocks:doll} item sub-predicate — on every loader through
  * {@code PokeblocksPlatform}, mirroring {@code PokeblocksRecipeSerializers}. Called from
  * {@code PokeblocksCommon.doRegistrations()}.
  * <p>
@@ -21,14 +20,11 @@ public final class PokeblocksLootRegistry {
 	private PokeblocksLootRegistry() {}
 
 	public static Supplier<LootItemFunctionType<RandomDollFunction>> RANDOM_DOLL;
-	public static Supplier<LootItemFunctionType<RandomFigurineFunction>> RANDOM_FIGURINE;
 	public static Supplier<ItemSubPredicate.Type<DollItemPredicate>> DOLL_PREDICATE;
 
 	public static void init() {
 		RANDOM_DOLL = PokeblocksCommon.COMMON_PLATFORM.registerLootFunctionType(
 				"random_doll", () -> new LootItemFunctionType<>(RandomDollFunction.CODEC));
-		RANDOM_FIGURINE = PokeblocksCommon.COMMON_PLATFORM.registerLootFunctionType(
-				"random_figurine", () -> new LootItemFunctionType<>(RandomFigurineFunction.CODEC));
 		DOLL_PREDICATE = PokeblocksCommon.COMMON_PLATFORM.registerItemSubPredicateType(
 				"doll", () -> new ItemSubPredicate.Type<>(DollItemPredicate.CODEC));
 	}

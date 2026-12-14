@@ -7,7 +7,6 @@ public class ModCommands {
     public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
         DollInfoCMD.register(dispatcher);
 		PokeGiveCMD.register(dispatcher);
-		FigurineGiveCMD.register(dispatcher);
 		DecorativeGiveCMD.register(dispatcher);
 		ResourcePackCMD.register(dispatcher);
 		ReloadRarityCMD.register(dispatcher);

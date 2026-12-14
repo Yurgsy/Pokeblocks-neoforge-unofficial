@@ -1,6 +1,0 @@
-{
-  "parent": "item/generated",
-  "textures": {
-    "layer0": "pokeblocks:item/figurine_compendium_texture"
-  }
-}

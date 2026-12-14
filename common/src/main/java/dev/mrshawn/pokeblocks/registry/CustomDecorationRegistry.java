@@ -14,9 +14,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Discovery registry for the generic, data-driven custom-decoration block — the additive sibling of
- * {@link FigurineRegistry}. Admin resource packs add NEW decorations by dropping asset files; the set of
- * decoration ids is discovered by scanning resources, exactly like figurines.
+ * Discovery registry for the generic, data-driven custom-decoration block. Admin resource packs add
+ * NEW decorations by dropping asset files; the set of decoration ids is discovered by scanning
+ * resources, like pokedolls.
  *
  * <h2>Asset-naming convention</h2>
  * For a decoration with id {@code <id>}:
@@ -26,12 +26,11 @@ import java.util.regex.Pattern;
  *       or {@code <id>_decoration.png} (required)</li>
  *   <li><b>animation</b> — {@code assets/pokeblocks/animations/block/<id>_decoration.animation.json} (optional)</li>
  * </ul>
- * The {@code _decoration} marker is deliberately distinct from the figurine {@code _figurine} marker and the
- * pokedoll {@code pokedoll_} prefix, so the scanner categorizes unambiguously (the substrings are mutually
- * exclusive). An {@code <id>} is registered only when both a model and a texture are present.
+ * The {@code _decoration} marker is deliberately distinct from the pokedoll {@code pokedoll_} prefix,
+ * so the scanner categorizes unambiguously. An {@code <id>} is registered only when both a model and a texture are present.
  */
 public final class CustomDecorationRegistry {
-	// Standalone logger (see AssetScanner / FigurineRegistry): this class scans during static init,
+	// Standalone logger (see AssetScanner / PokemonRegistry): this class scans during static init,
 	// reachable from unit tests that don't bootstrap a platform, so it must not touch PokeblocksCommon.
 	private static final Logger LOGGER = LoggerFactory.getLogger(PokeblocksCommon.MOD_ID);
 

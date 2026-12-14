@@ -24,21 +24,18 @@ class CompendiumProgressTest {
 
 	@Test
 	void codecRoundtripsSets() throws IOException {
-		CompendiumProgress progress = new CompendiumProgress(
-				Set.of("pikachu", "eiscue", "mr_mime"),
-				Set.of("doncheadle"));
+		CompendiumProgress progress = new CompendiumProgress(Set.of("pikachu", "eiscue", "mr_mime"));
 
 		CompendiumProgress decoded = CompendiumProgress.decode(progress.encode());
 
 		assertEquals(progress.dolls(), decoded.dolls());
-		assertEquals(progress.figurines(), decoded.figurines());
 	}
 
 	@Test
 	void codecHandlesEmptyAndUnicode() throws IOException {
 		assertEquals(CompendiumProgress.EMPTY, CompendiumProgress.decode(CompendiumProgress.EMPTY.encode()));
 
-		CompendiumProgress unicode = new CompendiumProgress(Set.of("flabébé", "nidoran♀"), Set.of());
+		CompendiumProgress unicode = new CompendiumProgress(Set.of("flabébé", "nidoran♀"));
 		assertEquals(unicode.dolls(), CompendiumProgress.decode(unicode.encode()).dolls());
 	}
 
@@ -55,8 +52,8 @@ class CompendiumProgressTest {
 		b.add("zubat");
 
 		assertArrayEquals(
-				new CompendiumProgress(a, Set.of()).encode(),
-				new CompendiumProgress(b, Set.of()).encode());
+				new CompendiumProgress(a).encode(),
+				new CompendiumProgress(b).encode());
 	}
 
 	@Test
@@ -67,21 +64,20 @@ class CompendiumProgressTest {
 		assertThrows(IOException.class, () -> CompendiumProgress.decode(badVersion));
 
 		// Truncated payload.
-		byte[] truncated = new CompendiumProgress(Set.of("pikachu"), Set.of()).encode();
+		byte[] truncated = new CompendiumProgress(Set.of("pikachu")).encode();
 		byte[] cut = new byte[truncated.length - 3];
 		System.arraycopy(truncated, 0, cut, 0, cut.length);
 		assertThrows(IOException.class, () -> CompendiumProgress.decode(cut));
 
 		// Hostile length prefix (huge set size) must throw, not allocate.
-		byte[] hostile = new byte[]{1, 0x7F, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF};
+		byte[] hostile = new byte[]{2, 0x7F, (byte) 0xFF, (byte) 0xFF, (byte) 0xFF};
 		assertThrows(IOException.class, () -> CompendiumProgress.decode(hostile));
 	}
 
 	@Test
 	void idsPerKindSelectsTheRightSet() {
-		CompendiumProgress progress = new CompendiumProgress(Set.of("pikachu"), Set.of("doncheadle"));
+		CompendiumProgress progress = new CompendiumProgress(Set.of("pikachu"));
 		assertEquals(Set.of("pikachu"), progress.ids(CompendiumKind.DOLL));
-		assertEquals(Set.of("doncheadle"), progress.ids(CompendiumKind.FIGURINE));
 	}
 
 	@Test
@@ -90,9 +86,7 @@ class CompendiumProgressTest {
 		UUID bob = UUID.fromString("00000000-0000-0000-0000-00000000000b");
 
 		Map<UUID, Map<CompendiumKind, Set<String>>> players = new HashMap<>();
-		players.put(alice, Map.of(
-				CompendiumKind.DOLL, Set.of("pikachu", "eiscue"),
-				CompendiumKind.FIGURINE, Set.of("doncheadle")));
+		players.put(alice, Map.of(CompendiumKind.DOLL, Set.of("pikachu", "eiscue")));
 		players.put(bob, Map.of(CompendiumKind.DOLL, Set.of("luvdisc")));
 
 		CompoundTag tag = new CompoundTag();
@@ -100,9 +94,7 @@ class CompendiumProgressTest {
 		CompendiumProgressStore loaded = CompendiumProgressStore.loadFrom(tag);
 
 		assertEquals(Set.of("pikachu", "eiscue"), loaded.snapshot(alice).dolls());
-		assertEquals(Set.of("doncheadle"), loaded.snapshot(alice).figurines());
 		assertEquals(Set.of("luvdisc"), loaded.snapshot(bob).dolls());
-		assertEquals(Set.of(), loaded.snapshot(bob).figurines());
 		assertEquals(CompendiumProgress.EMPTY, loaded.snapshot(UUID.randomUUID()));
 	}
 
@@ -152,10 +144,7 @@ class CompendiumProgressTest {
 		// Same id again (any casing) is not "new".
 		assertFalse(store.record(player, CompendiumKind.DOLL, "pikachu"));
 		assertFalse(store.record(player, CompendiumKind.DOLL, "PIKACHU"));
-		// Same id in the other collection is independent.
-		assertTrue(store.record(player, CompendiumKind.FIGURINE, "pikachu"));
 
 		assertEquals(Set.of("pikachu"), store.snapshot(player).dolls());
-		assertEquals(Set.of("pikachu"), store.snapshot(player).figurines());
 	}
 }

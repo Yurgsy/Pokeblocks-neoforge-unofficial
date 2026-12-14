@@ -4,9 +4,8 @@ import dev.mrshawn.pokeblocks.item.DollRarity;
 import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
 import dev.mrshawn.pokeblocks.item.DollRarityIgnoredFlags;
 import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineNameOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineTagOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollDescriptionOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollNameOverrides;
 import dev.mrshawn.pokeblocks.item.RarityWeightConfig;
 import dev.mrshawn.pokeblocks.item.ServerOverrides;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
@@ -45,9 +44,8 @@ class ServerOverridesTest {
 				  "rarity_acquisition_divisors": ["testmon 4"],
 				  "ignored_rarity_flags": ["noice", "testmon shiny"],
 				  "rarity_weights": {"common": 123, "legendary": 7},
-				  "figurine_names": ["somefig Fancy Fig Name"],
-				  "figurine_descriptions": ["somefig A description with spaces"],
-				  "figurine_tags": ["somefig cobblemon_team vip"]
+				  "pokedoll_names": ["somedoll Fancy Doll Name"],
+				  "pokedoll_descriptions": ["somedoll A description with spaces"]
 				}
 				""";
 		ServerOverrides.applyJson(json);
@@ -72,11 +70,9 @@ class ServerOverridesTest {
 		assertEquals(DollRarity.EPIC.getDefaultWeight(), DollRarity.EPIC.getWeight(),
 				"weights absent from the snapshot fall back to defaults");
 
-		assertEquals("Fancy Fig Name", FigurineNameOverrides.getOverride("somefig"));
-		assertEquals("A description with spaces", FigurineDescriptionOverrides.getOverride("somefig"));
-		assertTrue(FigurineTagOverrides.hasTag("somefig", "cobblemon_team"));
-		assertTrue(FigurineTagOverrides.hasTag("somefig", "vip"));
-		assertFalse(FigurineTagOverrides.hasTag("otherfig", "cobblemon_team"));
+		assertEquals("Fancy Doll Name", PokedollNameOverrides.getOverride("somedoll"));
+		assertEquals("A description with spaces", PokedollDescriptionOverrides.getOverride("somedoll"));
+		assertNull(PokedollNameOverrides.getOverride("otherdoll"));
 	}
 
 	@Test
@@ -136,9 +132,8 @@ class ServerOverridesTest {
 		DollRarityOverrides.initialize(serverDir);
 		DollRarityIgnoredFlags.initialize(serverDir);
 		DollRarityAcquisitionDivisors.initialize(serverDir);
-		FigurineNameOverrides.initialize(serverDir);
-		FigurineDescriptionOverrides.initialize(serverDir);
-		FigurineTagOverrides.initialize(serverDir);
+		PokedollNameOverrides.initialize(serverDir);
+		PokedollDescriptionOverrides.initialize(serverDir);
 		RarityWeightConfig.initialize(serverDir);
 
 		// Snapshot a couple of LOCAL answers before applying the export as remote.

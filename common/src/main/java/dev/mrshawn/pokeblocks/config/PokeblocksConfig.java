@@ -59,7 +59,7 @@ public class PokeblocksConfig {
 	}
 
 	/**
-	 * Whether the served pack also bundles the mod's own built-in doll/figurine/decoration assets, so
+	 * Whether the served pack also bundles the mod's own built-in doll/decoration assets, so
 	 * clients running an older Pokeblocks than the server still receive (and can render) dolls that
 	 * were added to the mod after their version. See the {@code include_builtin_assets} config comment.
 	 */
@@ -327,7 +327,7 @@ public class PokeblocksConfig {
 					"true"),
 			new KeyDef("resourcepack", "include_builtin_assets",
 					"""
-					# Whether the served pack also bundles the doll/figurine/decoration assets that ship inside
+					# Whether the served pack also bundles the doll/decoration assets that ship inside
 					# the Pokeblocks mod itself, in addition to any admin-added custom assets. With this on
 					# (default), players whose Pokeblocks is OLDER than the server's still see dolls added by a
 					# newer mod update - the server supplies the missing models/textures via the pack, so client

@@ -1,12 +1,13 @@
 package dev.mrshawn.pokeblocks.block;
 
 /**
- * The static pose a placed <b>boxless figurine doll</b> (a figurine without its display case) is
- * frozen in. Sneak-right-clicking the placed doll with an empty hand cycles through these in order.
+ * A procedural static pose for figurine-style plushie models (the former figurines, which ship no
+ * animation files): the authored idle pose, a sit fold, a mid-stride walk frame and a strike punch.
  * <p>
- * Figurines ship no animation files, so these are procedural: the authored idle pose, a sit fold,
- * a mid-stride walk frame and a strike punch — applied at render time by {@code FigurineBlockRenderer} (cube-level, for rigid one-bone figures)
- * and {@code FigurineModel} (bone-level, for figures with real limb bones).
+ * Not used right now. The figurine block that applied these was removed; its renderer (cube-level, for
+ * rigid one-bone figures) and model (bone-level, for figures with real limb bones) are kept in
+ * {@code archive/poses/} as the reference for wiring poses into plushies later (as a model-type flag or
+ * as states).
  */
 public enum FigurinePose {
 

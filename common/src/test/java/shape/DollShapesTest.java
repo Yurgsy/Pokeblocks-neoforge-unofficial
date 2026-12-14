@@ -167,9 +167,9 @@ class DollShapesTest {
 	}
 
 	@Test
-	void figurineFacingsUseTheGeckolibFacingYaws() {
-		// The default figurine model at all four facings (compiled with the same facing→yaw mapping
-		// DollShapes uses). NORTH is the authoring orientation; 90° facings swap the footprint axes.
+	void facingsUseTheGeckolibFacingYaws() {
+		// A boxed (former figurine) model at all four facings, compiled with the same facing→yaw mapping
+		// DollShapes uses for facing-placed decorations. NORTH is the authoring orientation; 90° facings swap the footprint axes.
 		AABB n = shapeBounds("doncheadle", Direction.NORTH);
 		AABB s = shapeBounds("doncheadle", Direction.SOUTH);
 		AABB e = shapeBounds("doncheadle", Direction.EAST);
@@ -216,11 +216,11 @@ class DollShapesTest {
 		}
 	}
 
-	/** Compiles a bundled figurine model at a facing, mirroring DollShapes' facing→yaw mapping. */
-	private static AABB shapeBounds(String figurineId, Direction facing) {
+	/** Compiles a bundled plushie model (all bones) at a facing, mirroring DollShapes' facing→yaw mapping. */
+	private static AABB shapeBounds(String id, Direction facing) {
 		try (var in = DollShapesTest.class.getResourceAsStream(
-				"/assets/pokeblocks/geo/block/" + figurineId + "_figurine.geo.json")) {
-			assertNotNull(in, "bundled figurine geo should exist");
+				"/assets/pokeblocks/geo/block/pokedoll_" + id + ".geo.json")) {
+			assertNotNull(in, "bundled plushie geo should exist");
 			GeoGeometry geometry = GeoGeometry.parse(in.readAllBytes());
 			double yaw = switch (facing) {
 				case SOUTH -> 180;

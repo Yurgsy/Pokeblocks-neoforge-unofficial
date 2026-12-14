@@ -8,8 +8,8 @@ import dev.mrshawn.pokeblocks.compendium.CompendiumVariantKey;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.entity.custom.ThrownPokedollEntity;
 import dev.mrshawn.pokeblocks.item.DollRarity;
-import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineNameOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollDescriptionOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollNameOverrides;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.ThrowableDolls;
@@ -300,22 +300,21 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 	}
 
 	/**
-	 * A species' display spelling: a configured name ({@code figurine_names.json}, shared with
-	 * figurines until they are merged into plushies), else derived from the id ({@code mr_mime} -> "Mr Mime").
+	 * A species' display spelling: a configured name ({@code pokedoll_names.json}), else derived from
+	 * the id ({@code mr_mime} -> "Mr Mime").
 	 */
 	private static String speciesName(String pokemon) {
-		String configured = FigurineNameOverrides.getOverride(pokemon);
+		String configured = PokedollNameOverrides.getOverride(pokemon);
 		if (configured != null) return configured;
 		return capitalize(pokemon.replace("_", " "));
 	}
 
 	/**
-	 * The plushie's flavor text ({@code figurine_descriptions.json}, shared with figurines until they are
-	 * merged into plushies), or {@code null} when it has none.
+	 * The plushie's flavor text ({@code pokedoll_descriptions.json}), or {@code null} when it has none.
 	 */
 	@org.jetbrains.annotations.Nullable
 	public static String description(String pokemon) {
-		return FigurineDescriptionOverrides.getOverride(pokemon);
+		return PokedollDescriptionOverrides.getOverride(pokemon);
 	}
 
 	/**

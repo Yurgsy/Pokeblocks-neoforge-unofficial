@@ -9,9 +9,8 @@ import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
 import dev.mrshawn.pokeblocks.item.DollRarityIgnoredFlags;
 import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineNameOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineTagOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollDescriptionOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollNameOverrides;
 import dev.mrshawn.pokeblocks.item.RarityWeightConfig;
 import dev.mrshawn.pokeblocks.item.loot.LootGroupConfig;
 import net.minecraft.ChatFormatting;
@@ -85,9 +84,8 @@ public class ConfigSyncCMD {
 		DollRarityOverrides.reload();
 		DollRarityIgnoredFlags.reload();
 		DollRarityAcquisitionDivisors.reload();
-		FigurineNameOverrides.reload();
-		FigurineDescriptionOverrides.reload();
-		FigurineTagOverrides.reload();
+		PokedollNameOverrides.reload();
+		PokedollDescriptionOverrides.reload();
 		RarityWeightConfig.reload();
 		LootGroupConfig.reload();
 		// Rarity/weight/loot-group changes all feed variant weights and the loot map.

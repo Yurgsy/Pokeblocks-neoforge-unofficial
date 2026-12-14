@@ -32,7 +32,7 @@ public class CompendiumProgressStore extends SavedData {
 	private static final String TAG_PLAYERS = "players";
 	private static final String TAG_UUID = "uuid";
 	private static final String TAG_DOLLS = "dolls";
-	private static final String TAG_FIGURINES = "figurines";
+	// Old saves may still have a "figurines" list per player; it's ignored on load and dropped on save.
 
 	// Command-storage data-fix semantics: free-form mod NBT with no vanilla structure to migrate.
 	private static final Factory<CompendiumProgressStore> FACTORY = new Factory<>(
@@ -69,9 +69,7 @@ public class CompendiumProgressStore extends SavedData {
 		if (progress == null) {
 			return CompendiumProgress.EMPTY;
 		}
-		return new CompendiumProgress(
-				progress.getOrDefault(CompendiumKind.DOLL, Set.of()),
-				progress.getOrDefault(CompendiumKind.FIGURINE, Set.of()));
+		return new CompendiumProgress(progress.getOrDefault(CompendiumKind.DOLL, Set.of()));
 	}
 
 	@Override
@@ -88,7 +86,6 @@ public class CompendiumProgressStore extends SavedData {
 			if (!playerTag.hasUUID(TAG_UUID)) continue;
 			Map<CompendiumKind, Set<String>> progress = new HashMap<>();
 			readIds(playerTag, TAG_DOLLS).ifPresent(ids -> progress.put(CompendiumKind.DOLL, ids));
-			readIds(playerTag, TAG_FIGURINES).ifPresent(ids -> progress.put(CompendiumKind.FIGURINE, ids));
 			store.players.put(playerTag.getUUID(TAG_UUID), progress);
 		}
 		return store;
@@ -101,7 +98,6 @@ public class CompendiumProgressStore extends SavedData {
 			CompoundTag playerTag = new CompoundTag();
 			playerTag.putUUID(TAG_UUID, entry.getKey());
 			playerTag.put(TAG_DOLLS, idList(entry.getValue().get(CompendiumKind.DOLL)));
-			playerTag.put(TAG_FIGURINES, idList(entry.getValue().get(CompendiumKind.FIGURINE)));
 			list.add(playerTag);
 		}
 		tag.put(TAG_PLAYERS, list);

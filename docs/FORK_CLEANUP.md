@@ -159,6 +159,29 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
    alphabetical, `state` last); one id+traits value and serializer if simple and non-destructive;
    stop persisting the squish/squeak counters; shared appearance for the draw paths if simple.
    Trait logic stays hard-coded for now (Eiscue may become an interactable later).
+   - [x] 3a. Squish tick and squeak index are no longer saved (still synced to clients); a squeak
+         no longer marks the chunk for saving. Ctrl+pick already gives a clean stack (checked).
+   - [ ] 3b-1. Remove figurines as a concept (pulled forward from step 5); they're plushies now.
+         Every base figurine already has a `pokedoll_<id>` copy. Decisions:
+         - Names/descriptions files become `pokedoll_names.json` / `pokedoll_descriptions.json`.
+         - `figurine_tags.json` (the `cobblemon_team` tooltip) is dropped.
+         - The devoured variant becomes a plushie state asset (`pokedoll_amongsans1015__state_1`).
+         - The pose code (sit/walk/strike, limb classification) is kept, to be made workable for
+           figurine-like plushies later (a "figurine model type" flag, or poses as states).
+         - A `figurines/` folder in a server pack is read as `dolls/`.
+         - Placed figurines and figurine items disappear from existing worlds (accepted).
+   - [ ] 3b-2. `pokedoll_<id>__<flags>` names, one shared name helper for the resolver, hitboxes and
+         registry. Decisions:
+         - `__morph` becomes `morph` (changes like this are fine until the last bugfix step).
+         - Geo/animation names keep only shape flags (shiny, netherite, male, female are
+           texture-only).
+         - Squeak frames are a trailing marker after the flags (`__shiny_squeak_1`), like `state_#`.
+         - Missing-combination fallback keeps shape flags over shiny (existing sort order).
+         - `CustomPackBuilder` converts old-style names in server packs.
+         - Update all docs and `tools/doll_uploader.py` (kept, to be adapted to the fork).
+   - [ ] 3c. One shared id+flags value; NBT format unchanged; clear flags before reading on load.
+   - [ ] 3d. Shared appearance: unify draw paths only where behaviour already matches; leave the
+         item-vs-block render type, raw-vs-validated animation id and jar-first hitbox reads as is.
 4. **Rename** to uplush / plushies-unlimited, during or right after step 3. One term everywhere
    (`pokedoll` for now, `uplush` later) instead of doll/pokedoll/pokemon/figurine.
 5. **Collapse figurines into plushies:** remove redundant figurine files and code; names and

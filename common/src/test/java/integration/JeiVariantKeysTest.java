@@ -1,7 +1,6 @@
 package integration;
 
 import dev.mrshawn.pokeblocks.integration.jei.JeiVariantKeys;
-import dev.mrshawn.pokeblocks.pokemon.FigurineFlag;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import org.junit.jupiter.api.Test;
 
@@ -44,19 +43,6 @@ class JeiVariantKeysTest {
 		assertNotEquals(base, gigantic);
 		assertNotEquals(shiny, gigantic);
 		assertNotEquals(base, otherSpecies);
-	}
-
-	@Test
-	void figurineKeySeparatesFlagVariantsAndBoxlessForm() {
-		String boxed = JeiVariantKeys.figurine("amongsans1015", EnumSet.noneOf(FigurineFlag.class), false);
-		String devoured = JeiVariantKeys.figurine("amongsans1015", EnumSet.of(FigurineFlag.DEVOURED), false);
-		String boxless = JeiVariantKeys.figurine("amongsans1015", EnumSet.noneOf(FigurineFlag.class), true);
-
-		assertEquals("amongsans1015", boxed);
-		assertEquals("amongsans1015|devoured", devoured);
-		assertEquals("amongsans1015|doll", boxless);
-		assertNotEquals(boxed, devoured);
-		assertNotEquals(boxed, boxless);
 	}
 
 	@Test

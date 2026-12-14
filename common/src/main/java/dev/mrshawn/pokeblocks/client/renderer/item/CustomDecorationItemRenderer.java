@@ -13,7 +13,7 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 
-/** Item renderer for the generic custom-decoration block item. Mirrors {@code FigurineItemRenderer}. */
+/** Item renderer for the generic custom-decoration block item. */
 public class CustomDecorationItemRenderer extends GeoItemRenderer<CustomDecorationItem> {
 	private final CustomDecorationItemModel model;
 

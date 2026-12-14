@@ -8,7 +8,6 @@ import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.custom.CustomDecorationItem;
 import dev.mrshawn.pokeblocks.item.custom.DecorativeItem;
-import dev.mrshawn.pokeblocks.item.custom.FigurineItem;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
@@ -89,17 +88,11 @@ public final class ItemGroupRegistry {
 			.displayItems((enabledFeatures, entries) -> sortedDolls(true).forEach(entries::accept))
 			.build());
 
-	// Tab 3 — everything else: figurines and decorative blocks.
+	// Tab 3 — everything else: decorative blocks and the compendium.
 	public static final Supplier<CreativeModeTab> MISC_TAB = PokeblocksCommon.COMMON_PLATFORM.registerCreativeModeTab("pokeblocks_3_misc", () -> PokeblocksCommon.COMMON_PLATFORM.newCreativeTabBuilder()
 			.title(Component.translatable("itemgroup." + PokeblocksCommon.MOD_ID + ".misc"))
-			.icon(() -> FigurineItem.createFigurine("doncheadle"))
+			.icon(() -> PokedollItem.createPokedoll("doncheadle"))
 			.displayItems((enabledFeatures, entries) -> {
-				// Figurines — the base form plus each flag variant (e.g. devoured)
-				for (String figurine : FigurineRegistry.ALL_FIGURINES) {
-					for (ItemStack variant : FigurineItem.getAllMutations(figurine)) {
-						entries.accept(variant);
-					}
-				}
 				// Custom decorations (generic data-driven block) — one stack per discovered id.
 				// The seeded default id is a fallback placeholder, not a real decoration, so it's skipped.
 				for (String decoration : CustomDecorationRegistry.ALL_CUSTOM_DECORATIONS) {
@@ -113,9 +106,8 @@ public final class ItemGroupRegistry {
 						entries.accept(variant);
 					}
 				}
-				// Compendium books (incomplete: hidden unless show_incomplete_items is on)
+				// Compendium book (incomplete: hidden unless show_incomplete_items is on)
 				acceptIfShown(entries, new ItemStack(ItemRegistry.COMPENDIUM_ITEM.get()));
-				acceptIfShown(entries, new ItemStack(ItemRegistry.FIGURINE_COMPENDIUM_ITEM.get()));
 			})
 			.build());
 

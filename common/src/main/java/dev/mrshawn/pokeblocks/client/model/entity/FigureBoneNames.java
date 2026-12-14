@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Bone-name heuristics for figurine geo models: which bones are limbs, arms or tails, and which side
- * they are on. Used to pose boxless figurine dolls ({@code FigurineModel}, {@link FigureSwingPlans}).
+ * Bone-name heuristics for figurine-style geo models: which bones are limbs, arms or tails, and which
+ * side they are on. Used by the pose code ({@link FigureSwingPlans}; see {@code archive/poses/}).
  */
 public final class FigureBoneNames {
 	private FigureBoneNames() {}

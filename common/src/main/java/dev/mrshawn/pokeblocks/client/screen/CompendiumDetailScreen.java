@@ -175,7 +175,7 @@ public class CompendiumDetailScreen extends Screen {
 		addRenderableWidget(new ImageButton(
 				left + BOOK_W - 13, top + 3, 12, 12, CompendiumScreen.SPRITES_CLOSE, b -> onClose()));
 
-		// Figurine pages: toggle the display case around the figure.
+		// Display-case toggle; hidden until a collection has hideable boxes (sealed plushies, later).
 		boxButton = addRenderableWidget(new CompendiumChipButton(
 				left + 158, top + 118, 64, 14, boxLabel(), b -> {
 			hideBox = !hideBox;

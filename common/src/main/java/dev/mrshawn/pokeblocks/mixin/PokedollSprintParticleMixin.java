@@ -1,13 +1,10 @@
 package dev.mrshawn.pokeblocks.mixin;
 
-import dev.mrshawn.pokeblocks.block.custom.FigurineBlock;
 import dev.mrshawn.pokeblocks.block.custom.PokedollBlock;
 import dev.mrshawn.pokeblocks.block.custom.decorative.DecorativeBlock;
 import dev.mrshawn.pokeblocks.block.entity.custom.DecorativeBlockEntity;
-import dev.mrshawn.pokeblocks.block.entity.custom.FigurineBlockEntity;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.client.model.block.DecorativeModel;
-import dev.mrshawn.pokeblocks.client.model.block.FigurineModel;
 import dev.mrshawn.pokeblocks.client.model.block.PokedollModel;
 import dev.mrshawn.pokeblocks.utils.ColorFactory;
 import net.minecraft.core.BlockPos;
@@ -30,7 +27,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class PokedollSprintParticleMixin {
 
     private static final PokedollModel pokedollModel = new PokedollModel();
-    private static final FigurineModel figurineModel = new FigurineModel();
     private static final Map<String, DecorativeModel> decorativeModels = new ConcurrentHashMap<>();
 
     @Inject(method = "spawnSprintParticle", at = @At("HEAD"), cancellable = true)
@@ -46,7 +42,6 @@ public class PokedollSprintParticleMixin {
         // Gate on block type first. For any doll block we ALWAYS cancel vanilla so the
         // missing-texture BlockParticle can never appear even if the BE lookup fails.
         if (!(state.getBlock() instanceof PokedollBlock)
-                && !(state.getBlock() instanceof FigurineBlock)
                 && !(state.getBlock() instanceof DecorativeBlock)) {
             return; // Not our block — let vanilla handle it normally
         }
@@ -57,10 +52,6 @@ public class PokedollSprintParticleMixin {
         if (state.getBlock() instanceof PokedollBlock) {
             if (level.getBlockEntity(blockPos) instanceof PokedollBlockEntity be) {
                 textureLoc = pokedollModel.getTextureResource(be);
-            }
-        } else if (state.getBlock() instanceof FigurineBlock) {
-            if (level.getBlockEntity(blockPos) instanceof FigurineBlockEntity be) {
-                textureLoc = figurineModel.getTextureResource(be);
             }
         } else if (state.getBlock() instanceof DecorativeBlock) {
             if (level.getBlockEntity(blockPos) instanceof DecorativeBlockEntity be) {

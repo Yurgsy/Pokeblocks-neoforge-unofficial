@@ -24,7 +24,7 @@ import java.util.Set;
 
 /**
  * Block entity for the generic, data-driven {@link dev.mrshawn.pokeblocks.block.custom.CustomDecorationBlock}.
- * Mirrors {@link FigurineBlockEntity}: the specific decoration is a string id stored in NBT (default
+ * The specific decoration is a string id stored in NBT (default
  * {@link ModSettings#DEFAULT_DECORATION}) and resolved to model/texture/animation by id at render time.
  */
 public class CustomDecorationBlockEntity extends BlockEntity implements GeoBlockEntity, DollBlockEntity {

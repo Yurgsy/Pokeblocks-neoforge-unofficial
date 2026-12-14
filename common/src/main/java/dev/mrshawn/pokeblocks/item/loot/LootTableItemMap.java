@@ -5,7 +5,6 @@ import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.DollRarity;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.custom.DecorativeItem;
-import dev.mrshawn.pokeblocks.item.custom.FigurineItem;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.registry.DecorativeRegistry;
@@ -75,12 +74,6 @@ public class LootTableItemMap {
                 ItemStack stack = DecorativeItem.createStack(decorative.item().get(), blockEntityId, flags);
                 addToGroup(grouped, id, flags, new LootEntry(stack, lootWeight));
             }
-        }
-
-        // Figurines: likewise shared with pokeblocks:random_figurine.
-        for (DollLootCandidates.FigurineCandidate candidate : DollLootCandidates.figurines()) {
-            ItemStack stack = FigurineItem.createFigurine(candidate.figurine());
-            grouped.computeIfAbsent(candidate.group(), k -> new ArrayList<>()).add(new LootEntry(stack, candidate.weight()));
         }
 
         int total = grouped.values().stream().mapToInt(List::size).sum();

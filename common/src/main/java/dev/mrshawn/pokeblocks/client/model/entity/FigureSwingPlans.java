@@ -15,9 +15,9 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Builds the cube-level limb-swing plan for a baked figurine model: which cubes are legs/arms
- * ({@link FigureCubeClassifier}) and how far the figure sinks when it sits. Used by the boxless-doll
- * {@code FigurineBlockRenderer} for its static {@code FigurinePose}s. The display-box bone is
+ * Builds the cube-level limb-swing plan for a baked figurine-style model: which cubes are legs/arms
+ * ({@link FigureCubeClassifier}) and how far the figure sinks when it sits. Used for the static
+ * {@code FigurinePose}s (not wired up right now; see {@code archive/poses/}). The display-box bone is
  * excluded throughout.
  */
 public final class FigureSwingPlans {
@@ -64,7 +64,7 @@ public final class FigureSwingPlans {
 	}
 
 	private static void collectOutsideBox(GeoBone bone, List<GeoBone> out) {
-		if (ModSettings.FIGURINE_BOX_BONE.equals(bone.getName())) {
+		if (ModSettings.BOX_BONE.equals(bone.getName())) {
 			return;
 		}
 		out.add(bone);

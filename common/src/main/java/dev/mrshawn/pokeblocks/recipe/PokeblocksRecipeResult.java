@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.custom.DecorativeItem;
-import dev.mrshawn.pokeblocks.item.custom.FigurineItem;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.registry.DecorativeRegistry;
@@ -26,21 +25,20 @@ import java.util.Set;
 /**
  * The output of a {@link PokeblocksShapedRecipe}.
  * <p>
- * Because dolls, figurines and decorations are component-based items rather than plain
+ * Because dolls and decorations are component-based items rather than plain
  * registered items, the result can't always be expressed as a vanilla item id. This class
- * supports four mutually exclusive output kinds:
+ * supports three mutually exclusive output kinds:
  * <pre>
  *   { "item": "minecraft:stick", "count": 2 }              // a vanilla item
  *   { "decorative": "applin_basket", "flags": ["shiny"] }  // a decoration (e.g. basket / cushion)
  *   { "doll": "applin", "flags": ["shiny"] }               // a pokedoll
- *   { "figurine": "doncheadle" }                           // a figurine
  * </pre>
  * {@code flags} and {@code count} are optional ({@code count} defaults to 1).
  */
 public final class PokeblocksRecipeResult {
 
 	public enum Kind {
-		ITEM, DECORATIVE, DOLL, FIGURINE
+		ITEM, DECORATIVE, DOLL
 	}
 
 	private final Kind kind;
@@ -76,11 +74,6 @@ public final class PokeblocksRecipeResult {
 				s.setCount(count);
 				yield s;
 			}
-			case FIGURINE -> {
-				ItemStack s = FigurineItem.createFigurine(id);
-				s.setCount(count);
-				yield s;
-			}
 		};
 		return stack;
 	}
@@ -91,19 +84,17 @@ public final class PokeblocksRecipeResult {
 			Codec.STRING.optionalFieldOf("item").forGetter(result -> result.kind == Kind.ITEM ? Optional.of(result.id) : Optional.empty()),
 			Codec.STRING.optionalFieldOf("decorative").forGetter(result -> result.kind == Kind.DECORATIVE ? Optional.of(result.id) : Optional.empty()),
 			Codec.STRING.optionalFieldOf("doll").forGetter(result -> result.kind == Kind.DOLL ? Optional.of(result.id) : Optional.empty()),
-			Codec.STRING.optionalFieldOf("figurine").forGetter(result -> result.kind == Kind.FIGURINE ? Optional.of(result.id) : Optional.empty()),
 			PokeblocksIngredient.FLAG_CODEC.listOf().optionalFieldOf("flags", List.of()).forGetter(result -> new ArrayList<>(result.flags)),
 			Codec.INT.optionalFieldOf("count", 1).forGetter(result -> result.count)
 	).apply(instance, PokeblocksRecipeResult::fromFields));
 
-	private static PokeblocksRecipeResult fromFields(Optional<String> item, Optional<String> decorative, Optional<String> doll, Optional<String> figurine, List<ModelFlag> flags, int count) {
+	private static PokeblocksRecipeResult fromFields(Optional<String> item, Optional<String> decorative, Optional<String> doll, List<ModelFlag> flags, int count) {
 		Set<ModelFlag> flagSet = EnumSet.noneOf(ModelFlag.class);
 		flagSet.addAll(flags);
 		if (item.isPresent()) return new PokeblocksRecipeResult(Kind.ITEM, item.get(), flagSet, count);
 		if (decorative.isPresent()) return new PokeblocksRecipeResult(Kind.DECORATIVE, decorative.get(), flagSet, count);
 		if (doll.isPresent()) return new PokeblocksRecipeResult(Kind.DOLL, doll.get(), flagSet, count);
-		if (figurine.isPresent()) return new PokeblocksRecipeResult(Kind.FIGURINE, figurine.get(), flagSet, count);
-		throw new IllegalArgumentException("A Pokeblocks recipe result must specify exactly one of: item, decorative, doll, figurine");
+		throw new IllegalArgumentException("A Pokeblocks recipe result must specify exactly one of: item, decorative, doll");
 	}
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, PokeblocksRecipeResult> STREAM_CODEC =

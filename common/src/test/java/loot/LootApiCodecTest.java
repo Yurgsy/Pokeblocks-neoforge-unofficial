@@ -8,7 +8,6 @@ import com.mojang.serialization.JsonOps;
 import dev.mrshawn.pokeblocks.item.DollRarity;
 import dev.mrshawn.pokeblocks.item.loot.DollItemPredicate;
 import dev.mrshawn.pokeblocks.item.loot.RandomDollFunction;
-import dev.mrshawn.pokeblocks.item.loot.RandomFigurineFunction;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -21,7 +20,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * JSON round-trips of the loot API's codecs: the two loot functions and the item sub-predicate, with
+ * JSON round-trips of the loot API's codecs: the loot function and the item sub-predicate, with
  * every parameter set, with none set (defaults), and with the errors a pack author is most likely to hit.
  * The function codecs are exercised directly (not through the {@code LootItemFunctions} dispatch), since
  * the mod's types cannot be registered into the frozen test registries.
@@ -86,37 +85,18 @@ class LootApiCodecTest {
 	}
 
 	@Test
-	void randomFigurineRoundTrips() {
-		RandomFigurineFunction parsed = parse(RandomFigurineFunction.CODEC.codec(), """
-				{ "function": "pokeblocks:random_figurine", "rarity": "epic", "figurine": ["doncheadle", "a09robert"] }
-				""");
-		assertEquals(Optional.of(DollRarity.EPIC), parsed.rarity());
-		assertEquals(List.of("doncheadle", "a09robert"), parsed.figurines());
-		assertTrue(parsed.group().isEmpty());
-
-		RandomFigurineFunction again = roundTrip(RandomFigurineFunction.CODEC.codec(), parsed);
-		assertEquals(parsed.rarity(), again.rarity());
-		assertEquals(parsed.figurines(), again.figurines());
-		assertEquals(parsed.group(), again.group());
-
-		RandomFigurineFunction grouped = parse(RandomFigurineFunction.CODEC.codec(), "{ \"group\": \"display_cases\" }");
-		assertEquals(Optional.of("display_cases"), grouped.group());
-	}
-
-	@Test
 	void dollPredicateRoundTrips() {
 		DollItemPredicate parsed = parse(DollItemPredicate.CODEC, """
-				{ "pokemon": ["applin"], "flags": ["shiny", "gigantic"], "forbidden_flags": ["posed"], "figurine": ["doncheadle"] }
+				{ "pokemon": ["applin"], "flags": ["shiny", "gigantic"], "forbidden_flags": ["posed"] }
 				""");
 		assertEquals(Optional.of(List.of("applin")), parsed.pokemon());
 		assertEquals(EnumSet.of(ModelFlag.SHINY, ModelFlag.GIGANTIC), parsed.flags());
 		assertEquals(EnumSet.of(ModelFlag.POSED), parsed.forbiddenFlags());
-		assertEquals(Optional.of(List.of("doncheadle")), parsed.figurine());
 
 		assertEquals(parsed, roundTrip(DollItemPredicate.CODEC, parsed));
 
 		DollItemPredicate bare = parse(DollItemPredicate.CODEC, "{}");
-		assertEquals(new DollItemPredicate(Optional.empty(), Set.of(), Set.of(), Optional.empty()), bare);
+		assertEquals(new DollItemPredicate(Optional.empty(), Set.of(), Set.of()), bare);
 		assertEquals(bare, roundTrip(DollItemPredicate.CODEC, bare));
 	}
 

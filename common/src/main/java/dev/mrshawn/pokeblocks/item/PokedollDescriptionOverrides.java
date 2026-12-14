@@ -13,17 +13,23 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class FigurineNameOverrides {
+/**
+ * Optional per-plushie flavor text, loaded from {@code config/Pokeblocks/pokedoll_descriptions.json}.
+ * <p>
+ * Mirrors {@link PokedollNameOverrides}: the file is a JSON array of {@code "id description text..."} strings,
+ * split on the first whitespace so the description may contain spaces. Shown in the tooltip and the compendium.
+ */
+public class PokedollDescriptionOverrides {
 
-	private static final String OVERRIDES_FILE = "figurine_names.json";
+	private static final String OVERRIDES_FILE = "pokedoll_descriptions.json";
 	private static final Gson GSON = new Gson();
 	private static final Map<String, String> overrides = new HashMap<>();
 	private static Path configPath = null;
 
 	/**
-	 * Loads figurine name overrides from the config file.
-	 * Expected location: config/Pokeblocks/figurine_names.json
-	 * Format: JSON array of strings, each "id Display Name" (the display name may contain spaces).
+	 * Loads plushie description overrides from the config file.
+	 * Expected location: config/Pokeblocks/pokedoll_descriptions.json
+	 * Format: JSON array of strings, each "id Description text" (the description may contain spaces).
 	 */
 	public static void initialize(Path serverDir) {
 		configPath = PokeblocksConfigFiles.ensureExtracted(serverDir, OVERRIDES_FILE);
@@ -38,10 +44,10 @@ public class FigurineNameOverrides {
 
 		String content = PokeblocksConfigFiles.readConfigContent(configPath, OVERRIDES_FILE);
 		if (content == null) {
-			PokeblocksLog.LOGGER.info("No {} found, skipping figurine name overrides", OVERRIDES_FILE);
+			PokeblocksLog.LOGGER.info("No {} found, skipping plushie description overrides", OVERRIDES_FILE);
 		} else {
 			applyContent(content);
-			PokeblocksLog.LOGGER.info("Loaded {} figurine name override(s)", overrides.size());
+			PokeblocksLog.LOGGER.info("Loaded {} plushie description override(s)", overrides.size());
 		}
 
 		// Resource packs may contribute override entries; later packs win by key.
@@ -64,17 +70,14 @@ public class FigurineNameOverrides {
 				String trimmed = element.getAsString().trim();
 				if (trimmed.isEmpty()) continue;
 
-				// Split into id + remainder, so display names may contain spaces.
+				// Split into id + remainder, so descriptions may contain spaces.
 				String[] parts = trimmed.split("\\s+", 2);
 				if (parts.length < 2) {
-					PokeblocksLog.LOGGER.error("Invalid figurine_name entry (need at least figurine + display name): {}", trimmed);
+					PokeblocksLog.LOGGER.error("Invalid pokedoll_descriptions entry (need at least id + description): {}", trimmed);
 					continue;
 				}
 
-				String figurine = parts[0].toLowerCase();
-				String displayName = parts[1].trim();
-
-				overrides.put(figurine, displayName);
+				overrides.put(parts[0].toLowerCase(), parts[1].trim());
 			}
 		} catch (Exception e) {
 			PokeblocksLog.LOGGER.error("Failed to load {}", OVERRIDES_FILE, e);
@@ -82,17 +85,17 @@ public class FigurineNameOverrides {
 	}
 
 	/**
-	 * Returns the display name override for a figurine, or null if none exists.
+	 * Returns the description override for a plushie id, or null if none exists.
 	 * Answers from the server's {@link ServerOverrides} snapshot when one is active.
 	 */
-	public static String getOverride(String figurineId) {
-		if (figurineId == null) return null;
+	public static String getOverride(String id) {
+		if (id == null) return null;
 		ServerOverrides.Remote remote = ServerOverrides.current();
-		if (remote != null) return remote.figurineNames().get(figurineId.toLowerCase());
-		return overrides.get(figurineId.toLowerCase());
+		if (remote != null) return remote.pokedollDescriptions().get(id.toLowerCase());
+		return overrides.get(id.toLowerCase());
 	}
 
-	/** The effective local entries as config-format lines ({@code "id Display Name"}), sorted. */
+	/** The effective local entries as config-format lines ({@code "id description text"}), sorted. */
 	public static List<String> exportLines() {
 		List<String> lines = new ArrayList<>();
 		for (Map.Entry<String, String> e : overrides.entrySet()) {

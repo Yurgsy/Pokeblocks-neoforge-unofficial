@@ -5,7 +5,6 @@ import dev.mrshawn.pokeblocks.PokeblocksLog;
 import dev.mrshawn.pokeblocks.PokeblocksServerLifecycle;
 import dev.mrshawn.pokeblocks.block.custom.decorative.DecorativeDefinition;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
-import dev.mrshawn.pokeblocks.pokemon.FigurineFlag;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +21,7 @@ import java.util.Set;
 
 /**
  * Single source of truth for the canonical, minimal {@code BLOCK_ENTITY_DATA} written onto
- * Pokeblocks item stacks (pokedolls, figurines and decoratives).
+ * Pokeblocks item stacks (pokedolls and decoratives).
  * <p>
  * Every path that mints a stack — give commands, the creative tabs, loot tables, recipe outputs,
  * doll-break drops and the block entities' own {@link net.minecraft.world.level.block.entity.BlockEntity#saveToItem}
@@ -35,7 +34,7 @@ import java.util.Set;
  *       Vanilla's pick-block path ({@code BlockEntity.saveToItem} → {@code BlockItem.setBlockEntityData})
  *       always rewrites this key from the registered type, so our {@code create*} stacks must carry the
  *       same value or a picked doll won't stack with a given one.</li>
- *   <li><b>content key</b> — {@code pokemon} for dolls, {@code figurine} for figurines; decoratives carry
+ *   <li><b>content key</b> — {@code pokemon} for dolls, {@code decoration} for custom decorations; decoratives carry
  *       no content key (their identity is the item/block itself).</li>
  *   <li><b>flags</b> — only flags that are {@code true} are written; a {@code false} flag is simply absent
  *       (readers default it to {@code false}).</li>
@@ -49,10 +48,7 @@ public final class PokeblocksItemData {
 
 	public static final String KEY_ID = "id";
 	public static final String KEY_POKEMON = "pokemon";
-	public static final String KEY_FIGURINE = "figurine";
 	public static final String KEY_DECORATION = "decoration";
-	/** Marks a figurine stack/block-entity as a BOXLESS figurine doll (no display case; poseable). */
-	public static final String KEY_BOXLESS = "boxless";
 
 	private PokeblocksItemData() {}
 
@@ -71,46 +67,9 @@ public final class PokeblocksItemData {
 		return tag;
 	}
 
-	/** Builds the canonical figurine tag: {@code {id, figurine, <true flags>}} with no figurine flags. */
-	public static CompoundTag figurineTag(String figurine, Collection<ModelFlag> activeFlags) {
-		return figurineTag(figurine, activeFlags, null);
-	}
-
-	/**
-	 * Builds the canonical figurine tag: {@code {id, figurine, <true flags>}}. Doll {@link ModelFlag}s
-	 * (only {@link ModelFlag#GIGANTIC} applies to figurines, for scale) and {@link FigurineFlag}s (the
-	 * model/texture variant, e.g. {@code devoured}) share the compound — their tag-names never collide.
-	 */
-	public static CompoundTag figurineTag(String figurine, Collection<ModelFlag> activeFlags,
-										  Collection<FigurineFlag> figurineFlags) {
-		return figurineTag(figurine, activeFlags, figurineFlags, false);
-	}
-
-	/**
-	 * Builds the canonical figurine tag, optionally marking the stack as a {@link #KEY_BOXLESS boxless
-	 * figurine doll}. Canonical-minimal like every flag: the key is only written when {@code true}.
-	 */
-	public static CompoundTag figurineTag(String figurine, Collection<ModelFlag> activeFlags,
-										  Collection<FigurineFlag> figurineFlags, boolean boxless) {
-		CompoundTag tag = base(blockEntityId(ModSettings.FIGURINE_ID));
-		tag.putString(KEY_FIGURINE, figurine == null || figurine.isEmpty() ? ModSettings.DEFAULT_FIGURINE : figurine);
-		writeFlags(tag, activeFlags);
-		writeFigurineFlags(tag, figurineFlags);
-		if (boxless) {
-			tag.putBoolean(KEY_BOXLESS, true);
-		}
-		return tag;
-	}
-
-	/** Whether the stack carries the {@link #KEY_BOXLESS boxless figurine doll} marker. */
-	public static boolean isBoxless(ItemStack stack) {
-		CustomData data = stack.get(DataComponents.BLOCK_ENTITY_DATA);
-		return data != null && data.copyTag().getBoolean(KEY_BOXLESS);
-	}
-
 	/**
 	 * Builds the canonical custom-decoration tag: {@code {id, decoration, <true flags>}}.
-	 * Mirrors {@link #figurineTag} — the generic decoration block stores its specific decoration id under
+	 * The generic decoration block stores its specific decoration id under
 	 * {@link #KEY_DECORATION}, resolved by id at render time.
 	 */
 	public static CompoundTag decorationTag(String decoration, Collection<ModelFlag> activeFlags) {
@@ -167,13 +126,6 @@ public final class PokeblocksItemData {
 		}
 	}
 
-	private static void writeFigurineFlags(CompoundTag tag, Collection<FigurineFlag> figurineFlags) {
-		if (figurineFlags == null) return;
-		for (FigurineFlag flag : figurineFlags) {
-			tag.putBoolean(flag.getTagName(), true);
-		}
-	}
-
 	// --- Readers -------------------------------------------------------------
 
 	/** Reads a string key from the stack's {@code BLOCK_ENTITY_DATA}, or {@code fallback} if absent/empty. */
@@ -218,20 +170,6 @@ public final class PokeblocksItemData {
 		CompoundTag tag = tagOf(stack);
 		if (tag != null) {
 			for (ModelFlag flag : ModelFlag.values()) {
-				if (tag.contains(flag.getTagName()) && tag.getBoolean(flag.getTagName())) {
-					flags.add(flag);
-				}
-			}
-		}
-		return flags;
-	}
-
-	/** Reads the set of figurine flags stored as {@code true} on the stack. */
-	public static Set<FigurineFlag> readActiveFigurineFlags(ItemStack stack) {
-		EnumSet<FigurineFlag> flags = EnumSet.noneOf(FigurineFlag.class);
-		CompoundTag tag = tagOf(stack);
-		if (tag != null) {
-			for (FigurineFlag flag : FigurineFlag.values()) {
 				if (tag.contains(flag.getTagName()) && tag.getBoolean(flag.getTagName())) {
 					flags.add(flag);
 				}

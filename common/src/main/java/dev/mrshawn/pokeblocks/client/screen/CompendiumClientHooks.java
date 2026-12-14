@@ -14,8 +14,4 @@ public final class CompendiumClientHooks {
 	public static void openDolls() {
 		Minecraft.getInstance().setScreen(new CompendiumScreen(CompendiumType.DOLLS));
 	}
-
-	public static void openFigurines() {
-		Minecraft.getInstance().setScreen(new CompendiumScreen(CompendiumType.FIGURINES));
-	}
 }

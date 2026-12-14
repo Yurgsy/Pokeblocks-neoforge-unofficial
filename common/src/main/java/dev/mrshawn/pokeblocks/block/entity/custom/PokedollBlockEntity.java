@@ -238,7 +238,8 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		if (this.level != null) {
 			this.squishStartTick = this.level.getGameTime();
 			this.squeakIndex = (this.squeakIndex + 1) % SQUEAK_INDEX_WRAP;
-			syncToClient();
+			// Transient state: send it to clients without marking the chunk for saving.
+			sendUpdateToClients();
 		}
 	}
 
@@ -307,6 +308,10 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 
 	private void syncToClient() {
 		setChanged();
+		sendUpdateToClients();
+	}
+
+	private void sendUpdateToClients() {
 		if (this.level != null && !this.level.isClientSide()) {
 			this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
 		}
@@ -319,8 +324,8 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		for (ModelFlag flag : ModelFlag.values()) {
 			tag.putBoolean(flag.getTagName(), getFlag(flag));
 		}
-		tag.putLong("squishStartTick", this.squishStartTick);
-		tag.putInt("squeakIndex", this.squeakIndex);
+		// The squish tick and squeak index are transient: they're sent to clients in getUpdateTag but
+		// not saved. Old saves may still carry them; loadAdditional reads them once and they drop out.
 	}
 
 	@Override

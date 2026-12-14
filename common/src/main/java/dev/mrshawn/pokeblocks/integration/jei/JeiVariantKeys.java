@@ -1,6 +1,5 @@
 package dev.mrshawn.pokeblocks.integration.jei;
 
-import dev.mrshawn.pokeblocks.pokemon.FigurineFlag;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 
 import java.util.Locale;
@@ -26,18 +25,6 @@ public final class JeiVariantKeys {
 		for (String name : sortedModelFlagNames(flags)) {
 			key.append('|').append(name);
 		}
-		return key.toString();
-	}
-
-	/** {@code figurine} + sorted flag names, with a {@code |doll} suffix for the boxless (poseable) form. */
-	public static String figurine(String figurine, Set<FigurineFlag> flags, boolean boxless) {
-		StringBuilder key = new StringBuilder(normalize(figurine));
-		TreeSet<String> names = new TreeSet<>();
-		for (FigurineFlag flag : flags) names.add(flag.getTagName());
-		for (String name : names) {
-			key.append('|').append(name);
-		}
-		if (boxless) key.append("|doll");
 		return key.toString();
 	}
 

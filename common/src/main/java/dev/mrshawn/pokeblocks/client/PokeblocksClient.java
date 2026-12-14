@@ -13,7 +13,6 @@ import dev.mrshawn.pokeblocks.item.ServerOverrides;
 import dev.mrshawn.pokeblocks.utils.ColorFactory;
 import dev.mrshawn.pokeblocks.client.renderer.block.CustomDecorationBlockRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.block.DecorativeBlockRenderer;
-import dev.mrshawn.pokeblocks.client.renderer.block.FigurineBlockRenderer;
 import dev.mrshawn.pokeblocks.client.renderer.block.PokedollBlockRenderer;
 import dev.mrshawn.pokeblocks.registry.*;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
@@ -57,7 +56,6 @@ public final class PokeblocksClient {
 
 		if (DEBUG_SKIP_RENDERING) return;
 		blockEntityRenderers.accept(BlockEntityRegistry.POKEDOLL_BLOCK_ENTITY.get(), context -> new PokedollBlockRenderer());
-		blockEntityRenderers.accept(BlockEntityRegistry.FIGURINE_BLOCK_ENTITY.get(), context -> new FigurineBlockRenderer());
 		blockEntityRenderers.accept(BlockEntityRegistry.CUSTOM_DECORATION_BLOCK_ENTITY.get(), context -> new CustomDecorationBlockRenderer());
 
 		for (DecorativeRegistry.DecorativeEntry entry : DecorativeRegistry.ALL_ENTRIES) {
@@ -80,16 +78,15 @@ public final class PokeblocksClient {
 
 	/**
 	 * Clears the client asset-resolution caches and (re-)scans the client {@link net.minecraft.server.packs.resources.ResourceManager}
-	 * for pokedoll, figurine and custom-decoration assets, registering any newly discovered ids.
+	 * for pokedoll and custom-decoration assets, registering any newly discovered ids.
 	 * <p>
 	 * Invoked from each loader's client resource-reload listener, so it fires on the INITIAL client resource
 	 * load and again whenever resource packs change (including when a server-pushed pack is applied) — making
-	 * pack-added figurines, pokemon and decorations appear without a client restart. Caches are cleared first so
+	 * pack-added pokemon and decorations appear without a client restart. Caches are cleared first so
 	 * newly-added ids re-validate; the scans add to sets and are therefore safe to re-run.
 	 */
 	public static void reloadPokeblocksAssets() {
 		PokeblocksAssetResolver.clearPokemonCache();
-		PokeblocksAssetResolver.clearFigurineCache();
 		PokeblocksAssetResolver.clearDecorationCache();
 		// Geo-derived hitboxes: recompute from the new resources (a doll queried before the server
 		// pack applied would otherwise keep its fallback box).
@@ -98,7 +95,6 @@ public final class PokeblocksClient {
 		// culling boxes may have been derived from fallback shapes before the geo was available.
 		BakedBoneMesh.clearCache();
 		GeoDepthBias.clearCache();
-		FigurineBlockRenderer.clearPlanCache();
 		CullAwareGeoBlockRenderer.invalidateRenderBoxes();
 		// Baked chunk-mesh dolls point at the old models and atlas regions; the client config may have changed too.
 		PokeblocksClientConfig.reload();
@@ -107,7 +103,6 @@ public final class PokeblocksClient {
 		// swaps textures under the same id.
 		ColorFactory.clearCaches();
 		PokemonRegistry.scanAndRegisterFromResources();
-		FigurineRegistry.scanAndRegisterFromResources();
 		CustomDecorationRegistry.scanAndRegisterFromResources();
 		applyServerOverrides();
 		// With the registries and caches fresh, re-decide every placed doll's render path right away.

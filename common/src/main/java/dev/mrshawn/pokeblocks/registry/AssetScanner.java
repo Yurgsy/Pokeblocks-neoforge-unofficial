@@ -18,7 +18,7 @@ import java.util.stream.Stream;
 
 /**
  * Shared file-discovery helpers for the asset-scanning registries
- * ({@link PokemonRegistry}, {@link FigurineRegistry}). Centralizes the classpath/jar walking and the
+ * ({@link PokemonRegistry}, {@link CustomDecorationRegistry}). Centralizes the classpath/jar walking and the
  * resource-pack listing that those registries used to each carry their own near-identical copy of.
  */
 public final class AssetScanner {
@@ -103,33 +103,17 @@ public final class AssetScanner {
 	}
 
 	/**
-	 * Partitions raw scan results into pokedoll and figurine buckets by the {@code _figurine} marker.
-	 * Animations belong only to pokedolls.
+	 * Wraps raw scan results for the pokedoll registry. Non-pokedoll files (decorations) are passed
+	 * along too; the registry's {@code pokedoll_} file patterns skip them.
 	 */
 	public static SplitAssets split(Set<String> models, Set<String> textures, Set<String> animations) {
-		Set<String> pokedollModels = new TreeSet<>();
-		Set<String> pokedollTextures = new TreeSet<>();
-		Set<String> figurineModels = new TreeSet<>();
-		Set<String> figurineTextures = new TreeSet<>();
-
-		for (String f : models) {
-			if (f.contains("_figurine")) figurineModels.add(f);
-			else pokedollModels.add(f);
-		}
-		for (String f : textures) {
-			if (f.contains("_figurine")) figurineTextures.add(f);
-			else pokedollTextures.add(f);
-		}
-
-		return new SplitAssets(pokedollModels, pokedollTextures, new TreeSet<>(animations), figurineModels, figurineTextures);
+		return new SplitAssets(new TreeSet<>(models), new TreeSet<>(textures), new TreeSet<>(animations));
 	}
 
-	/** Raw scan results bucketed into pokedoll vs figurine assets. */
+	/** Raw scan results for the pokedoll registry. */
 	public record SplitAssets(
 			Set<String> pokedollModels,
 			Set<String> pokedollTextures,
-			Set<String> pokedollAnimations,
-			Set<String> figurineModels,
-			Set<String> figurineTextures
+			Set<String> pokedollAnimations
 	) {}
 }

@@ -16,8 +16,8 @@ class DollAtlasNamingTest {
 	void textureFileMapsToDirectorySourceSpriteId() {
 		assertEquals(ResourceLocation.fromNamespaceAndPath("pokeblocks", "block/pokedoll_snorunt_shiny_texture"),
 				DollAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("pokeblocks", "textures/block/pokedoll_snorunt_shiny_texture.png")));
-		assertEquals(ResourceLocation.fromNamespaceAndPath("pokeblocks", "block/amongsans1015_figurine"),
-				DollAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("pokeblocks", "textures/block/amongsans1015_figurine.png")));
+		assertEquals(ResourceLocation.fromNamespaceAndPath("pokeblocks", "block/pokemon_trophy"),
+				DollAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("pokeblocks", "textures/block/pokemon_trophy.png")));
 	}
 
 	@Test

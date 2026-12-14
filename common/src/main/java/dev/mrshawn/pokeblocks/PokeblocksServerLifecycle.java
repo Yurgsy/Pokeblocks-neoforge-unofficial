@@ -5,9 +5,8 @@ import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
 import dev.mrshawn.pokeblocks.item.DollRarityIgnoredFlags;
 import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineNameOverrides;
-import dev.mrshawn.pokeblocks.item.FigurineTagOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollDescriptionOverrides;
+import dev.mrshawn.pokeblocks.item.PokedollNameOverrides;
 import dev.mrshawn.pokeblocks.item.RarityWeightConfig;
 import dev.mrshawn.pokeblocks.item.loot.LootGroupConfig;
 import dev.mrshawn.pokeblocks.resourcepack.CustomPackManager;
@@ -59,9 +58,8 @@ public final class PokeblocksServerLifecycle {
             DollRarityOverrides.initialize(serverDir);
             DollRarityIgnoredFlags.initialize(serverDir);
             DollRarityAcquisitionDivisors.initialize(serverDir);
-            FigurineNameOverrides.initialize(serverDir);
-            FigurineDescriptionOverrides.initialize(serverDir);
-            FigurineTagOverrides.initialize(serverDir);
+            PokedollNameOverrides.initialize(serverDir);
+            PokedollDescriptionOverrides.initialize(serverDir);
             RarityWeightConfig.initialize(serverDir);
             LootGroupConfig.initialize(serverDir);
 

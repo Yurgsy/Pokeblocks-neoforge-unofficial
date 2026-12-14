@@ -2,7 +2,6 @@ package dev.mrshawn.pokeblocks.resourcepack;
 
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.registry.AssetScanner;
-import dev.mrshawn.pokeblocks.registry.FigurineRegistry;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import dev.mrshawn.pokeblocks.resourcepack.sync.PackManifest;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
@@ -39,8 +38,7 @@ public class CustomPackManager {
 	public record DeltaPack(String sha, byte[] bytes) {}
 
 	/**
-	 * Scans custom pack assets and registers any new pokemon/figurines into their
-	 * respective registries. Safe to call early (during mod init) before any server
+	 * Scans custom pack assets and registers any new pokemon into the pokemon registry. Safe to call early (during mod init) before any server
 	 * events fire, so that LootTableLoadEvent sees all pokemon when building the pool.
 	 * Does not build or write any zip file.
 	 */
@@ -52,7 +50,6 @@ public class CustomPackManager {
 			AssetScanner.SplitAssets assets = AssetScanner.split(result.modelFiles(), result.textureFiles(), result.animationFiles());
 
 			PokemonRegistry.registerFromFileNames(assets.pokedollModels(), assets.pokedollTextures(), assets.pokedollAnimations(), "custom pack (early)");
-			FigurineRegistry.registerFromFileNames(assets.figurineModels(), assets.figurineTextures(), "custom pack (early)");
 		} catch (Exception e) {
 			PokeblocksCommon.LOGGER.error("Failed to register custom assets early", e);
 		}
@@ -81,7 +78,6 @@ public class CustomPackManager {
 				AssetScanner.SplitAssets assets = AssetScanner.split(result.modelFiles(), result.textureFiles(), result.animationFiles());
 
 				PokemonRegistry.registerFromFileNames(assets.pokedollModels(), assets.pokedollTextures(), assets.pokedollAnimations(), "custom pack");
-				FigurineRegistry.registerFromFileNames(assets.figurineModels(), assets.figurineTextures(), "custom pack");
 			} else {
 				cachedPack = null;
 				cachedSha = null;

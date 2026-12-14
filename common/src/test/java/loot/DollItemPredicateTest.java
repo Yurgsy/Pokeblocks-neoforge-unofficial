@@ -25,13 +25,13 @@ class DollItemPredicateTest {
 		LootTestSupport.setUp();
 	}
 
-	private static DollItemPredicate predicate(List<String> pokemon, Set<ModelFlag> flags, Set<ModelFlag> forbidden, List<String> figurine) {
-		return new DollItemPredicate(Optional.ofNullable(pokemon), flags, forbidden, Optional.ofNullable(figurine));
+	private static DollItemPredicate predicate(List<String> pokemon, Set<ModelFlag> flags, Set<ModelFlag> forbidden) {
+		return new DollItemPredicate(Optional.ofNullable(pokemon), flags, forbidden);
 	}
 
 	@Test
 	void pokemonListMatchesCaseInsensitively() {
-		DollItemPredicate applin = predicate(List.of("Applin", "luvdisc"), Set.of(), Set.of(), null);
+		DollItemPredicate applin = predicate(List.of("Applin", "luvdisc"), Set.of(), Set.of());
 		assertTrue(applin.matchesDoll("applin", NONE));
 		assertTrue(applin.matchesDoll("luvdisc", EnumSet.of(ModelFlag.SHINY)));
 		assertFalse(applin.matchesDoll("substitute", NONE));
@@ -39,39 +39,22 @@ class DollItemPredicateTest {
 
 	@Test
 	void requiredAndForbiddenFlags() {
-		DollItemPredicate shinyNotGigantic = predicate(null, EnumSet.of(ModelFlag.SHINY), EnumSet.of(ModelFlag.GIGANTIC), null);
+		DollItemPredicate shinyNotGigantic = predicate(null, EnumSet.of(ModelFlag.SHINY), EnumSet.of(ModelFlag.GIGANTIC));
 		assertTrue(shinyNotGigantic.matchesDoll("applin", EnumSet.of(ModelFlag.SHINY)));
 		assertTrue(shinyNotGigantic.matchesDoll("applin", EnumSet.of(ModelFlag.SHINY, ModelFlag.POSED)), "extra flags are allowed");
 		assertFalse(shinyNotGigantic.matchesDoll("applin", NONE), "required flag missing");
 		assertFalse(shinyNotGigantic.matchesDoll("applin", EnumSet.of(ModelFlag.SHINY, ModelFlag.GIGANTIC)), "forbidden flag present");
 
-		DollItemPredicate anyDoll = predicate(null, Set.of(), Set.of(), null);
+		DollItemPredicate anyDoll = predicate(null, Set.of(), Set.of());
 		assertTrue(anyDoll.matchesDoll("anything", NONE));
-		assertTrue(anyDoll.matchesFigurine("doncheadle", NONE), "with neither list, figurines match too");
-	}
-
-	@Test
-	void figurineListAndKindSeparation() {
-		DollItemPredicate figurineOnly = predicate(null, Set.of(), Set.of(), List.of("doncheadle"));
-		assertTrue(figurineOnly.matchesFigurine("doncheadle", NONE));
-		assertFalse(figurineOnly.matchesFigurine("a09robert", NONE));
-		assertFalse(figurineOnly.matchesDoll("applin", NONE), "a figurine-only predicate never matches a doll");
-
-		DollItemPredicate dollOnly = predicate(List.of("applin"), Set.of(), Set.of(), null);
-		assertFalse(dollOnly.matchesFigurine("doncheadle", NONE), "a pokemon-only predicate never matches a figurine");
-
-		DollItemPredicate both = predicate(List.of("applin"), Set.of(), Set.of(), List.of("doncheadle"));
-		assertTrue(both.matchesDoll("applin", NONE));
-		assertTrue(both.matchesFigurine("doncheadle", NONE));
-		assertFalse(both.matchesDoll("doncheadle", NONE), "lists are per kind, not pooled");
 	}
 
 	@Test
 	void nonDollStacksNeverMatch() {
-		DollItemPredicate anyDoll = predicate(null, Set.of(), Set.of(), null);
+		DollItemPredicate anyDoll = predicate(null, Set.of(), Set.of());
 		assertFalse(anyDoll.matches(new ItemStack(Items.STICK)));
 
-		// Even a stack carrying a doll-shaped component: the item itself has to be a pokedoll/figurine.
+		// Even a stack carrying a doll-shaped component: the item itself has to be a pokedoll.
 		ItemStack disguised = new ItemStack(Items.STICK);
 		PokeblocksItemData.apply(disguised, PokeblocksItemData.pokedollTag("applin", EnumSet.of(ModelFlag.SHINY)));
 		assertFalse(anyDoll.matches(disguised));

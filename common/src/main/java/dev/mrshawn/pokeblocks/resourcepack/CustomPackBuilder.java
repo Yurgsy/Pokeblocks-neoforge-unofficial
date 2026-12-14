@@ -33,11 +33,11 @@ import java.util.zip.ZipOutputStream;
  * <p>Two input layouts are accepted inside a sub-pack's {@code assets/} directory:
  * <ul>
  *   <li><b>Typed (preferred):</b> {@code assets/<type>/<kind>/<id>.<ext>} where {@code <type>} is
- *       {@code dolls}, {@code figurines} or {@code decorations} and {@code <kind>} is {@code models},
+ *       {@code dolls} or {@code decorations} and {@code <kind>} is {@code models},
  *       {@code textures} or {@code animations}. File names are the bare id (dolls keep flag suffixes,
  *       e.g. {@code orange_shiny.geo.json}); the type folder supplies the internal naming
- *       ({@code dolls/} → {@code pokedoll_<id>}, {@code figurines/} → {@code <id>_figurine},
- *       {@code decorations/} → {@code <id>_decoration}).</li>
+ *       ({@code dolls/} → {@code pokedoll_<id>}, {@code decorations/} → {@code <id>_decoration}).
+ *       A {@code figurines/} folder from older packs is read as {@code dolls/}.</li>
  *   <li><b>Flat (legacy):</b> {@code assets/<kind>/<fullname>} where the file name already carries the
  *       marker (e.g. {@code pokedoll_orange.geo.json}). Kept for backwards compatibility.</li>
  * </ul>
@@ -109,7 +109,7 @@ public class CustomPackBuilder {
 	 * Applies the internal naming marker for a typed-layout file. {@code type} is one of
 	 * {@link #TYPE_FOLDERS}, {@code kind} one of {@link #KIND_FOLDERS}, {@code bareName} the admin's
 	 * bare file (e.g. {@code orange.geo.json}). Returns the internal file name
-	 * (e.g. {@code pokedoll_orange.geo.json}, {@code customfig_figurine_texture.png}), or {@code null}
+	 * (e.g. {@code pokedoll_orange.geo.json}, {@code custom_decoration_texture.png}), or {@code null}
 	 * if the extension does not match the kind.
 	 */
 	private static String markBareName(String type, String kind, String bareName) {
@@ -129,8 +129,8 @@ public class CustomPackBuilder {
 		}
 
 		String marked = switch (type) {
-			case "dolls" -> "pokedoll_" + base;
-			case "figurines" -> base + "_figurine";
+			// Figurines are plushies now: an old pack's figurines/ folder loads as dolls/.
+			case "dolls", "figurines" -> "pokedoll_" + base;
 			case "decorations" -> base + "_decoration";
 			default -> null;
 		};
@@ -224,7 +224,7 @@ public class CustomPackBuilder {
 
 		/* =========================
 		   BUNDLE BUILT-IN MOD ASSETS (optional, lowest priority)
-		   Ships the mod's own doll/figurine/decoration assets in the served pack so clients on an
+		   Ships the mod's own doll/decoration assets in the served pack so clients on an
 		   OLDER mod version still receive dolls added by a newer server (doll-only updates don't
 		   force a client update). Loaded first so every admin sub-pack overrides them; deliberately
 		   kept out of `providers` (overriding a built-in is intentional, not a conflict) and out of
@@ -359,7 +359,7 @@ public class CustomPackBuilder {
 
 	/**
 	 * Adds the mod's built-in doll-family assets (the same three classpath directories the
-	 * {@code PokemonRegistry}/{@code FigurineRegistry}/{@code CustomDecorationRegistry} startup scans
+	 * {@code PokemonRegistry}/{@code CustomDecorationRegistry} startup scans
 	 * read) to {@code zipEntries} under their real pack paths. Returns the number of files added.
 	 */
 	private static int loadBuiltinAssets(Map<String, byte[]> zipEntries) {

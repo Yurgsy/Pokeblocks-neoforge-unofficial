@@ -108,9 +108,6 @@ public class ResourcePackCMD {
 			// one numbered frame per squeak. (Frame 2 is the normal skin, so the doll flashes and settles.)
 			copied += copyAsset("textures/block/pokedoll_applin_shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll_squeak_1.png"));
 			copied += copyAsset("textures/block/pokedoll_applin_texture.png",       pack.resolve("assets/dolls/textures/exampledoll_squeak_2.png"));
-			// Figurine — model + texture.
-			copied += copyAsset("geo/block/doncheadle_figurine.geo.json",           pack.resolve("assets/figurines/models/examplefig.geo.json"));
-			copied += copyAsset("textures/block/doncheadle_figurine_texture.png",   pack.resolve("assets/figurines/textures/examplefig.png"));
 			// Decoration (generic data-driven block) — model + texture.
 			copied += copyAsset("geo/block/pokemon_trophy.geo.json",                pack.resolve("assets/decorations/models/exampledeco.geo.json"));
 			copied += copyAsset("textures/block/pokemon_trophy_texture.png",        pack.resolve("assets/decorations/textures/exampledeco.png"));
@@ -120,8 +117,8 @@ public class ResourcePackCMD {
 			writeText(pack.resolve("pokeblocks/config/doll_rarity.json"),                 "[\n  \"exampledoll rare\"\n]\n");
 			writeText(pack.resolve("pokeblocks/config/ignored_rarity_flags.json"),        "[\n  \"exampledoll shiny\"\n]\n");
 			writeText(pack.resolve("pokeblocks/config/rarity_acquisition_divisors.json"), "[\n  \"exampledoll 2\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/figurine_names.json"),              "[\n  \"examplefig Example Figurine\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/figurine_tags.json"),              "[\n  \"examplefig cobblemon_team\"\n]\n");
+			writeText(pack.resolve("pokeblocks/config/pokedoll_names.json"),              "[\n  \"exampledoll Example Doll\"\n]\n");
+			writeText(pack.resolve("pokeblocks/config/pokedoll_descriptions.json"),       "[\n  \"exampledoll A doll from the example pack.\"\n]\n");
 			writeText(pack.resolve("pokeblocks/config/rarity_weights.json"),             "{\n  \"rare\": 150\n}\n");
 
 			writeText(pack.resolve("README.txt"), EXAMPLE_README);
@@ -165,11 +162,10 @@ public class ResourcePackCMD {
 			is (re)built. Delete this folder to remove it.
 
 			TYPED LAYOUT:  assets/<type>/<kind>/<bare-id>.<ext>
-			  type = dolls | figurines | decorations
+			  type = dolls | decorations   (an old figurines/ folder is read as dolls/)
 			  kind = models | textures | animations
 			File names are the BARE id; the type folder supplies the internal naming on build:
 			  dolls/        ->  pokedoll_<id>
-			  figurines/    ->  <id>_figurine
 			  decorations/  ->  <id>_decoration
 			(textures also get a _texture suffix). Dolls keep flag suffixes, e.g.
 			  dolls/textures/exampledoll_shiny.png  ->  pokedoll_exampledoll_shiny_texture.png
@@ -182,7 +178,6 @@ public class ResourcePackCMD {
 			                            regular texture while the doll is squeaked, one frame per squeak.
 			                            Drop the _1/_2 for a single squeak texture used every time; the
 			                            marker goes AFTER any flag suffix (exampledoll_shiny_squeak.png).
-			  figurines/examplefig    : a figurine with model + texture
 			  decorations/exampledeco : a generic data-driven decoration with model + texture
 
 			PER-ID SETTING OVERRIDES (pokeblocks/config/*.json)
@@ -191,8 +186,8 @@ public class ResourcePackCMD {
 			  doll_rarity.json                  ["exampledoll rare"]            set a doll's rarity
 			  ignored_rarity_flags.json         ["exampledoll shiny"]          ignore a flag for rarity calc
 			  rarity_acquisition_divisors.json  ["exampledoll 2"]              extra rarity divisor
-			  figurine_names.json               ["examplefig Example Figurine"] figurine display name
-			  figurine_tags.json                ["examplefig cobblemon_team"]  figurine tag
+			  pokedoll_names.json               ["exampledoll Example Doll"]   doll display name
+			  pokedoll_descriptions.json        ["exampledoll A doll from ..."] doll flavor text
 			  rarity_weights.json               { "rare": 150 }                GLOBAL rarity->loot weight
 			                                                                   (150 = default; change to rebalance)
 
@@ -202,7 +197,7 @@ public class ResourcePackCMD {
 
 			APPLYING / TESTING
 			  - Run /pokeblocks resourcepack rebuild (or rejoin the world) to build + serve the pack.
-			  - exampledoll / examplefig / exampledeco then appear in the Creative menu and render in-world.
+			  - exampledoll / exampledeco then appear in the Creative menu and render in-world.
 			  - This is a SERVER-side admin pack. Generating or changing it re-hashes the served pack, so
 			    clients download it once and then reuse their cached copy on reconnect.
 			""";

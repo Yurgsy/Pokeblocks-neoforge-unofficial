@@ -10,29 +10,31 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Immutable snapshot of one player's compendium discoveries: the doll species and figurine ids
- * (lower-case) the player has ever carried. This is the wire object of the compendium sync payload;
+ * Immutable snapshot of one player's compendium discoveries: the plushie progress keys (lower-case)
+ * the player has ever carried. This is the wire object of the compendium sync payload;
  * encode/decode are plain Java (no Minecraft types) so the format is identical across loaders and
  * stays unit-testable without a Minecraft bootstrap, mirroring {@code PackManifest}/{@code PackRequest}.
  */
-public record CompendiumProgress(Set<String> dolls, Set<String> figurines) {
+public record CompendiumProgress(Set<String> dolls) {
 
-	/** Bump when the byte layout changes; {@link #decode} rejects unknown versions so callers fall back cleanly. */
-	private static final int FORMAT_VERSION = 1;
+	/**
+	 * Bump when the byte layout changes; {@link #decode} rejects unknown versions so callers fall back cleanly.
+	 * Version 2 dropped the figurine set.
+	 */
+	private static final int FORMAT_VERSION = 2;
 
-	/** Sanity ceiling per set — far above any realistic doll/figurine count, guards a hostile length prefix. */
+	/** Sanity ceiling — far above any realistic plushie count, guards a hostile length prefix. */
 	private static final int MAX_ENTRIES = 65_536;
 
-	public static final CompendiumProgress EMPTY = new CompendiumProgress(Set.of(), Set.of());
+	public static final CompendiumProgress EMPTY = new CompendiumProgress(Set.of());
 
 	public CompendiumProgress {
 		dolls = Set.copyOf(dolls);
-		figurines = Set.copyOf(figurines);
 	}
 
 	/** The set for one compendium kind. */
 	public Set<String> ids(CompendiumKind kind) {
-		return kind == CompendiumKind.DOLL ? dolls : figurines;
+		return dolls;
 	}
 
 	public byte[] encode() {
@@ -41,7 +43,6 @@ public record CompendiumProgress(Set<String> dolls, Set<String> figurines) {
 			DataOutputStream out = new DataOutputStream(bytes);
 			out.writeByte(FORMAT_VERSION);
 			writeSet(out, dolls);
-			writeSet(out, figurines);
 			return bytes.toByteArray();
 		} catch (IOException e) {
 			// A ByteArrayOutputStream cannot actually fail.
@@ -55,9 +56,7 @@ public record CompendiumProgress(Set<String> dolls, Set<String> figurines) {
 		if (version != FORMAT_VERSION) {
 			throw new IOException("Unsupported compendium progress format version " + version);
 		}
-		Set<String> dolls = readSet(in);
-		Set<String> figurines = readSet(in);
-		return new CompendiumProgress(dolls, figurines);
+		return new CompendiumProgress(readSet(in));
 	}
 
 	private static void writeSet(DataOutputStream out, Set<String> ids) throws IOException {

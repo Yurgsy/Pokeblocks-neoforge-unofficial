@@ -7,7 +7,6 @@ import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator.DollVariant;
 import dev.mrshawn.pokeblocks.item.loot.DollLootCandidates;
 import dev.mrshawn.pokeblocks.item.loot.DollLootCandidates.DollCandidate;
-import dev.mrshawn.pokeblocks.item.loot.DollLootCandidates.FigurineCandidate;
 import dev.mrshawn.pokeblocks.item.loot.DollLootRolls;
 import dev.mrshawn.pokeblocks.item.loot.LootTableItemMap;
 import dev.mrshawn.pokeblocks.item.loot.RandomDollFunction;
@@ -27,7 +26,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The selection behind {@code pokeblocks:random_doll} / {@code random_figurine}: the parameter-less roll
+ * The selection behind {@code pokeblocks:random_doll}: the parameter-less roll
  * is the chest-injection distribution, {@code rarity} / {@code group} / {@code pokemon} narrow it as
  * documented, the shiny upgrade only produces real variants, and the config's {@code excluded_dolls}
  * ({@link LootTestSupport#EXCLUDED_POKEMON}) is respected everywhere.
@@ -168,20 +167,6 @@ class RandomDollRollTest {
 		// The excluded doll's shiny form is not eligible either, so a (hypothetical) plain pick of it would stay plain.
 		DollCandidate excluded = new DollCandidate(LootTestSupport.EXCLUDED_POKEMON, EnumSet.noneOf(ModelFlag.class), DollRarity.COMMON, 100, "");
 		assertTrue(DollLootRolls.shinyCounterpart(excluded).isEmpty(), "the shiny upgrade must respect the exclusion hook too");
-	}
-
-	@Test
-	void figurineCandidatesComeFromRarityOverrides() {
-		List<FigurineCandidate> all = DollLootRolls.figurineCandidates(Optional.empty(), Optional.empty(), List.of());
-		assertFalse(all.isEmpty(), "doll_rarity.json gives at least one figurine a tier");
-		assertTrue(all.stream().noneMatch(c -> c.rarity() == DollRarity.NONE));
-
-		List<FigurineCandidate> epic = DollLootRolls.figurineCandidates(Optional.of(DollRarity.EPIC), Optional.empty(), List.of());
-		assertTrue(epic.stream().allMatch(c -> c.rarity() == DollRarity.EPIC));
-
-		List<FigurineCandidate> listed = DollLootRolls.figurineCandidates(Optional.empty(), Optional.empty(), List.of("doncheadle", "nobody"));
-		assertEquals(List.of("doncheadle"), listed.stream().map(FigurineCandidate::figurine).toList());
-		assertEquals("doncheadle", DollLootRolls.rollFigurine(RandomSource.create(1), listed).orElseThrow().figurine());
 	}
 
 	@Test

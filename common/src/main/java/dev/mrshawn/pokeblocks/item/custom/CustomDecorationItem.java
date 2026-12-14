@@ -20,8 +20,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Item for the single, generic data-driven custom-decoration block. Mirrors
- * {@link FigurineItem}: a {@link BlockItem} + {@link GeoItem} that reads its decoration id from NBT,
+ * Item for the single, generic data-driven custom-decoration block:
+ * a {@link BlockItem} + {@link GeoItem} that reads its decoration id from NBT,
  * formats {@link #getName} from that id, and renders via {@link CustomDecorationItemRenderer}.
  */
 public class CustomDecorationItem extends BlockItem implements GeoItem {

@@ -6,7 +6,7 @@ import dev.mrshawn.pokeblocks.client.model.block.CustomDecorationModel;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
-/** Block renderer for the generic custom-decoration block. Mirrors {@code FigurineBlockRenderer}. */
+/** Block renderer for the generic custom-decoration block. */
 public class CustomDecorationBlockRenderer extends CullAwareGeoBlockRenderer<CustomDecorationBlockEntity> {
 	public CustomDecorationBlockRenderer() {
 		super(new CustomDecorationModel());

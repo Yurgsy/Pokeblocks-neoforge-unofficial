@@ -217,7 +217,6 @@ public class IntableSearchCMD {
 	/**
 	 * Constructs the appropriate Pokeblocks give command for the given loot entry.
 	 * <ul>
-	 *   <li>Figurines  → {@code /pokeblocks figurinegive @s <name>}</li>
 	 *   <li>Pokedolls  → {@code /pokeblocks pokegive @s <pokemon> [flags...]}</li>
 	 *   <li>Decoratives → {@code /pokeblocks decorativegive @s <id> [flags...]}</li>
 	 * </ul>
@@ -232,11 +231,7 @@ public class IntableSearchCMD {
 		CompoundTag tag = blockEntityData.copyTag();
 		String itemId = itemKey.toString();
 
-		if ("pokeblocks:figurine".equals(itemId)) {
-			String figurine = tag.getString("figurine");
-			return "/pokeblocks figurinegive @s " + figurine;
-
-		} else if ("pokeblocks:pokedoll".equals(itemId)) {
+		if ("pokeblocks:pokedoll".equals(itemId)) {
 			String pokemon = tag.getString("pokemon");
 			StringBuilder cmd = new StringBuilder("/pokeblocks pokegive @s ").append(pokemon);
 			for (ModelFlag flag : ModelFlag.values()) {

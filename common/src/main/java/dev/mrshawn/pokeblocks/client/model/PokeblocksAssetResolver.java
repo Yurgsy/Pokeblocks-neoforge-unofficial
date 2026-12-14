@@ -3,7 +3,6 @@ package dev.mrshawn.pokeblocks.client.model;
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
-import dev.mrshawn.pokeblocks.pokemon.FigurineFlag;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
@@ -23,7 +22,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Single source of truth for resolving pokedoll, figurine and decorative asset files
+ * Single source of truth for resolving pokedoll and decorative asset files
  * (models, textures, animations) to a {@link ResourceLocation}.
  * <p>
  * Both the block render models ({@code client.model.block.*}) and the item render models
@@ -37,8 +36,6 @@ import java.util.function.Predicate;
  *       {@code textures/block/pokedoll_<name><textureSuffix>_texture.png}, animations likewise.
  *       Model/animation suffixes are ascending by {@link ModelFlag#getSortOrder()}; textures are matched
  *       order-independently (see {@link #pokedollTexture}).</li>
- *   <li><b>Figurines</b> — {@code geo/block/<id>_figurine.geo.json},
- *       {@code textures/block/<id>_figurine_texture.png}.</li>
  *   <li><b>Every texture</b> accepts both the canonical {@code <base>_texture.png} and the bare
  *       {@code <base>.png} (see {@link #textureFromBase}).</li>
  *   <li><b>Squeak textures</b> — an optional alternate skin shown while a doll is being squeaked:
@@ -57,9 +54,8 @@ public final class PokeblocksAssetResolver {
 	/** Upper bound on the numbered squeak frames probed for, so a stray file can't start a runaway scan. */
 	private static final int MAX_SQUEAK_FRAMES = 64;
 
-	/** Pokemon/figurine/decoration ids whose base model has been confirmed present, so we skip the lookup next time. */
+	/** Pokemon/decoration ids whose base model has been confirmed present, so we skip the lookup next time. */
 	private static final Set<String> VALIDATED_POKEMON = new HashSet<>();
-	private static final Set<String> VALIDATED_FIGURINES = new HashSet<>();
 	private static final Set<String> VALIDATED_DECORATIONS = new HashSet<>();
 	/**
 	 * Ids whose model has been confirmed ABSENT, so the default substitutes without re-probing. Without these a
@@ -69,7 +65,6 @@ public final class PokeblocksAssetResolver {
 	 * later (server pack, added pack) is picked up.
 	 */
 	private static final Set<String> MISSING_POKEMON = new HashSet<>();
-	private static final Set<String> MISSING_FIGURINES = new HashSet<>();
 	private static final Set<String> MISSING_DECORATIONS = new HashSet<>();
 	/**
 	 * Resolved pokedoll textures keyed by {@code (pokemon, activeFlags)}. The lookup is otherwise a per-frame
@@ -96,8 +91,6 @@ public final class PokeblocksAssetResolver {
 	 */
 	private static final Map<String, ResourceLocation> RESOLVED_POKEDOLL_MODELS = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_POKEDOLL_ANIMATIONS = new HashMap<>();
-	private static final Map<String, ResourceLocation> RESOLVED_FIGURINE_MODELS = new HashMap<>();
-	private static final Map<String, ResourceLocation> RESOLVED_FIGURINE_TEXTURES = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATION_TEXTURES = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATION_ANIMATIONS = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATIVE_TEXTURES = new HashMap<>();
@@ -112,7 +105,6 @@ public final class PokeblocksAssetResolver {
 
 	static {
 		VALIDATED_POKEMON.add(ModSettings.DEFAULT_POKEMON);
-		VALIDATED_FIGURINES.add(ModSettings.DEFAULT_FIGURINE);
 		VALIDATED_DECORATIONS.add(ModSettings.DEFAULT_DECORATION);
 	}
 
@@ -188,15 +180,6 @@ public final class PokeblocksAssetResolver {
 		RESOLVED_SQUEAK_TEXTURES.clear();
 		RESOLVED_POKEDOLL_MODELS.clear();
 		RESOLVED_POKEDOLL_ANIMATIONS.clear();
-	}
-
-	/** Clears the figurine validation cache (e.g. on resource reload) so newly-added ids re-validate. */
-	public static void clearFigurineCache() {
-		VALIDATED_FIGURINES.clear();
-		VALIDATED_FIGURINES.add(ModSettings.DEFAULT_FIGURINE);
-		MISSING_FIGURINES.clear();
-		RESOLVED_FIGURINE_MODELS.clear();
-		RESOLVED_FIGURINE_TEXTURES.clear();
 	}
 
 	/** Clears the custom-decoration validation cache (e.g. on resource reload) so newly-added ids re-validate. */
@@ -399,88 +382,8 @@ public final class PokeblocksAssetResolver {
 		return resolved;
 	}
 
-	// --- Figurine ------------------------------------------------------------
-
-	/** Returns {@code figurine} if its model exists (cached), else the default figurine. */
-	public static String validatedFigurine(ResourceManager rm, String figurine) {
-		if (figurine == null || figurine.isEmpty()) return ModSettings.DEFAULT_FIGURINE;
-		if (VALIDATED_FIGURINES.contains(figurine)) return figurine;
-		if (MISSING_FIGURINES.contains(figurine)) return ModSettings.DEFAULT_FIGURINE;
-		if (exists(rm, GEO + figurine + "_figurine.geo.json")) {
-			VALIDATED_FIGURINES.add(figurine);
-			return figurine;
-		}
-		MISSING_FIGURINES.add(figurine);
-		return ModSettings.DEFAULT_FIGURINE;
-	}
-
-	/** The base figurine model path {@code geo/block/<figurine>_figurine.geo.json} (no flag variant). */
-	public static ResourceLocation figurineModel(String figurine) {
-		return loc(GEO + figurine + "_figurine.geo.json");
-	}
-
-	/**
-	 * Builds the model/texture file suffix for {@code flags}, ascending by sort order to match the
-	 * {@code <id><suffix>_figurine.geo.json} naming convention (e.g. {@code _devoured}).
-	 */
-	public static String figurineModelSuffix(Collection<FigurineFlag> flags) {
-		if (flags == null || flags.isEmpty()) return "";
-		List<FigurineFlag> sorted = new ArrayList<>(flags);
-		sorted.sort(Comparator.comparingInt(FigurineFlag::getSortOrder));
-		StringBuilder suffix = new StringBuilder();
-		for (FigurineFlag flag : sorted) suffix.append(flag.getModelSuffix());
-		return suffix.toString();
-	}
-
-	/**
-	 * The variant model {@code geo/block/<figurine><suffix>_figurine.geo.json} for {@code flags} if it
-	 * exists, else the base figurine model. Cached like the pokedoll models.
-	 */
-	public static ResourceLocation figurineModel(ResourceManager rm, String figurine, Collection<FigurineFlag> flags) {
-		String suffix = figurineModelSuffix(flags);
-		if (suffix.isEmpty()) return figurineModel(figurine);
-
-		String key = figurine + "|" + suffix;
-		ResourceLocation cached = RESOLVED_FIGURINE_MODELS.get(key);
-		if (cached != null) return cached;
-
-		ResourceLocation base = figurineModel(figurine);
-		String variantPath = GEO + figurine + suffix + "_figurine.geo.json";
-		try {
-			ResourceLocation result = rm.getResource(loc(variantPath)).isPresent() ? loc(variantPath) : base;
-			RESOLVED_FIGURINE_MODELS.put(key, result);
-			return result;
-		} catch (Exception ignored) {
-			// transient error — fall back to base but don't cache, so we retry next frame
-			return base;
-		}
-	}
-
-	/** Resolves a base figurine texture (no flag variant), falling back to the default figurine texture. */
-	public static ResourceLocation figurineTexture(ResourceManager rm, String figurine) {
-		return figurineTexture(rm, figurine, null);
-	}
-
-	/**
-	 * Resolves a figurine texture for {@code flags} — {@code <figurine><suffix>_figurine} then the base
-	 * {@code <figurine>_figurine}, finally the default figurine texture. Cached; only changes on reload.
-	 */
-	public static ResourceLocation figurineTexture(ResourceManager rm, String figurine, Collection<FigurineFlag> flags) {
-		String suffix = figurineModelSuffix(flags);
-		String key = figurine + "|" + suffix;
-		ResourceLocation cached = RESOLVED_FIGURINE_TEXTURES.get(key);
-		if (cached != null) return cached;
-
-		ResourceLocation found = null;
-		if (!suffix.isEmpty()) found = textureFromBase(rm, TEX + figurine + suffix + "_figurine");
-		if (found == null) found = textureFromBase(rm, TEX + figurine + "_figurine");
-		if (found == null) found = loc(TEX + ModSettings.DEFAULT_FIGURINE + "_figurine_texture.png");
-		RESOLVED_FIGURINE_TEXTURES.put(key, found);
-		return found;
-	}
-
 	// --- Custom decoration ---------------------------------------------------
-	// The generic data-driven decoration block; mirrors the figurine resolution above with a
+	// The generic data-driven decoration block, resolved by id with a
 	// {@code _decoration} marker. See CustomDecorationRegistry for the naming convention.
 
 	/** Returns {@code decoration} if its model exists (cached), else the default decoration. */

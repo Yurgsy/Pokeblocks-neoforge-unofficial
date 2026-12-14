@@ -2,19 +2,16 @@ package dev.mrshawn.pokeblocks.item.loot;
 
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.DollRarity;
-import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator.DollVariant;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.registry.FigurineRegistry;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 
 /**
- * The single list of {@code (pokemon, flags)} doll variants and figurines that may come out of a
+ * The single list of {@code (pokemon, flags)} doll variants that may come out of a
  * random source, with the integer weight and loot group each one carries.
  * <p>
  * Both consumers of this list must agree exactly, or a datapack's {@code pokeblocks:random_doll}
@@ -23,7 +20,7 @@ import java.util.Set;
  *   <li>{@link LootTableItemMap} turns every candidate into a weighted {@code ItemStack} entry for
  *       the injected loot pools;</li>
  *   <li>{@link DollLootRolls} picks one candidate at loot-roll time for the
- *       {@code pokeblocks:random_doll} / {@code pokeblocks:random_figurine} functions.</li>
+ *       {@code pokeblocks:random_doll} function.</li>
  * </ul>
  * This class therefore owns the filtering (no {@link DollRarity#NONE} tier, the config's
  * {@code excluded_dolls}, the add-on {@code excludesFromLoot} hook via
@@ -36,9 +33,6 @@ public final class DollLootCandidates {
 
 	/** A doll variant that may be rolled, with its resolved tier, loot weight and loot group. */
 	public record DollCandidate(String pokemon, Set<ModelFlag> flags, DollRarity rarity, int weight, String group) {}
-
-	/** A (flagless) figurine that may be rolled, with its tier, loot weight and loot group. */
-	public record FigurineCandidate(String figurine, DollRarity rarity, int weight, String group) {}
 
 	/**
 	 * Converts a fractional rarity weight to the integer weight loot pools need, scaled so relative
@@ -68,24 +62,7 @@ public final class DollLootCandidates {
 		return candidates;
 	}
 
-	/**
-	 * Every figurine eligible for random sources. A figurine only enters loot through an explicit
-	 * {@code doll_rarity.json} tier (there is no flag-derived fallback for figurines), so figurines
-	 * without one are left out, as are {@code none}-tier and excluded ones.
-	 */
-	public static List<FigurineCandidate> figurines() {
-		List<FigurineCandidate> candidates = new ArrayList<>();
-		Set<ModelFlag> noFlags = EnumSet.noneOf(ModelFlag.class);
-		for (String figurine : FigurineRegistry.ALL_FIGURINES) {
-			DollRarity rarity = DollRarityOverrides.getOverride(figurine, noFlags);
-			if (rarity == null || rarity == DollRarity.NONE) continue;
-			if (PokeblocksConfig.isDollExcludedFromLoot(figurine, noFlags)) continue;
-			candidates.add(new FigurineCandidate(figurine, rarity, lootWeight(rarity.getWeight()), groupOf(figurine, noFlags)));
-		}
-		return candidates;
-	}
-
-	/** The loot group a doll/figurine is routed to, or {@link LootTableItemMap#DEFAULT_GROUP}. */
+	/** The loot group a doll is routed to, or {@link LootTableItemMap#DEFAULT_GROUP}. */
 	public static String groupOf(String pokemon, Set<ModelFlag> flags) {
 		LootGroup group = LootGroupConfig.groupForDoll(pokemon, flags);
 		return group == null ? LootTableItemMap.DEFAULT_GROUP : group.name();

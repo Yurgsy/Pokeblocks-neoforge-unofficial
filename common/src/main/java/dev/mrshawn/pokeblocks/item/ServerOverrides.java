@@ -22,7 +22,7 @@ import java.util.Set;
  * <em>server's</em> rarity/name configuration rather than whatever the client's local files say.
  * <p>
  * <b>Server side</b> — {@link #buildJson()} snapshots the loaded override holders
- * ({@link DollRarityOverrides}, {@link RarityWeightConfig}, the figurine overrides, …) into one
+ * ({@link DollRarityOverrides}, {@link RarityWeightConfig}, the plushie name/description overrides, …) into one
  * JSON document; the pack builder writes it into every built pack, and the input fingerprint
  * hashes it so config edits re-hash the pack.
  * <p>
@@ -69,9 +69,8 @@ public final class ServerOverrides {
 			Map<String, Set<ModelFlag>> ignoredFlagsByPokemon,
 			Set<ModelFlag> ignoredFlagsGlobal,
 			Map<DollRarity, Integer> rarityWeights,
-			Map<String, String> figurineNames,
-			Map<String, String> figurineDescriptions,
-			Map<String, Set<String>> figurineTags
+			Map<String, String> pokedollNames,
+			Map<String, String> pokedollDescriptions
 	) {}
 
 	/** The active server snapshot, or {@code null} when not connected to a server pack. */
@@ -101,9 +100,8 @@ public final class ServerOverrides {
 			weights.addProperty(rarity.name().toLowerCase(), RarityWeightConfig.getLocalWeight(rarity));
 		}
 		root.add("rarity_weights", weights);
-		root.add("figurine_names", toArray(FigurineNameOverrides.exportLines()));
-		root.add("figurine_descriptions", toArray(FigurineDescriptionOverrides.exportLines()));
-		root.add("figurine_tags", toArray(FigurineTagOverrides.exportLines()));
+		root.add("pokedoll_names", toArray(PokedollNameOverrides.exportLines()));
+		root.add("pokedoll_descriptions", toArray(PokedollDescriptionOverrides.exportLines()));
 		return GSON.toJson(root);
 	}
 
@@ -150,13 +148,10 @@ public final class ServerOverrides {
 			}
 
 			Map<String, String> names = new HashMap<>();
-			for (String line : lines(root, "figurine_names")) parseIdValueLine(line, names);
+			for (String line : lines(root, "pokedoll_names")) parseIdValueLine(line, names);
 
 			Map<String, String> descriptions = new HashMap<>();
-			for (String line : lines(root, "figurine_descriptions")) parseIdValueLine(line, descriptions);
-
-			Map<String, Set<String>> tags = new HashMap<>();
-			for (String line : lines(root, "figurine_tags")) parseTagsLine(line, tags);
+			for (String line : lines(root, "pokedoll_descriptions")) parseIdValueLine(line, descriptions);
 
 			remote = new Remote(
 					Collections.unmodifiableMap(dollRarity),
@@ -165,14 +160,13 @@ public final class ServerOverrides {
 					Collections.unmodifiableSet(ignoredGlobal),
 					Collections.unmodifiableMap(weights),
 					Collections.unmodifiableMap(names),
-					Collections.unmodifiableMap(descriptions),
-					Collections.unmodifiableMap(tags)
+					Collections.unmodifiableMap(descriptions)
 			);
 			// Tooltip drop-chance percentages are derived from a cached total weight; the server's
 			// weights/overrides just replaced the inputs, so force a recompute.
 			RarityScoreCalculator.invalidateTotalWeightCache();
 			PokeblocksLog.LOGGER.info("[ServerOverrides] Applied server override snapshot: {} rarity, {} divisor, "
-							+ "{} ignored-flag, {} figurine-name entr{}",
+							+ "{} ignored-flag, {} name entr{}",
 					dollRarity.size(), divisors.size(), ignoredByPokemon.size() + ignoredGlobal.size(),
 					names.size(), names.size() == 1 ? "y" : "ies");
 		} catch (Throwable t) {
@@ -241,18 +235,11 @@ public final class ServerOverrides {
 		}
 	}
 
-	/** {@code "id value with spaces"} — mirrors the figurine name/description overrides. */
+	/** {@code "id value with spaces"} — mirrors the plushie name/description overrides. */
 	private static void parseIdValueLine(String line, Map<String, String> target) {
 		String[] parts = line.split("\\s+", 2);
 		if (parts.length < 2) return;
 		target.put(parts[0].toLowerCase(), parts[1].trim());
 	}
 
-	/** {@code "id tag1 [tag2 ...]"} — mirrors {@link FigurineTagOverrides}. */
-	private static void parseTagsLine(String line, Map<String, Set<String>> target) {
-		String[] parts = line.split("\\s+");
-		if (parts.length < 2) return;
-		Set<String> tags = target.computeIfAbsent(parts[0].toLowerCase(), k -> new HashSet<>());
-		for (int i = 1; i < parts.length; i++) tags.add(parts[i].toLowerCase());
-	}
 }

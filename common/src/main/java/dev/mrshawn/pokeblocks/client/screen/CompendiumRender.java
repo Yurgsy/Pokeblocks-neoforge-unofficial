@@ -2,7 +2,6 @@ package dev.mrshawn.pokeblocks.client.screen;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.mrshawn.pokeblocks.client.renderer.item.FigurineItemRenderer;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,7 +14,7 @@ public final class CompendiumRender {
 
 	private CompendiumRender() {}
 
-	/** As {@link #render(GuiGraphics, CompendiumType, ItemStack, float, float, float, boolean, float, float, boolean)} with no pitch and the figurine box shown. */
+	/** As {@link #render(GuiGraphics, CompendiumType, ItemStack, float, float, float, boolean, float, float, boolean)} with no pitch and the box shown. */
 	public static void render(GuiGraphics guiGraphics, CompendiumType type, ItemStack stack,
 							  float centerX, float centerY, float scale, boolean silhouette, float yaw) {
 		render(guiGraphics, type, stack, centerX, centerY, scale, silhouette, yaw, 0f, false);
@@ -26,7 +25,7 @@ public final class CompendiumRender {
 	 * inventory size, spun {@code yaw} degrees about its vertical axis and tilted {@code pitch}
 	 * degrees about the screen's horizontal axis (drag-to-inspect). When {@code silhouette} is true
 	 * the entry draws as a solid black shape via the type's shared item renderer; {@code hideBox}
-	 * additionally skips a figurine's display case.
+	 * is reserved for hiding a display case once plushies can be sealed.
 	 */
 	public static void render(GuiGraphics guiGraphics, CompendiumType type, ItemStack stack,
 							  float centerX, float centerY, float scale, boolean silhouette,
@@ -44,12 +43,11 @@ public final class CompendiumRender {
 		pose.mulPose(Axis.YP.rotationDegrees(yaw));
 		pose.translate(-8f, -8f, -ITEM_CENTER_Z);
 
+		// hideBox is unused until plushies get a sealed trait (box bones are always hidden for now).
 		type.setSilhouette(silhouette);
-		FigurineItemRenderer.HIDE_BOX = hideBox;
 		try {
 			guiGraphics.renderItem(stack, 0, 0);
 		} finally {
-			FigurineItemRenderer.HIDE_BOX = false;
 			type.setSilhouette(false);
 			pose.popPose();
 		}

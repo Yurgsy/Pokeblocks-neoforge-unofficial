@@ -28,7 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * The single, generic data-driven custom-decoration block. Mirrors {@link FigurineBlock}: a shared
+ * The single, generic data-driven custom-decoration block: a shared
  * {@code BaseEntityBlock} with FACING + WATERLOGGED whose specific decoration is a string id stored on
  * the {@link dev.mrshawn.pokeblocks.block.entity.custom.CustomDecorationBlockEntity} and resolved by id
  * at render time. Generic decorations have no per-id shape config, so a centered box is used for all.

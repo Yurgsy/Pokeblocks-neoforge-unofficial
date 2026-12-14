@@ -12,7 +12,7 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 
 /**
- * Block GeoModel for the generic custom-decoration block. Mirrors {@code FigurineModel}: resolves
+ * Block GeoModel for the generic custom-decoration block. Resolves
  * geo/texture/animation by the decoration id stored on the block entity, via
  * {@link PokeblocksAssetResolver}, with a fall back to the default decoration when assets are missing.
  */

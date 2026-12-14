@@ -59,7 +59,6 @@ public final class PokeblocksJeiPlugin implements IModPlugin {
 	@Override
 	public void registerItemSubtypes(ISubtypeRegistration registration) {
 		registration.registerSubtypeInterpreter(ItemRegistry.POKEDOLL_ITEM.get(), PokeblocksSubtypes.POKEDOLL);
-		registration.registerSubtypeInterpreter(ItemRegistry.FIGURINE_ITEM.get(), PokeblocksSubtypes.FIGURINE);
 		registration.registerSubtypeInterpreter(ItemRegistry.CUSTOM_DECORATION_ITEM.get(), PokeblocksSubtypes.CUSTOM_DECORATION);
 		// One registered item per decoration; the flag variants (shiny, gigantic, …) are components.
 		for (DecorativeRegistry.DecorativeEntry entry : DecorativeRegistry.ALL_ENTRIES) {
