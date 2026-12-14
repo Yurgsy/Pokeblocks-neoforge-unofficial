@@ -8,6 +8,7 @@ import dev.mrshawn.pokeblocks.item.DollRarity;
 import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import net.minecraft.commands.CommandSourceStack;
@@ -156,12 +157,7 @@ public class PokeGiveCMD {
 
 			RarityEntry chosen = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
 
-			Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-			for (ModelFlag flag : ModelFlag.values()) {
-				flagMap.put(flag, chosen.flags.contains(flag));
-			}
-
-			ItemStack stack = PokedollItem.createPokedoll(chosen.pokemon, new PokemonData(flagMap));
+			ItemStack stack = PokedollItem.createPokedoll(new PlushVariant(chosen.pokemon, chosen.flags));
 
 			if (!player.getInventory().add(stack)) {
 				player.drop(stack, false);
@@ -241,12 +237,7 @@ public class PokeGiveCMD {
 			// Pick a random candidate
 			RarityEntry chosen = candidates.get(ThreadLocalRandom.current().nextInt(candidates.size()));
 
-			Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-			for (ModelFlag flag : ModelFlag.values()) {
-				flagMap.put(flag, chosen.flags.contains(flag));
-			}
-
-			ItemStack stack = PokedollItem.createPokedoll(chosen.pokemon, new PokemonData(flagMap));
+			ItemStack stack = PokedollItem.createPokedoll(new PlushVariant(chosen.pokemon, chosen.flags));
 
 			if (!player.getInventory().add(stack)) {
 				player.drop(stack, false);
@@ -343,12 +334,7 @@ public class PokeGiveCMD {
 				return 0;
 			}
 
-			Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-			for (ModelFlag flag : ModelFlag.values()) {
-				flagMap.put(flag, activeFlags.contains(flag));
-			}
-
-			ItemStack stack = PokedollItem.createPokedoll(pokemon, new PokemonData(flagMap));
+			ItemStack stack = PokedollItem.createPokedoll(new PlushVariant(pokemon, activeFlags));
 
 			if (!player.getInventory().add(stack)) {
 				player.drop(stack, false);

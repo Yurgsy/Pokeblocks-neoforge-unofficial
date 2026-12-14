@@ -16,7 +16,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
 
-import java.util.EnumSet;
 import java.util.Set;
 
 public class PokedollModel extends DefaultedBlockGeoModel<PokedollBlockEntity> {
@@ -34,15 +33,9 @@ public class PokedollModel extends DefaultedBlockGeoModel<PokedollBlockEntity> {
 		PokeblocksAssetResolver.clearPokemonCache();
 	}
 
-	/** Active flags currently set on the doll. */
+	/** Active flags currently set on the doll (the variant's immutable set; no per-frame copy). */
 	private static Set<ModelFlag> activeFlags(PokedollBlockEntity animatable) {
-		Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
-		if (animatable != null) {
-			for (ModelFlag flag : ModelFlag.values()) {
-				if (animatable.getFlag(flag)) flags.add(flag);
-			}
-		}
-		return flags;
+		return animatable != null ? animatable.variant().flags() : Set.of();
 	}
 
 	@Override

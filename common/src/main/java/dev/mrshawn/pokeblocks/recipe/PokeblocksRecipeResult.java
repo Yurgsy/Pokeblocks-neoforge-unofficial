@@ -6,6 +6,7 @@ import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.custom.DecorativeItem;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.registry.DecorativeRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -15,10 +16,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -68,9 +67,7 @@ public final class PokeblocksRecipeResult {
 				yield s;
 			}
 			case DOLL -> {
-				Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-				for (ModelFlag flag : flags) flagMap.put(flag, true);
-				ItemStack s = PokedollItem.createPokedoll(id, flagMap);
+				ItemStack s = PokedollItem.createPokedoll(new PlushVariant(id, flags));
 				s.setCount(count);
 				yield s;
 			}

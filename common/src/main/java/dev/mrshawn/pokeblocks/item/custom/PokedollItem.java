@@ -4,7 +4,6 @@ import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.client.renderer.item.PokedollItemRenderer;
 import dev.mrshawn.pokeblocks.compendium.CompendiumKind;
 import dev.mrshawn.pokeblocks.compendium.CompendiumProgressTracker;
-import dev.mrshawn.pokeblocks.compendium.CompendiumVariantKey;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.entity.custom.ThrownPokedollEntity;
 import dev.mrshawn.pokeblocks.item.DollRarity;
@@ -14,6 +13,7 @@ import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
 import dev.mrshawn.pokeblocks.item.ThrowableDolls;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.ItemRegistry;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
@@ -212,11 +212,7 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 
 	/** The canonical compendium progress key of a doll stack: species + sorted flag names. */
 	public static String compendiumKey(ItemStack stack) {
-		List<String> flagNames = new ArrayList<>();
-		for (ModelFlag flag : getFlagsFromStack(stack)) {
-			flagNames.add(flag.getTagName());
-		}
-		return CompendiumVariantKey.of(getPokemonFromStack(stack), flagNames);
+		return variantOf(stack).compendiumKey();
 	}
 
 	/**
@@ -385,34 +381,30 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 		return PokeblocksItemData.readFlagsMap(stack);
 	}
 
-	/**
-	 * Create a pokedoll with PokemonData and optional flags written to NBT.
-	 */
-	public static ItemStack createPokedoll(PokemonData pokemonData) {
-		return createPokedoll(ModSettings.DEFAULT_POKEMON, pokemonData);
-	}
-
-	public static ItemStack createPokedoll(String name, PokemonData pokemonData) {
-		return createPokedoll(name, pokemonData.modelFlags());
-	}
-
+	/** A pokedoll with the given active flags. */
 	public static ItemStack createPokedoll(String name, ModelFlag... activeFlags) {
-		Map<ModelFlag, Boolean> flags = new EnumMap<>(ModelFlag.class);
-		for (ModelFlag flag : activeFlags) {
-			flags.put(flag, true);
-		}
-		return createPokedoll(name, flags);
+		return createPokedoll(PlushVariant.of(name, activeFlags));
 	}
 
 	public static ItemStack createPokedoll(String name, Map<ModelFlag, Boolean> flags) {
+		// Only the true flags count; the tag is written in the canonical minimal form.
+		Set<ModelFlag> activeFlags = EnumSet.noneOf(ModelFlag.class);
+		flags.forEach((flag, on) -> {
+			if (Boolean.TRUE.equals(on)) activeFlags.add(flag);
+		});
+		return createPokedoll(new PlushVariant(name, activeFlags));
+	}
+
+	/** The pokedoll stack for a variant (the canonical tag, so equal variants always stack). */
+	public static ItemStack createPokedoll(PlushVariant variant) {
 		ItemStack stack = new ItemStack(ItemRegistry.POKEDOLL_ITEM.get());
-		// Only the true flags reach the tag; PokeblocksItemData writes the canonical minimal form.
-		List<ModelFlag> activeFlags = flags.entrySet().stream()
-				.filter(Map.Entry::getValue)
-				.map(Map.Entry::getKey)
-				.toList();
-		PokeblocksItemData.apply(stack, PokeblocksItemData.pokedollTag(name, activeFlags));
+		PokeblocksItemData.apply(stack, PokeblocksItemData.pokedollTag(variant));
 		return stack;
+	}
+
+	/** The id and flags a pokedoll stack carries (a bare stack reads as the default doll). */
+	public static PlushVariant variantOf(ItemStack stack) {
+		return PokeblocksItemData.readPokedoll(stack);
 	}
 
 	public static List<ItemStack> getAllMutations(String name, PokemonData pokemonData) {
@@ -420,26 +412,14 @@ public class PokedollItem extends BlockItem implements GeoItem, Equipable, Proje
 
 		if (pokemonData == null) {
 			// If no data, return base doll with no flags
-			mutations.add(createPokedoll(name, new EnumMap<>(ModelFlag.class)));
+			mutations.add(createPokedoll(new PlushVariant(name, Set.of())));
 			return mutations;
 		}
 
-		// Generate all possible combinations (power set) of available flags
-		List<Set<ModelFlag>> allCombinations = pokemonData.generatePowerSet();
-
-		// Filter out invalid combinations based on required combinations
-		for (Set<ModelFlag> combination : allCombinations) {
+		// Every valid combination (power set of the available flags, filtered by required combinations)
+		for (Set<ModelFlag> combination : pokemonData.generatePowerSet()) {
 			if (pokemonData.isValidCombination(combination)) {
-				Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-				// Initialize all flags to false
-				for (ModelFlag flag : ModelFlag.values()) {
-					flagMap.put(flag, false);
-				}
-				// Set active flags to true
-				for (ModelFlag flag : combination) {
-					flagMap.put(flag, true);
-				}
-				mutations.add(createPokedoll(name, flagMap));
+				mutations.add(createPokedoll(new PlushVariant(name, combination)));
 			}
 		}
 

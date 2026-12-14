@@ -18,7 +18,6 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -99,11 +98,7 @@ public final class DollShapes {
 
 	/** Shape for a pokedoll at one of the 16 sign-style rotation segments. */
 	public static VoxelShape pokedoll(PokedollBlockEntity doll, int rotationSegment) {
-		Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
-		for (ModelFlag flag : ModelFlag.values()) {
-			if (doll.getFlag(flag)) flags.add(flag);
-		}
-		return pokedollVariant(doll.getPokemon(), flags, rotationSegment);
+		return pokedollVariant(doll.getPokemon(), doll.variant().flags(), rotationSegment);
 	}
 
 	/**

@@ -5,7 +5,6 @@ import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 
 import java.util.Map;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 public class AnimationResolver {
 
@@ -22,12 +21,12 @@ public class AnimationResolver {
 	 * - BASE: a base animation exists to pose the model (e.g. froslass always needs posing)
 	 * - NONE: no animation needed
 	 */
-	public static AnimationType resolve(String pokemon, PokedollBlockEntity entity, AnimationProfile profile) {
+	public static AnimationType resolve(String pokemon, Set<ModelFlag> flags, AnimationProfile profile) {
 		if (profile == null) return AnimationType.NONE;
 
 		// Check if any active flag has a variant animation
-		for (ModelFlag flag : ModelFlag.values()) {
-			if (entity.getFlag(flag) && profile.hasVariant(flag)) {
+		for (ModelFlag flag : flags) {
+			if (profile.hasVariant(flag)) {
 				return AnimationType.VARIANT;
 			}
 		}
@@ -40,27 +39,19 @@ public class AnimationResolver {
 		return AnimationType.NONE;
 	}
 
-	/**
-	 * Overload for use with raw flag maps (e.g. from block entity during controller registration)
-	 */
+	/** {@link #resolve(String, Set, AnimationProfile)} for a placed doll's active flags. */
+	public static AnimationType resolve(String pokemon, PokedollBlockEntity entity, AnimationProfile profile) {
+		return resolve(pokemon, entity.variant().flags(), profile);
+	}
+
+	/** {@link #resolve(String, Set, AnimationProfile)} for a flag map; only {@code true} entries count. */
 	public static AnimationType resolve(String pokemon, Map<ModelFlag, Boolean> flags, AnimationProfile profile) {
 		if (profile == null) return AnimationType.NONE;
-
-		for (ModelFlag flag : ModelFlag.values()) {
-			if (Boolean.TRUE.equals(flags.get(flag)) && profile.hasVariant(flag)) {
+		for (Map.Entry<ModelFlag, Boolean> entry : flags.entrySet()) {
+			if (Boolean.TRUE.equals(entry.getValue()) && profile.hasVariant(entry.getKey())) {
 				return AnimationType.VARIANT;
 			}
 		}
-
-		if (profile.hasBaseAnimation()) {
-			return AnimationType.BASE;
-		}
-
-		return AnimationType.NONE;
+		return profile.hasBaseAnimation() ? AnimationType.BASE : AnimationType.NONE;
 	}
-
-	public static AnimationType resolve(String pokemon, Set<ModelFlag> flags, AnimationProfile profile) {
-		return resolve(pokemon, flags.stream().collect(Collectors.toMap(f -> f, f -> true)), profile);
-	}
-
 }

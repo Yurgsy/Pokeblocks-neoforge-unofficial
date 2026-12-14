@@ -182,7 +182,9 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
          - Missing-combination fallback keeps shape flags over shiny (existing sort order).
          - `CustomPackBuilder` converts old-style names in server packs.
          - Update all docs and `tools/doll_uploader.py` (kept, to be adapted to the fork).
-   - [ ] 3c. One shared id+flags value; NBT format unchanged; clear flags before reading on load.
+   - [x] 3c. One shared id+flags value (`pokemon/PlushVariant`, with the NBT read/write); item format
+         unchanged; the block entity now also writes only true flags (old saves read the same); a load
+         replaces the whole variant, so a stale flag can't survive a client update.
    - [ ] 3d. Shared appearance: unify draw paths only where behaviour already matches; leave the
          item-vs-block render type, raw-vs-validated animation id and jar-first hitbox reads as is.
 4. **Rename** to uplush / plushies-unlimited, during or right after step 3. One term everywhere

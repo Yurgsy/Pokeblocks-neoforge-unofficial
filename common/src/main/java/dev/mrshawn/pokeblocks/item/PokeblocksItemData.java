@@ -6,6 +6,7 @@ import dev.mrshawn.pokeblocks.PokeblocksServerLifecycle;
 import dev.mrshawn.pokeblocks.block.custom.decorative.DecorativeDefinition;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -60,11 +61,15 @@ public final class PokeblocksItemData {
 	// --- Writers -------------------------------------------------------------
 
 	/** Builds the canonical doll tag: {@code {id, pokemon, <true flags>}}. */
-	public static CompoundTag pokedollTag(String pokemon, Collection<ModelFlag> activeFlags) {
+	public static CompoundTag pokedollTag(PlushVariant variant) {
 		CompoundTag tag = base(blockEntityId(ModSettings.DOLL_ID));
-		tag.putString(KEY_POKEMON, pokemon == null || pokemon.isEmpty() ? ModSettings.DEFAULT_POKEMON : pokemon);
-		writeFlags(tag, activeFlags);
+		variant.writeTo(tag);
 		return tag;
+	}
+
+	/** As {@link #pokedollTag(PlushVariant)}; a blank {@code pokemon} becomes the default doll. */
+	public static CompoundTag pokedollTag(String pokemon, Collection<ModelFlag> activeFlags) {
+		return pokedollTag(new PlushVariant(pokemon, activeFlags == null ? Set.of() : Set.copyOf(activeFlags)));
 	}
 
 	/**
@@ -162,6 +167,14 @@ public final class PokeblocksItemData {
 				+ "Loot tables and commands should set the doll explicitly: use minecraft:set_components with block_entity_data "
 				+ "{id:\"pokeblocks:pokedoll\",pokemon:\"<name>\"} or the pokeblocks:random_doll loot function (see wiki/Loot-and-Datapacks). "
 				+ "This warning is logged once per session.", ModSettings.DEFAULT_POKEMON);
+	}
+
+	/**
+	 * Reads a pokedoll stack's id and flags. A stack with no data reads as the default doll (and logs
+	 * the one-time bare-doll warning on the server, see {@link #readString}).
+	 */
+	public static PlushVariant readPokedoll(ItemStack stack) {
+		return new PlushVariant(readString(stack, KEY_POKEMON, ModSettings.DEFAULT_POKEMON), readActiveFlags(stack));
 	}
 
 	/** Reads the set of flags stored as {@code true} on the stack. */

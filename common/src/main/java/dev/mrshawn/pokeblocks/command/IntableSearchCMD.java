@@ -11,6 +11,7 @@ import com.mojang.serialization.JsonOps;
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.item.loot.LootTableItemMap;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
@@ -232,12 +233,10 @@ public class IntableSearchCMD {
 		String itemId = itemKey.toString();
 
 		if ("pokeblocks:pokedoll".equals(itemId)) {
-			String pokemon = tag.getString("pokemon");
-			StringBuilder cmd = new StringBuilder("/pokeblocks pokegive @s ").append(pokemon);
-			for (ModelFlag flag : ModelFlag.values()) {
-				if (tag.contains(flag.getTagName()) && tag.getBoolean(flag.getTagName())) {
-					cmd.append(" ").append(flag.getTagName());
-				}
+			PlushVariant variant = PlushVariant.readFrom(tag);
+			StringBuilder cmd = new StringBuilder("/pokeblocks pokegive @s ").append(variant.id());
+			for (ModelFlag flag : variant.flags()) {
+				cmd.append(" ").append(flag.getTagName());
 			}
 			return cmd.toString();
 

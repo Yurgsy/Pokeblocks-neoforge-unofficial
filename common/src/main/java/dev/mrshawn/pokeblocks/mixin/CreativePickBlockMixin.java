@@ -2,7 +2,6 @@ package dev.mrshawn.pokeblocks.mixin;
 
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.ClickType;
@@ -13,9 +12,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * Intercepts the ctrl+middle-click (ClickType.CLONE) in the creative inventory for
@@ -49,24 +45,14 @@ public abstract class CreativePickBlockMixin extends Screen {
 
         if (this.minecraft.level != null && this.minecraft.hitResult instanceof BlockHitResult blockHit) {
             if (this.minecraft.level.getBlockEntity(blockHit.getBlockPos()) instanceof PokedollBlockEntity pokedoll) {
-                Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-                for (ModelFlag flag : ModelFlag.values()) {
-                    flagMap.put(flag, pokedoll.getFlag(flag));
-                }
-                picked = PokedollItem.createPokedoll(pokedoll.getPokemon(), flagMap);
+                picked = PokedollItem.createPokedoll(pokedoll.variant());
             }
         }
 
         // Fall back to reading pokemon+flags directly from the slot's ItemStack
         // (e.g. when picking from the creative search tab rather than from the world).
         if (picked == null) {
-            ItemStack slotStack = slot.getItem();
-            String pokemon = PokedollItem.getPokemonFromStack(slotStack);
-            Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-            for (ModelFlag flag : ModelFlag.values()) {
-                flagMap.put(flag, PokedollItem.getFlagsFromStack(slotStack).contains(flag));
-            }
-            picked = PokedollItem.createPokedoll(pokemon, flagMap);
+            picked = PokedollItem.createPokedoll(PokedollItem.variantOf(slot.getItem()));
         }
 
         // Route through setPickedItem: searches existing inventory stacks first,

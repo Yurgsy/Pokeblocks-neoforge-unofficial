@@ -7,6 +7,7 @@ import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.item.PokeblocksItemData;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.BlockEntityRegistry;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
@@ -23,9 +24,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.*;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-import java.util.EnumMap;
 import java.util.EnumSet;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -35,8 +34,8 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	private int renderDataVersion;
 
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-	private String pokemon = ModSettings.DEFAULT_POKEMON;
-	private final Map<ModelFlag, Boolean> flags = new EnumMap<>(ModelFlag.class);
+	/** What this doll is (id + flags). Immutable; replaced on every change. */
+	private PlushVariant variant = PlushVariant.DEFAULT;
 
 	// Tracks which pokemon's animation is currently loaded in the GeckoLib controller.
 	// Used to detect changes so the controller reloads the animation from the correct file.
@@ -97,9 +96,6 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 
 	public PokedollBlockEntity(BlockPos pos, BlockState state) {
 		super(BlockEntityRegistry.POKEDOLL_BLOCK_ENTITY.get(), pos, state);
-		for (ModelFlag flag : ModelFlag.values()) {
-			flags.put(flag, false);
-		}
 	}
 
 	@Override
@@ -138,12 +134,15 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		return this.squishStartTick;
 	}
 
-	/** The flags currently set, as a fresh set. */
+	/** What this doll is: its id and active flags. */
+	public PlushVariant variant() {
+		return this.variant;
+	}
+
+	/** The flags currently set, as a fresh (mutable) set. */
 	public Set<ModelFlag> activeFlags() {
 		Set<ModelFlag> active = EnumSet.noneOf(ModelFlag.class);
-		for (Map.Entry<ModelFlag, Boolean> entry : this.flags.entrySet()) {
-			if (Boolean.TRUE.equals(entry.getValue())) active.add(entry.getKey());
-		}
+		active.addAll(this.variant.flags());
 		return active;
 	}
 
@@ -174,7 +173,7 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 		boolean baked = mode == DollRenderMode.BAKED;
 		if (!identityChanged && mode == this.renderMode && this.renderSnapshot.baked() == baked) return;
 		this.renderMode = mode;
-		DollRenderSnapshot next = new DollRenderSnapshot(this.pokemon, activeFlags(), baked);
+		DollRenderSnapshot next = new DollRenderSnapshot(this.variant.id(), this.variant.flags(), baked);
 		if (next.equals(this.renderSnapshot)) return;
 		this.renderSnapshot = next;
 		this.renderDataVersion++;
@@ -184,6 +183,7 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
 		controllers.add(new AnimationController<>(this, "pokedoll_controller", 0, state -> {
+			String pokemon = this.variant.id();
 			PokemonData data = PokemonRegistry.getPokemonData(pokemon);
 			if (data == null) return PlayState.STOP;
 
@@ -211,21 +211,21 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	}
 
 	public void setPokemon(String pokemon) {
-		this.pokemon = pokemon == null || pokemon.isEmpty() ? ModSettings.DEFAULT_POKEMON : pokemon;
+		this.variant = this.variant.withId(pokemon);
 		syncToClient();
 	}
 
 	public String getPokemon() {
-		return this.pokemon;
+		return this.variant.id();
 	}
 
 	public void setFlag(ModelFlag flag, boolean value) {
-		flags.put(flag, value);
+		this.variant = this.variant.with(flag, value);
 		syncToClient();
 	}
 
 	public boolean getFlag(ModelFlag flag) {
-		return Boolean.TRUE.equals(flags.get(flag));
+		return this.variant.has(flag);
 	}
 
 	public boolean isGigantic() {
@@ -297,11 +297,7 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	 */
 	@Override
 	public void saveToItem(ItemStack stack, HolderLookup.Provider registries) {
-		Set<ModelFlag> activeFlags = EnumSet.noneOf(ModelFlag.class);
-		for (ModelFlag flag : ModelFlag.values()) {
-			if (getFlag(flag)) activeFlags.add(flag);
-		}
-		PokeblocksItemData.apply(stack, PokeblocksItemData.pokedollTag(this.pokemon, activeFlags));
+		PokeblocksItemData.apply(stack, PokeblocksItemData.pokedollTag(this.variant));
 	}
 
 	// --- Sync & persistence ---
@@ -320,10 +316,9 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	@Override
 	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.saveAdditional(tag, registries);
-		tag.putString("pokemon", this.pokemon);
-		for (ModelFlag flag : ModelFlag.values()) {
-			tag.putBoolean(flag.getTagName(), getFlag(flag));
-		}
+		// Only true flags are written (same format as items); older saves that also list false flags
+		// read the same way.
+		this.variant.writeTo(tag);
 		// The squish tick and squeak index are transient: they're sent to clients in getUpdateTag but
 		// not saved. Old saves may still carry them; loadAdditional reads them once and they drop out.
 	}
@@ -332,17 +327,10 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
 		super.loadAdditional(tag, registries);
 		this.renderDataVersion++;
-		if (tag.contains("pokemon")) {
-			this.pokemon = tag.getString("pokemon");
-			if (this.pokemon.isEmpty()) {
-				this.pokemon = ModSettings.DEFAULT_POKEMON;
-			}
-		}
-		for (ModelFlag flag : ModelFlag.values()) {
-			if (tag.contains(flag.getTagName())) {
-				flags.put(flag, tag.getBoolean(flag.getTagName()));
-			}
-		}
+		// Reads the whole variant: a flag absent from the tag is cleared, so a client update can't
+		// leave a removed flag set. Every caller passes a complete doll tag (disk, update packet,
+		// the placed item's block_entity_data, /data merge on the full tag).
+		this.variant = PlushVariant.readFrom(tag);
 		if (tag.contains("squishStartTick")) {
 			this.squishStartTick = tag.getLong("squishStartTick");
 		}
@@ -355,10 +343,7 @@ public class PokedollBlockEntity extends BlockEntity implements GeoBlockEntity, 
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
 		CompoundTag tag = super.getUpdateTag(registries);
-		tag.putString("pokemon", this.pokemon);
-		for (ModelFlag flag : ModelFlag.values()) {
-			tag.putBoolean(flag.getTagName(), getFlag(flag));
-		}
+		this.variant.writeTo(tag);
 		tag.putLong("squishStartTick", this.squishStartTick);
 		tag.putInt("squeakIndex", this.squeakIndex);
 		return tag;

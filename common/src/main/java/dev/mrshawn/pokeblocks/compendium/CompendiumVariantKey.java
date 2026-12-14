@@ -11,8 +11,7 @@ import java.util.TreeSet;
  * same convention as {@code doll_rarity.json} entries). Bare species keys double as the no-flag
  * variant, which is also how pre-variant-tracking progress entries read after an upgrade.
  * <p>
- * Plain Java (no Minecraft types) so canonicalisation stays unit-testable; figurines don't have
- * variants and keep using their id directly.
+ * Plain Java (no Minecraft types) so canonicalisation stays unit-testable.
  */
 public final class CompendiumVariantKey {
 

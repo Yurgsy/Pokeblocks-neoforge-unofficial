@@ -5,7 +5,6 @@ import dev.mrshawn.pokeblocks.block.ParticleSourceBlock;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
 import dev.mrshawn.pokeblocks.interaction.DollInteractionRegistry;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.registry.BlockEntityRegistry;
 import dev.mrshawn.pokeblocks.registry.SoundRegistry;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
@@ -38,9 +37,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.EnumMap;
-import java.util.Map;
 
 /**
  * Simple pokedoll block. Mostly a wrapper to provide a BlockEntity and render as an entity.
@@ -129,11 +125,7 @@ public class PokedollBlock extends BaseEntityBlock implements EntityBlock, Simpl
 
 	/** A fresh doll item matching the placed doll's pokemon and flags. */
 	private static ItemStack dollItemOf(PokedollBlockEntity pokedoll) {
-		Map<ModelFlag, Boolean> flagMap = new EnumMap<>(ModelFlag.class);
-		for (ModelFlag flag : ModelFlag.values()) {
-			flagMap.put(flag, pokedoll.getFlag(flag));
-		}
-		return PokedollItem.createPokedoll(pokedoll.getPokemon(), flagMap);
+		return PokedollItem.createPokedoll(pokedoll.variant());
 	}
 
 	/**
