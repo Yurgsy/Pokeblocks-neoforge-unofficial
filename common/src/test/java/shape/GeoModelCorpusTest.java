@@ -196,7 +196,7 @@ class GeoModelCorpusTest {
 
 	/**
 	 * The geo a bundled animation poses: the exact basename, else trailing {@code _segment}s
-	 * stripped one at a time (pokedoll_chikorita_posed.animation.json poses
+	 * stripped one at a time (pokedoll_chikorita__posed.animation.json poses
 	 * pokedoll_chikorita.geo.json — variant animations may share the base geo).
 	 */
 	private static Path geoForAnimation(Path geoDir, String animationFileName) {

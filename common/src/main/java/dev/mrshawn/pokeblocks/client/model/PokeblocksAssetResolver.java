@@ -4,6 +4,7 @@ import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushNames;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -11,8 +12,6 @@ import net.minecraft.server.packs.resources.ResourceManager;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -32,15 +31,15 @@ import java.util.function.Predicate;
  *
  * <h2>Conventions</h2>
  * <ul>
- *   <li><b>Pokedolls</b> — {@code geo/block/pokedoll_<name><modelSuffix>.geo.json},
- *       {@code textures/block/pokedoll_<name><textureSuffix>_texture.png}, animations likewise.
- *       Model/animation suffixes are ascending by {@link ModelFlag#getSortOrder()}; textures are matched
- *       order-independently (see {@link #pokedollTexture}).</li>
+ *   <li><b>Pokedolls</b> — {@code geo/block/pokedoll_<name>[__<flags>].geo.json},
+ *       {@code textures/block/pokedoll_<name>[__<flags>]_texture.png}, animations likewise. Flags are
+ *       written alphabetically after a double underscore; see {@link PlushNames}.</li>
  *   <li><b>Every texture</b> accepts both the canonical {@code <base>_texture.png} and the bare
  *       {@code <base>.png} (see {@link #textureFromBase}).</li>
  *   <li><b>Squeak textures</b> — an optional alternate skin shown while a doll is being squeaked:
- *       the doll's own texture base plus {@code _squeak}, optionally numbered {@code _squeak_1},
- *       {@code _squeak_2}, ... to cycle one frame per squeak (see {@link #pokedollSqueakTextures}).</li>
+ *       a {@code squeak} marker after the flags ({@code pokedoll_x__shiny_squeak}, {@code pokedoll_x__squeak}),
+ *       optionally numbered {@code squeak_1}, {@code squeak_2}, ... to cycle one frame per squeak
+ *       (see {@link #pokedollSqueakTextures}).</li>
  * </ul>
  */
 public final class PokeblocksAssetResolver {
@@ -49,8 +48,6 @@ public final class PokeblocksAssetResolver {
 	private static final String TEX = "textures/block/";
 	private static final String ANIM = "animations/block/";
 
-	/** File marker for a doll's "being squeaked" texture, appended after the flag suffixes. */
-	public static final String SQUEAK_MARKER = "_squeak";
 	/** Upper bound on the numbered squeak frames probed for, so a stray file can't start a runaway scan. */
 	private static final int MAX_SQUEAK_FRAMES = 64;
 
@@ -163,10 +160,8 @@ public final class PokeblocksAssetResolver {
 		PokemonData data = PokemonRegistry.getPokemonData(pokemon);
 		if (data == null) return false;
 		for (Map.Entry<ModelFlag, Boolean> entry : data.modelFlags().entrySet()) {
-			if (!Boolean.TRUE.equals(entry.getValue())) continue;
-			String modelSuffix = entry.getKey().getModelSuffix();
-			if (modelSuffix.isEmpty()) continue;
-			if (exists(rm, GEO + "pokedoll_" + pokemon + modelSuffix + ".geo.json")) return true;
+			if (!Boolean.TRUE.equals(entry.getValue()) || !entry.getKey().affectsModel()) continue;
+			if (exists(rm, GEO + "pokedoll_" + pokemon + PlushNames.suffix(Set.of(entry.getKey())) + ".geo.json")) return true;
 		}
 		return false;
 	}
@@ -197,15 +192,7 @@ public final class PokeblocksAssetResolver {
 	 * {@code .geo.json} / {@code .animation.json} naming convention (e.g. {@code _family_animated}).
 	 */
 	public static String pokedollModelSuffix(Collection<ModelFlag> activeFlags) {
-		List<ModelFlag> forModel = new ArrayList<>();
-		for (ModelFlag flag : activeFlags) {
-			if (!flag.getModelSuffix().isEmpty()) forModel.add(flag);
-		}
-		forModel.sort(Comparator.comparingInt(ModelFlag::getSortOrder));
-
-		StringBuilder suffix = new StringBuilder();
-		for (ModelFlag flag : forModel) suffix.append(flag.getModelSuffix());
-		return suffix.toString();
+		return PlushNames.modelSuffix(activeFlags);
 	}
 
 	/** The variant model {@code pokedoll_<pokemon><modelSuffix>.geo.json} if it exists, else the base model. */
@@ -231,16 +218,12 @@ public final class PokeblocksAssetResolver {
 	}
 
 	/**
-	 * Resolves a pokedoll texture order-independently, falling back to the default pokemon texture if nothing
-	 * matches.
+	 * Resolves a pokedoll texture, falling back to the default pokemon texture if nothing matches.
 	 * <p>
-	 * <b>Why permutations?</b> Texture files in the repo don't follow a single flag-ordering convention: most
-	 * are rarity-first ({@code pokedoll_snorunt_shiny_family_animated_texture.png}) while a few are shape-first
-	 * ({@code pokedoll_eiscue_noice_shiny_texture.png}). Building the suffix in one fixed order can only match
-	 * one convention and silently falls back to the base (or a less-specific) texture for the other. Trying
-	 * every ordering of the active flags' suffixes matches the file whichever way it was named. The most
-	 * specific match wins: the full flag set first (all orderings), then progressively smaller subsets,
-	 * keeping the higher-sort-order (shape) flags over the lower ones (e.g. shiny) when dropping one.
+	 * Texture names list the texture flags alphabetically ({@link PlushNames}), e.g.
+	 * {@code pokedoll_snorunt__animated_family_shiny_texture.png}. The most specific match wins: the full
+	 * flag set first, then progressively smaller subsets, keeping the higher-sort-order (shape) flags over
+	 * the lower ones (e.g. shiny) when dropping one.
 	 */
 	public static ResourceLocation pokedollTexture(ResourceManager rm, String pokemon, Set<ModelFlag> activeFlags) {
 		ResourceLocation found = pokedollTextureOrNull(rm, pokemon, activeFlags);
@@ -261,18 +244,11 @@ public final class PokeblocksAssetResolver {
 		return resolved;
 	}
 
-	/** The uncached resolution behind {@link #pokedollTextureOrNull}: order-independent file probing over the flags. */
+	/** The uncached resolution behind {@link #pokedollTextureOrNull}: most-specific-first file probing over the flags. */
 	private static ResourceLocation resolvePokedollTexture(ResourceManager rm, String pokemon, Set<ModelFlag> activeFlags) {
-		List<ModelFlag> textureFlags = new ArrayList<>();
-		for (ModelFlag flag : activeFlags) {
-			if (!flag.getTextureSuffix().isEmpty()) textureFlags.add(flag);
-		}
-
-		for (List<ModelFlag> subset : subsetsLargestFirst(textureFlags)) {
-			for (String suffix : permutedSuffixes(subset)) {
-				ResourceLocation found = textureFromBase(rm, TEX + "pokedoll_" + pokemon + suffix);
-				if (found != null) return found;
-			}
+		for (List<ModelFlag> subset : subsetsLargestFirst(new ArrayList<>(PlushNames.textureFlags(activeFlags)))) {
+			ResourceLocation found = textureFromBase(rm, TEX + "pokedoll_" + pokemon + PlushNames.suffix(subset));
+			if (found != null) return found;
 		}
 		return null;
 	}
@@ -286,8 +262,8 @@ public final class PokeblocksAssetResolver {
 	 * A squeak texture is the doll's regular texture name with {@code _squeak} appended <em>after</em> the
 	 * flag suffixes, so it is matched with exactly the same order-independent, most-specific-first ladder
 	 * {@link #pokedollTexture} uses: a shiny zenith doll prefers
-	 * {@code pokedoll_x_shiny_zenith_squeak_texture.png} but happily falls back to a single
-	 * {@code pokedoll_x_squeak_texture.png} shared by every variant. Whichever flag subset matches first
+	 * {@code pokedoll_x__shiny_zenith_squeak_texture.png} but happily falls back to a single
+	 * {@code pokedoll_x__squeak_texture.png} shared by every variant. Whichever flag subset matches first
 	 * supplies the whole sequence — frames are never mixed across variants.
 	 * <p>
 	 * Numbering: if {@code <base>_squeak_1} exists, the frames are that plus every contiguous
@@ -326,26 +302,20 @@ public final class PokeblocksAssetResolver {
 	 * asset path is present. Returns the ordered frame paths, empty when nothing matches.
 	 */
 	public static List<String> resolveSqueakFramePaths(String pokemon, Set<ModelFlag> activeFlags, Predicate<String> exists) {
-		List<ModelFlag> textureFlags = new ArrayList<>();
-		for (ModelFlag flag : activeFlags) {
-			if (!flag.getTextureSuffix().isEmpty()) textureFlags.add(flag);
-		}
+		for (List<ModelFlag> subset : subsetsLargestFirst(new ArrayList<>(PlushNames.textureFlags(activeFlags)))) {
+			// e.g. pokedoll_x__shiny_squeak, or pokedoll_x__squeak for the flagless subset
+			String base = TEX + "pokedoll_" + pokemon + PlushNames.suffix(subset, PlushNames.SQUEAK);
 
-		for (List<ModelFlag> subset : subsetsLargestFirst(textureFlags)) {
-			for (String suffix : permutedSuffixes(subset)) {
-				String base = TEX + "pokedoll_" + pokemon + suffix + SQUEAK_MARKER;
-
-				List<String> numbered = new ArrayList<>();
-				for (int frame = 1; frame <= MAX_SQUEAK_FRAMES; frame++) {
-					String path = firstExistingPath(exists, base + "_" + frame);
-					if (path == null) break; // frames must run contiguously from 1
-					numbered.add(path);
-				}
-				if (!numbered.isEmpty()) return List.copyOf(numbered);
-
-				String single = firstExistingPath(exists, base);
-				if (single != null) return List.of(single);
+			List<String> numbered = new ArrayList<>();
+			for (int frame = 1; frame <= MAX_SQUEAK_FRAMES; frame++) {
+				String path = firstExistingPath(exists, base + "_" + frame);
+				if (path == null) break; // frames must run contiguously from 1
+				numbered.add(path);
 			}
+			if (!numbered.isEmpty()) return List.copyOf(numbered);
+
+			String single = firstExistingPath(exists, base);
+			if (single != null) return List.of(single);
 		}
 		return List.of();
 	}
@@ -470,24 +440,4 @@ public final class PokeblocksAssetResolver {
 		return subsets;
 	}
 
-	/** Every ordering of {@code subset}'s texture suffixes, e.g. {shiny, zenith} → ["_shiny_zenith", "_zenith_shiny"]. */
-	private static List<String> permutedSuffixes(List<ModelFlag> subset) {
-		List<String> result = new ArrayList<>();
-		permute(new ArrayList<>(subset), 0, result);
-		return result;
-	}
-
-	private static void permute(List<ModelFlag> flags, int start, List<String> out) {
-		if (start >= flags.size()) {
-			StringBuilder sb = new StringBuilder();
-			for (ModelFlag flag : flags) sb.append(flag.getTextureSuffix());
-			out.add(sb.toString());
-			return;
-		}
-		for (int i = start; i < flags.size(); i++) {
-			Collections.swap(flags, start, i);
-			permute(flags, start + 1, out);
-			Collections.swap(flags, start, i);
-		}
-	}
 }

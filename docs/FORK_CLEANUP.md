@@ -161,7 +161,7 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
    Trait logic stays hard-coded for now (Eiscue may become an interactable later).
    - [x] 3a. Squish tick and squeak index are no longer saved (still synced to clients); a squeak
          no longer marks the chunk for saving. Ctrl+pick already gives a clean stack (checked).
-   - [ ] 3b-1. Remove figurines as a concept (pulled forward from step 5); they're plushies now.
+   - [x] 3b-1. Remove figurines as a concept (pulled forward from step 5); they're plushies now.
          Every base figurine already has a `pokedoll_<id>` copy. Decisions:
          - Names/descriptions files become `pokedoll_names.json` / `pokedoll_descriptions.json`.
          - `figurine_tags.json` (the `cobblemon_team` tooltip) is dropped.

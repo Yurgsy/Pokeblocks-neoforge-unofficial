@@ -75,6 +75,16 @@ public enum ModelFlag {
 		return modelSuffix;
 	}
 
+	/** Whether this flag changes which geo/animation file a plushie uses (it appears in those file names). */
+	public boolean affectsModel() {
+		return !modelSuffix.isEmpty();
+	}
+
+	/** Whether this flag changes which texture a plushie uses (it appears in texture file names). */
+	public boolean affectsTexture() {
+		return !textureSuffix.isEmpty();
+	}
+
 	public DollRarity getRarity() {
 		return rarity;
 	}

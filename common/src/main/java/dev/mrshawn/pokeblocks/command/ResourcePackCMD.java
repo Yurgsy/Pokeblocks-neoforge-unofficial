@@ -102,12 +102,12 @@ public class ResourcePackCMD {
 			// Dolls — model + base texture + shiny flag-variant texture + animation (typed layout).
 			copied += copyAsset("geo/block/pokedoll_applin.geo.json",              pack.resolve("assets/dolls/models/exampledoll.geo.json"));
 			copied += copyAsset("textures/block/pokedoll_applin_texture.png",       pack.resolve("assets/dolls/textures/exampledoll.png"));
-			copied += copyAsset("textures/block/pokedoll_applin_shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll_shiny.png"));
+			copied += copyAsset("textures/block/pokedoll_applin__shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll__shiny.png"));
 			copied += copyAsset("animations/block/pokedoll_applin.animation.json",  pack.resolve("assets/dolls/animations/exampledoll.animation.json"));
 			// Squeak textures — shown instead of the regular texture while the doll is squeaked, cycling
 			// one numbered frame per squeak. (Frame 2 is the normal skin, so the doll flashes and settles.)
-			copied += copyAsset("textures/block/pokedoll_applin_shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll_squeak_1.png"));
-			copied += copyAsset("textures/block/pokedoll_applin_texture.png",       pack.resolve("assets/dolls/textures/exampledoll_squeak_2.png"));
+			copied += copyAsset("textures/block/pokedoll_applin__shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll__squeak_1.png"));
+			copied += copyAsset("textures/block/pokedoll_applin_texture.png",        pack.resolve("assets/dolls/textures/exampledoll__squeak_2.png"));
 			// Decoration (generic data-driven block) — model + texture.
 			copied += copyAsset("geo/block/pokemon_trophy.geo.json",                pack.resolve("assets/decorations/models/exampledeco.geo.json"));
 			copied += copyAsset("textures/block/pokemon_trophy_texture.png",        pack.resolve("assets/decorations/textures/exampledeco.png"));
@@ -167,17 +167,20 @@ public class ResourcePackCMD {
 			File names are the BARE id; the type folder supplies the internal naming on build:
 			  dolls/        ->  pokedoll_<id>
 			  decorations/  ->  <id>_decoration
-			(textures also get a _texture suffix). Dolls keep flag suffixes, e.g.
-			  dolls/textures/exampledoll_shiny.png  ->  pokedoll_exampledoll_shiny_texture.png
+			(textures also get a _texture suffix). Dolls list their flags after a double underscore,
+			in alphabetical order, e.g.
+			  dolls/textures/exampledoll__shiny.png         ->  pokedoll_exampledoll__shiny_texture.png
+			  dolls/models/exampledoll__animated_family.geo.json
+			The old single-underscore form (exampledoll_shiny.png) is still accepted and upgraded.
 			The older flat layout (assets/models|textures|animations/<full_name>) still works as a
 			fallback, but the typed layout above is preferred.
 
 			WHAT THIS PACK ADDS (all copied from existing assets so they render — replace with your own):
 			  dolls/exampledoll       : a doll with model + texture + shiny texture + animation,
-			                            plus squeak textures (exampledoll_squeak_1/_2) that replace the
+			                            plus squeak textures (exampledoll__squeak_1/_2) that replace the
 			                            regular texture while the doll is squeaked, one frame per squeak.
 			                            Drop the _1/_2 for a single squeak texture used every time; the
-			                            marker goes AFTER any flag suffix (exampledoll_shiny_squeak.png).
+			                            marker goes AFTER any flags (exampledoll__shiny_squeak.png).
 			  decorations/exampledeco : a generic data-driven decoration with model + texture
 
 			PER-ID SETTING OVERRIDES (pokeblocks/config/*.json)

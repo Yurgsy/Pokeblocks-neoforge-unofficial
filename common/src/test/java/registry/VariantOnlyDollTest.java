@@ -1,6 +1,7 @@
 package registry;
 
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import dev.mrshawn.pokeblocks.pokemon.PlushNames;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import org.junit.jupiter.api.Test;
@@ -13,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A "variant-only" doll ships flag-variant models but no flagless base model (e.g. sinistea, which
- * has only {@code pokedoll_sinistea_antique.geo.json} + {@code _phony}). It must still register as a
+ * has only {@code pokedoll_sinistea__antique.geo.json} + {@code __phony}). It must still register as a
  * base doll whose flag variants each use their own model — the flagless combo being naturally invalid
  * (no base texture). Exercised without a Minecraft bootstrap: PokemonRegistry's file-name registration
  * and PokemonData's combo validity are plain java.
@@ -22,28 +23,29 @@ class VariantOnlyDollTest {
 
 	@Test
 	void phonyModelSuffixMatchesItsOwnModelFile() {
-		// pokedoll_sinistea_phony.geo.json exists, so PHONY must carry a model suffix or its model
+		// pokedoll_sinistea__phony.geo.json exists, so PHONY must affect the model or its model
 		// (and the variant hitbox/animation) can't be resolved.
-		assertEquals("_phony", ModelFlag.PHONY.getModelSuffix());
-		assertEquals("_antique", ModelFlag.ANTIQUE.getModelSuffix());
+		assertTrue(ModelFlag.PHONY.affectsModel());
+		assertTrue(ModelFlag.ANTIQUE.affectsModel());
+		assertEquals("__phony", PlushNames.modelSuffix(Set.of(ModelFlag.PHONY)));
 	}
 
 	@Test
 	void variantOnlyDollRegistersAsBaseWithFlagVariants() {
 		// A synthetic teacup doll with only antique/phony variant files (no flagless base).
 		Set<String> models = Set.of(
-				"pokedoll_teacup_antique.geo.json", "pokedoll_teacup_phony.geo.json");
+				"pokedoll_teacup__antique.geo.json", "pokedoll_teacup__phony.geo.json");
 		Set<String> textures = Set.of(
-				"pokedoll_teacup_antique_texture.png", "pokedoll_teacup_antique_shiny_texture.png",
-				"pokedoll_teacup_phony_texture.png", "pokedoll_teacup_phony_shiny_texture.png");
+				"pokedoll_teacup__antique_texture.png", "pokedoll_teacup__antique_shiny_texture.png",
+				"pokedoll_teacup__phony_texture.png", "pokedoll_teacup__phony_shiny_texture.png");
 		Set<String> anims = Set.of(
-				"pokedoll_teacup_antique.animation.json", "pokedoll_teacup_phony.animation.json");
+				"pokedoll_teacup__antique.animation.json", "pokedoll_teacup__phony.animation.json");
 
 		PokemonRegistry.registerFromFileNames(models, textures, anims, "unit-test");
 
 		assertTrue(PokemonRegistry.isRegistered("teacup"),
 				"a variant-only doll should register despite having no flagless base model");
-		assertFalse(PokemonRegistry.isRegistered("teacup_antique"),
+		assertFalse(PokemonRegistry.isRegistered("teacup__antique"),
 				"the variant suffix must not become a standalone doll");
 
 		PokemonData data = PokemonRegistry.getPokemonData("teacup");

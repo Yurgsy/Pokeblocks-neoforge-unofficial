@@ -3,6 +3,7 @@ package dev.mrshawn.pokeblocks.resourcepack;
 import dev.mrshawn.pokeblocks.PokeblocksLog;
 import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
 import dev.mrshawn.pokeblocks.item.ServerOverrides;
+import dev.mrshawn.pokeblocks.pokemon.PlushNames;
 import dev.mrshawn.pokeblocks.registry.AssetScanner;
 
 import java.io.ByteArrayOutputStream;
@@ -34,8 +35,9 @@ import java.util.zip.ZipOutputStream;
  * <ul>
  *   <li><b>Typed (preferred):</b> {@code assets/<type>/<kind>/<id>.<ext>} where {@code <type>} is
  *       {@code dolls} or {@code decorations} and {@code <kind>} is {@code models},
- *       {@code textures} or {@code animations}. File names are the bare id (dolls keep flag suffixes,
- *       e.g. {@code orange_shiny.geo.json}); the type folder supplies the internal naming
+ *       {@code textures} or {@code animations}. File names are the bare id (dolls keep their flags,
+ *       e.g. {@code orange__shiny.png}; the old {@code orange_shiny.png} form is upgraded automatically);
+ *       the type folder supplies the internal naming
  *       ({@code dolls/} → {@code pokedoll_<id>}, {@code decorations/} → {@code <id>_decoration}).
  *       A {@code figurines/} folder from older packs is read as {@code dolls/}.</li>
  *   <li><b>Flat (legacy):</b> {@code assets/<kind>/<fullname>} where the file name already carries the
@@ -144,8 +146,10 @@ public class CustomPackBuilder {
 		};
 	}
 
-	private static void addByKind(String kind, String name, Set<String> modelFileNames,
+	private static void addByKind(String kind, String originalName, Set<String> modelFileNames,
 								  Set<String> textureFileNames, Set<String> animationFileNames) {
+		// Same old-name upgrade as remapToPackPath, so the scan and the build agree on names.
+		String name = PlushNames.upgradeLegacyFileName(originalName);
 		switch (kind) {
 			case "textures" -> textureFileNames.add(name);
 			case "models" -> modelFileNames.add(name);
@@ -382,11 +386,15 @@ public class CustomPackBuilder {
 	 * Maps a file from the simplified structure (assets/<textures,models,animations>/filename)
 	 * to the proper resource pack path (assets/pokeblocks/<textures|geo|animations>/block/filename).
 	 *
+	 * Old-style plushie names ({@code pokedoll_x_shiny_texture.png}) are upgraded to the current
+	 * {@code pokedoll_x__shiny_texture.png} scheme here, so packs made for the original mod keep working.
+	 *
 	 * @return the remapped path, or null if the file doesn't belong to a recognized folder
 	 */
-	private static String remapToPackPath(String folder, String fileName,
+	private static String remapToPackPath(String folder, String originalFileName,
 										  Set<String> modelFileNames, Set<String> textureFileNames,
 										  Set<String> animationFileNames) {
+		String fileName = PlushNames.upgradeLegacyFileName(originalFileName);
 		return switch (folder) {
 			case "textures" -> {
 				textureFileNames.add(fileName);
