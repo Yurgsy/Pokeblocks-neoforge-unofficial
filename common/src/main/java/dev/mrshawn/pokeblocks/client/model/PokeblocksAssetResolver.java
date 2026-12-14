@@ -5,6 +5,7 @@ import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
 import dev.mrshawn.pokeblocks.pokemon.PlushNames;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.pokemon.PokemonData;
 import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
 import net.minecraft.resources.ResourceLocation;
@@ -88,6 +89,8 @@ public final class PokeblocksAssetResolver {
 	 */
 	private static final Map<String, ResourceLocation> RESOLVED_POKEDOLL_MODELS = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_POKEDOLL_ANIMATIONS = new HashMap<>();
+	/** Whole appearances per (raw id, flags); see {@link #pokedollAppearance}. */
+	private static final Map<PlushVariant, PlushAppearance> RESOLVED_APPEARANCES = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATION_TEXTURES = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATION_ANIMATIONS = new HashMap<>();
 	private static final Map<String, ResourceLocation> RESOLVED_DECORATIVE_TEXTURES = new HashMap<>();
@@ -175,6 +178,7 @@ public final class PokeblocksAssetResolver {
 		RESOLVED_SQUEAK_TEXTURES.clear();
 		RESOLVED_POKEDOLL_MODELS.clear();
 		RESOLVED_POKEDOLL_ANIMATIONS.clear();
+		RESOLVED_APPEARANCES.clear();
 	}
 
 	/** Clears the custom-decoration validation cache (e.g. on resource reload) so newly-added ids re-validate. */
@@ -326,6 +330,35 @@ public final class PokeblocksAssetResolver {
 		if (exists.test(canonical)) return canonical;
 		String bare = base + ".png";
 		return exists.test(bare) ? bare : null;
+	}
+
+	// --- Pokedoll appearance (shared by the block model, item model and chunk mesh) ---------------
+
+	/**
+	 * The resolved model, texture and animation for a variant (see {@link PlushAppearance}). Cached per
+	 * variant until {@link #clearPokemonCache}; the lookups it combines are the ones each draw path used
+	 * to make on its own, in the same order, so the result is identical.
+	 */
+	public static PlushAppearance pokedollAppearance(ResourceManager rm, PlushVariant variant) {
+		PlushAppearance cached = RESOLVED_APPEARANCES.get(variant);
+		if (cached != null) return cached;
+
+		String id = validatedPokemon(rm, variant.id());
+		Set<ModelFlag> flags = variant.flags();
+		String modelSuffix = pokedollModelSuffix(flags);
+		ResourceLocation model = pokedollModel(rm, id, modelSuffix);
+		ResourceLocation texture = pokedollTexture(rm, id, flags);
+
+		ResourceLocation animation = null;
+		PokemonData data = PokemonRegistry.getPokemonData(id);
+		if (data != null) {
+			AnimationResolver.AnimationType type = AnimationResolver.resolve(id, flags, data.animationProfile());
+			animation = pokedollAnimation(rm, id, modelSuffix, type);
+		}
+
+		PlushAppearance appearance = new PlushAppearance(id, flags, model, texture, animation);
+		RESOLVED_APPEARANCES.put(variant, appearance);
+		return appearance;
 	}
 
 	/**

@@ -1,15 +1,14 @@
 package dev.mrshawn.pokeblocks.client.renderer.chunk;
 
 import dev.mrshawn.pokeblocks.PokeblocksLog;
+import dev.mrshawn.pokeblocks.client.model.PlushAppearance;
 import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
 import dev.mrshawn.pokeblocks.client.renderer.PokeblocksRenderTypes;
-import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollAtlasNaming;
 import dev.mrshawn.pokeblocks.client.renderer.atlas.DollTextureAtlas;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PokemonData;
-import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import dev.mrshawn.pokeblocks.shape.DollShapes;
 import dev.mrshawn.pokeblocks.shape.GeoPose;
 import net.minecraft.client.Minecraft;
@@ -23,8 +22,6 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.GeckoLibCache;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
-import java.util.Collections;
-import java.util.EnumSet;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -91,20 +88,16 @@ public final class StaticDollMeshes {
 
 	private static Info resolve(String pokemon, Set<ModelFlag> flags) {
 		ResourceManager rm = Minecraft.getInstance().getResourceManager();
-		Set<ModelFlag> activeFlags = flags.isEmpty() ? Set.of() : Collections.unmodifiableSet(EnumSet.copyOf(flags));
-		// Mirror PokedollModel exactly: a doll whose base geo doesn't resolve renders wholesale as the default doll.
-		String validated = PokeblocksAssetResolver.validatedPokemon(rm, pokemon);
-		String suffix = PokeblocksAssetResolver.pokedollModelSuffix(activeFlags);
-		ResourceLocation geo = PokeblocksAssetResolver.pokedollModel(rm, validated, suffix);
-		ResourceLocation texture = PokeblocksAssetResolver.pokedollTexture(rm, validated, activeFlags);
+		// The same appearance the block model draws: a doll whose base geo doesn't resolve renders
+		// wholesale as the default doll.
+		PlushAppearance appearance = PokeblocksAssetResolver.pokedollAppearance(rm, new PlushVariant(pokemon, flags));
+		Set<ModelFlag> activeFlags = appearance.flags();
+		String validated = appearance.id();
+		ResourceLocation geo = appearance.model();
+		ResourceLocation texture = appearance.texture();
 		ResourceLocation spriteId = DollAtlasNaming.spriteId(texture);
 
-		String animPath = null;
-		PokemonData data = PokemonRegistry.getPokemonData(validated);
-		if (data != null) {
-			AnimationResolver.AnimationType type = AnimationResolver.resolve(validated, activeFlags, data.animationProfile());
-			animPath = PokeblocksAssetResolver.pokedollAnimation(rm, validated, suffix, type).getPath();
-		}
+		String animPath = appearance.animation() != null ? appearance.animation().getPath() : null;
 		GeoPose pose = DollShapes.poseFor(animPath);
 
 		String reason = "";

@@ -185,8 +185,11 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
    - [x] 3c. One shared id+flags value (`pokemon/PlushVariant`, with the NBT read/write); item format
          unchanged; the block entity now also writes only true flags (old saves read the same); a load
          replaces the whole variant, so a stale flag can't survive a client update.
-   - [ ] 3d. Shared appearance: unify draw paths only where behaviour already matches; leave the
-         item-vs-block render type, raw-vs-validated animation id and jar-first hitbox reads as is.
+   - [x] 3d. Shared appearance (`client/model/PlushAppearance`, `PokeblocksAssetResolver.pokedollAppearance`,
+         cached per variant): the block model, item model and chunk mesh take model/texture/animation
+         from it. Left as is (they differ on purpose or need a decision): squeak texture (block only),
+         item-vs-block render type, raw-vs-validated id in the animation controllers, jar-first hitbox
+         reads in `DollShapes`.
 4. **Rename** to uplush / plushies-unlimited, during or right after step 3. One term everywhere
    (`pokedoll` for now, `uplush` later) instead of doll/pokedoll/pokemon/figurine.
 5. **Collapse figurines into plushies:** remove redundant figurine files and code; names and

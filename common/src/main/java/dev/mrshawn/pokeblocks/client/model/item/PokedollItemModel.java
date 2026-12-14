@@ -1,41 +1,35 @@
 package dev.mrshawn.pokeblocks.client.model.item;
 
+import dev.mrshawn.pokeblocks.client.model.PlushAppearance;
 import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
 import dev.mrshawn.pokeblocks.client.renderer.PokeblocksRenderTypes;
-import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
 import dev.mrshawn.pokeblocks.item.custom.PokedollItem;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PokemonData;
-import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.item.ItemStack;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.GeoModel;
 
-import java.util.EnumSet;
-import java.util.Set;
-
 public class PokedollItemModel extends GeoModel<PokedollItem> {
 
-    private ItemStack currentStack = ItemStack.EMPTY;
+    /** The variant of the stack being rendered, read once per render (not once per getter). */
+    private PlushVariant currentVariant = PlushVariant.DEFAULT;
 
     public void setCurrentItemStack(ItemStack stack) {
-        this.currentStack = stack;
+        this.currentVariant = stack.isEmpty() ? PlushVariant.DEFAULT : PokedollItem.variantOf(stack);
     }
 
-    /** The validated pokemon name for the current stack. */
-    private String pokemon(ResourceManager rm) {
-        String name = currentStack.isEmpty() ? ModSettings.DEFAULT_POKEMON : PokedollItem.getPokemonFromStack(currentStack);
-        return PokeblocksAssetResolver.validatedPokemon(rm, name);
+    /** The variant of the stack being rendered. */
+    public PlushVariant currentVariant() {
+        return this.currentVariant;
     }
 
-    /** Active flags on the current stack. */
-    private Set<ModelFlag> activeFlags() {
-        return currentStack.isEmpty() ? EnumSet.noneOf(ModelFlag.class) : PokedollItem.getFlagsFromStack(currentStack);
+    /** The stack's resolved files (shared with the block model and chunk mesh; cached per variant). */
+    private PlushAppearance appearance() {
+        return PokeblocksAssetResolver.pokedollAppearance(Minecraft.getInstance().getResourceManager(), this.currentVariant);
     }
 
     @Override
@@ -50,36 +44,21 @@ public class PokedollItemModel extends GeoModel<PokedollItem> {
 
     @Override
     public ResourceLocation getModelResource(PokedollItem animatable) {
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        String pokemon = pokemon(rm);
-        String modelSuffix = PokeblocksAssetResolver.pokedollModelSuffix(activeFlags());
-        return PokeblocksAssetResolver.pokedollModel(rm, pokemon, modelSuffix);
+        return appearance().model();
     }
 
     @Override
     public ResourceLocation getTextureResource(PokedollItem animatable) {
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        return PokeblocksAssetResolver.pokedollTexture(rm, pokemon(rm), activeFlags());
+        return appearance().texture();
     }
 
     @Override
     public ResourceLocation getAnimationResource(PokedollItem animatable) {
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        String pokemon = pokemon(rm);
-
-        PokemonData data = PokemonRegistry.getPokemonData(pokemon);
-        if (data == null) {
-            return PokeblocksAssetResolver.loc("animations/block/empty.animation.json");
-        }
-
-        AnimationResolver.AnimationType type = AnimationResolver.resolve(pokemon, activeFlags(), data.animationProfile());
-        String modelSuffix = PokeblocksAssetResolver.pokedollModelSuffix(activeFlags());
-        return PokeblocksAssetResolver.pokedollAnimation(rm, pokemon, modelSuffix, type);
+        return appearance().animationOrEmpty();
     }
 
     @Override
     public RenderType getRenderType(PokedollItem animatable, ResourceLocation texture) {
-        ResourceManager rm = Minecraft.getInstance().getResourceManager();
-        return PokeblocksRenderTypes.forModel(pokemon(rm), texture);
+        return PokeblocksRenderTypes.forModel(appearance().id(), texture);
     }
 }

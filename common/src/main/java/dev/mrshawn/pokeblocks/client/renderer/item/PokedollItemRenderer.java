@@ -20,7 +20,6 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoItemRenderer;
 import software.bernie.geckolib.util.Color;
 
-import java.util.Set;
 
 public class PokedollItemRenderer extends GeoItemRenderer<PokedollItem> {
 
@@ -73,8 +72,7 @@ public class PokedollItemRenderer extends GeoItemRenderer<PokedollItem> {
         // Both branches compose against GeckoLib's (0.5, 0.51, 0.5) post-translate, which only
         // runs on the initial render — re-renders (render layers) must not re-apply them.
         if (!isReRender) {
-            Set<ModelFlag> flags = PokedollItem.getFlagsFromStack(this.currentItemStack);
-            boolean gigantic = flags.contains(ModelFlag.GIGANTIC);
+            boolean gigantic = this.model.currentVariant().has(ModelFlag.GIGANTIC);
             if (currentTransformType == ItemDisplayContext.HEAD) {
                 // Worn on a head: seat the doll on top instead of leaving its origin buried
                 // mid-head. Bounds of the model as it renders: the resolved geo in the static pose

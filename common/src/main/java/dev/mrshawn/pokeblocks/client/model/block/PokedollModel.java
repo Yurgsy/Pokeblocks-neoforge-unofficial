@@ -2,21 +2,16 @@ package dev.mrshawn.pokeblocks.client.model.block;
 
 import dev.mrshawn.pokeblocks.PokeblocksCommon;
 import dev.mrshawn.pokeblocks.block.entity.custom.PokedollBlockEntity;
+import dev.mrshawn.pokeblocks.client.model.PlushAppearance;
 import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
 import dev.mrshawn.pokeblocks.client.renderer.PokeblocksRenderTypes;
-import dev.mrshawn.pokeblocks.client.renderer.animation.AnimationResolver;
 import dev.mrshawn.pokeblocks.constants.ModSettings;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PokemonData;
-import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
+import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.model.DefaultedBlockGeoModel;
-
-import java.util.Set;
 
 public class PokedollModel extends DefaultedBlockGeoModel<PokedollBlockEntity> {
 
@@ -33,9 +28,10 @@ public class PokedollModel extends DefaultedBlockGeoModel<PokedollBlockEntity> {
 		PokeblocksAssetResolver.clearPokemonCache();
 	}
 
-	/** Active flags currently set on the doll (the variant's immutable set; no per-frame copy). */
-	private static Set<ModelFlag> activeFlags(PokedollBlockEntity animatable) {
-		return animatable != null ? animatable.variant().flags() : Set.of();
+	/** The doll's resolved files (shared with the item model and chunk mesh; cached per variant). */
+	private static PlushAppearance appearance(PokedollBlockEntity animatable) {
+		return PokeblocksAssetResolver.pokedollAppearance(Minecraft.getInstance().getResourceManager(),
+				animatable != null ? animatable.variant() : PlushVariant.DEFAULT);
 	}
 
 	@Override
@@ -50,48 +46,32 @@ public class PokedollModel extends DefaultedBlockGeoModel<PokedollBlockEntity> {
 
 	@Override
 	public ResourceLocation getModelResource(PokedollBlockEntity animatable) {
-		ResourceManager rm = Minecraft.getInstance().getResourceManager();
-		String pokemon = PokeblocksAssetResolver.validatedPokemon(rm, animatable.getPokemon());
-		String modelSuffix = PokeblocksAssetResolver.pokedollModelSuffix(activeFlags(animatable));
-		return PokeblocksAssetResolver.pokedollModel(rm, pokemon, modelSuffix);
+		return appearance(animatable).model();
 	}
 
 	@Override
 	public ResourceLocation getTextureResource(PokedollBlockEntity animatable) {
-		ResourceManager rm = Minecraft.getInstance().getResourceManager();
-		String pokemon = PokeblocksAssetResolver.validatedPokemon(rm, animatable.getPokemon());
-		Set<ModelFlag> flags = activeFlags(animatable);
+		PlushAppearance appearance = appearance(animatable);
 
-		// While the doll is mid-squeak, an optional _squeak texture (cycling through the numbered
+		// While the doll is mid-squeak, an optional squeak texture (cycling through the numbered
 		// frames, one per squeak) replaces the regular one. Falls through when the doll ships none.
 		if (animatable.isSqueaking()) {
 			ResourceLocation squeak = PokeblocksAssetResolver.pokedollSqueakTexture(
-					rm, pokemon, flags, animatable.getSqueakIndex());
+					Minecraft.getInstance().getResourceManager(), appearance.id(), appearance.flags(),
+					animatable.getSqueakIndex());
 			if (squeak != null) return squeak;
 		}
 
-		return PokeblocksAssetResolver.pokedollTexture(rm, pokemon, flags);
+		return appearance.texture();
 	}
 
 	@Override
 	public ResourceLocation getAnimationResource(PokedollBlockEntity animatable) {
-		ResourceManager rm = Minecraft.getInstance().getResourceManager();
-		String pokemon = PokeblocksAssetResolver.validatedPokemon(rm, animatable.getPokemon());
-
-		PokemonData data = PokemonRegistry.getPokemonData(pokemon);
-		if (data == null) {
-			return PokeblocksAssetResolver.loc("animations/block/empty.animation.json");
-		}
-
-		AnimationResolver.AnimationType type = AnimationResolver.resolve(pokemon, animatable, data.animationProfile());
-		String modelSuffix = PokeblocksAssetResolver.pokedollModelSuffix(activeFlags(animatable));
-		return PokeblocksAssetResolver.pokedollAnimation(rm, pokemon, modelSuffix, type);
+		return appearance(animatable).animationOrEmpty();
 	}
 
 	@Override
 	public RenderType getRenderType(PokedollBlockEntity animatable, ResourceLocation texture) {
-		ResourceManager rm = Minecraft.getInstance().getResourceManager();
-		String pokemon = PokeblocksAssetResolver.validatedPokemon(rm, animatable.getPokemon());
-		return PokeblocksRenderTypes.forModel(pokemon, texture);
+		return PokeblocksRenderTypes.forModel(appearance(animatable).id(), texture);
 	}
 }
