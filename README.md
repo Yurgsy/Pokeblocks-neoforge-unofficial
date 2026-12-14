@@ -3,13 +3,13 @@
 Adds plushies to the game.
 Forked from MrShawns pokeblocks mod, aims to reduce AI assets to zero and then expand beyond Pokemon.
 
-1.21.1 mod for Neoforge, Forge (for now), and Fabric.
+1.21.1 mod for NeoForge and Fabric.
 
 ## Features
 
-* **3D Animated Models**: Over 67 models.
+* **3D Animated Models**: Over 100 plushies.
 * **Variants**: Includes Shiny, posed, animated, and gigantic versions.
-* **Multiloader Support**: Compatible with NeoForge, Fabric (WIP), and Forge (WIP).
+* **Multiloader Support**: Compatible with NeoForge and Fabric.
 
 ## Configuration
 
@@ -30,23 +30,22 @@ Rarities and weights are managed via `config/Pokeblocks`.
 
 ## Documentation
 
-* **[Adding Models Guide](ADDING_MODELS.md)**: Instructions for importing new 3D assets.
+* **[Adding Models Guide](ADDING_MODELS.md)**: Instructions for importing new 3D assets, including
+  the `pokedoll_<id>__<flags>` file names.
 
 ## Mod Compatibility
 
 All integrations are optional: the mod runs unchanged when the other mod is absent.
 
-* **JEI (Just Enough Items)** — Forge, NeoForge and Fabric. Every valid doll, figurine and decoration
-  variant is listed as its own entry, and every Pokeblocks crafting recipe is viewable, including the
-  dynamic ones (throwable / trapped / gigantic dolls, the Pokedoll Phone, laser pointer dyeing), which
-  cycle through every doll with its exact result.
+* **JEI (Just Enough Items)** — NeoForge and Fabric. Every valid doll and decoration variant is
+  listed as its own entry, and every Pokeblocks crafting recipe is viewable, including the dynamic
+  ones (throwable and gigantic dolls), which cycle through every doll with its exact result.
 * **Curios** (NeoForge) / **Trinkets** (Fabric) — dolls can also be worn in an accessory head slot.
 
 ## Building
 
 `./gradlew build` produces `pokeblocks-<loader>-<version>-<minecraft_version>.jar` in each loader's
-`build/libs`. The build pulls Parchment mappings and Forge's Parchment plugin from
-`maven.parchmentmc.org`; when that host is down, a machine that has built before can still build with
+`build/libs`. The build pulls Parchment mappings from `maven.parchmentmc.org`; when that host is down, a machine that has built before can still build with
 `./gradlew --offline build` (everything needed is in Gradle's cache). CI has no such cache and will
 fail until the host is back.
 

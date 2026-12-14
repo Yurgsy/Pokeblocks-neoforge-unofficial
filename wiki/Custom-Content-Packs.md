@@ -1,7 +1,7 @@
 # Custom Content & Admin Override Packs
 
-This page is for **server admins** and **pack makers** who want to add their own dolls,
-figurines, and decorations to Pokeblocks, or override the rarity/name/tag settings of
+This page is for **server admins** and **pack makers** who want to add their own dolls
+and decorations to Pokeblocks, or override the rarity/name/description settings of
 existing content — all without touching the mod jar.
 
 Everything here is server-side. The admin drops sub-packs into a config folder, runs one
@@ -30,14 +30,14 @@ Everything directly under that folder is treated as a sub-pack:
 
 ```
 config/Pokeblocks/resourcepack/
-  myaddon/          <- a folder sub-pack
+  mypack/           <- a folder sub-pack
   another_pack.zip  <- a zip sub-pack
   custom/           <- always wins over the rest
 ```
 
 When you run `/pokeblocks resourcepack rebuild`, the mod scans this folder, merges all
 sub-packs, and writes the served pack `pokeblocks_custom_pack.zip` into the server game
-directory. The served zip gets a generated `pack.mcmeta` (`pack_format` 26,
+directory. The served zip gets a generated `pack.mcmeta` (`pack_format` 34,
 description "Pokeblocks Custom Dolls") and, if `custom/pack.png` exists, that file as the
 pack icon.
 
@@ -59,9 +59,10 @@ Asset files go under the sub-pack's `assets/` directory. Two layouts are accepte
 assets/<type>/<kind>/<bare-id>.<ext>
 ```
 
-- `type` = `dolls` | `figurines` | `decorations`
+- `type` = `dolls` | `decorations` (an old `figurines/` folder is read as `dolls/`)
 - `kind` = `models` | `textures` | `animations`
-- the file name is the **bare id**; the `type` folder supplies the internal naming marker
+- the file name is the **bare id** (for dolls, plus any flags and marker, see
+  [Doll file names](#doll-file-names)); the `type` folder supplies the internal naming marker
   on build.
 
 Per-kind extensions are enforced — a file whose extension doesn't match its `kind` folder
@@ -76,16 +77,13 @@ is **ignored**:
 Example pack tree:
 
 ```
-config/Pokeblocks/resourcepack/myaddon/
+config/Pokeblocks/resourcepack/mypack/
   assets/
     dolls/
       models/      exampledoll.geo.json         -> pokedoll_exampledoll.geo.json
       textures/    exampledoll.png              -> pokedoll_exampledoll_texture.png
-                   exampledoll_shiny.png        -> pokedoll_exampledoll_shiny_texture.png
+                   exampledoll__shiny.png       -> pokedoll_exampledoll__shiny_texture.png
       animations/  exampledoll.animation.json   -> pokedoll_exampledoll.animation.json
-    figurines/
-      models/      examplefig.geo.json          -> examplefig_figurine.geo.json
-      textures/    examplefig.png               -> examplefig_figurine_texture.png
     decorations/
       models/      exampledeco.geo.json         -> exampledeco_decoration.geo.json
       textures/    exampledeco.png              -> exampledeco_decoration_texture.png
@@ -95,9 +93,8 @@ config/Pokeblocks/resourcepack/myaddon/
       doll_rarity.json
       ignored_rarity_flags.json
       rarity_acquisition_divisors.json
-      figurine_names.json
-      figurine_descriptions.json
-      figurine_tags.json
+      pokedoll_names.json
+      pokedoll_descriptions.json
       rarity_weights.json
 ```
 
@@ -108,54 +105,86 @@ The `type` folder supplies the naming marker:
 | type            | marker applied to bare id  |
 |-----------------|----------------------------|
 | `dolls/`        | `pokedoll_<id>`            |
-| `figurines/`    | `<id>_figurine`            |
 | `decorations/`  | `<id>_decoration`          |
 
 Textures additionally get a `_texture` suffix on the marked name:
 
 ```
 dolls/textures/exampledoll.png        -> pokedoll_exampledoll_texture.png
-figurines/textures/examplefig.png     -> examplefig_figurine_texture.png
 decorations/textures/exampledeco.png  -> exampledeco_decoration_texture.png
-```
-
-Dolls keep their flag suffixes in the bare id:
-
-```
-dolls/textures/orange_shiny.png       -> pokedoll_orange_shiny_texture.png
 ```
 
 A texture bare name tolerates an already-present `_texture` suffix — both `orange.png` and
 `orange_texture.png` resolve to the same internal name.
 
+#### Doll file names
+
+The full internal name of a doll (plushie) asset is:
+
+```
+pokedoll_<id>[__<flags>][_<marker>]
+```
+
+- A **double underscore** separates the id from its flags. Ids may contain single underscores
+  (e.g. `washing_machine`) but must not contain `__`.
+- Flags are written by tag name, joined with single underscores, in **alphabetical order**. The
+  flags that can appear are `animated`, `antique`, `eared`, `family`, `female`, `male`,
+  `netherite`, `noice`, `phony`, `posed`, `shiny`, `spiky` and `zenith`. `gigantic` never appears
+  in file names.
+- **Models and animations** carry only the shape flags (`animated`, `antique`, `eared`, `family`,
+  `noice`, `phony`, `posed`, `spiky`, `zenith`). **Textures** carry every flag that changes the
+  texture, which also includes `shiny`, `netherite`, `male` and `female`.
+- An optional **marker** comes last: `squeak` / `squeak_N` for squeak textures (see below), or
+  `state_N`, reserved for interactable states (not used yet).
+
+In the typed layout you write the same name without the `pokedoll_` prefix and `_texture` suffix:
+
+```
+dolls/models/snorunt__animated_family.geo.json   -> pokedoll_snorunt__animated_family.geo.json
+dolls/textures/snorunt__animated_family_shiny.png
+                                                 -> pokedoll_snorunt__animated_family_shiny_texture.png
+dolls/textures/eiscue__noice_shiny.png           -> pokedoll_eiscue__noice_shiny_texture.png
+dolls/textures/bellibolt__shiny_squeak_1.png     -> pokedoll_bellibolt__shiny_squeak_1_texture.png
+```
+
+When a doll has no texture for its exact flag combination, it falls back to a texture with fewer
+flags, keeping shape flags in preference to `shiny`.
+
+> [!NOTE]
+> **Old names still work.** Files using the old single-underscore form (`exampledoll_shiny.png`,
+> `pokedoll_x_shiny_texture.png`, flags in any order) are accepted and upgraded to the current
+> names automatically when the server builds the pack. To rename the files on disk, run
+> `tools/migrate_plush_names.py <folder>` from the mod repository: it prints the planned renames
+> (dry run) by default, and renames the files when you add `--apply`.
+
 #### Squeak textures
 
 A doll can ship an optional **squeak texture** that replaces its regular one for the moment the
-doll is squeaked (right-clicked). The marker is `_squeak`, and it goes **after** any flag
-suffixes — so it attaches to one specific variant:
+doll is squeaked (right-clicked). The marker is `squeak`, and it goes **after** any flags, so it
+attaches to one specific variant. With no flags, it still follows the double underscore:
 
 ```
-dolls/textures/orange_squeak.png        -> pokedoll_orange_squeak_texture.png
-dolls/textures/orange_shiny_squeak.png  -> pokedoll_orange_shiny_squeak_texture.png
+dolls/textures/orange__squeak.png        -> pokedoll_orange__squeak_texture.png
+dolls/textures/orange__shiny_squeak.png  -> pokedoll_orange__shiny_squeak_texture.png
 ```
 
 Add a number to supply several and they are shown **in order, one per squeak**, looping back to
 the first after the last:
 
 ```
-dolls/textures/orange_squeak_1.png  <- shown on the 1st squeak
-dolls/textures/orange_squeak_2.png  <- 2nd
-dolls/textures/orange_squeak_3.png  <- 3rd, then back to _squeak_1
+dolls/textures/orange__squeak_1.png  <- shown on the 1st squeak
+dolls/textures/orange__squeak_2.png  <- 2nd
+dolls/textures/orange__squeak_3.png  <- 3rd, then back to squeak_1
 ```
 
 Notes:
 
 - Numbers must run from `1` upwards with no gaps — the game stops looking at the first missing
-  number, so `_squeak_1` + `_squeak_3` gives you a one-frame sequence.
-- If numbered files exist, an unnumbered `_squeak` file for the same variant is ignored.
+  number, so `squeak_1` + `squeak_3` gives you a one-frame sequence.
+- If numbered files exist, an unnumbered `squeak` file for the same variant is ignored.
 - Squeak textures are matched with the same flag rules as regular textures: the most specific
-  match wins, and a doll falls back to a less specific one. So a single `orange_squeak.png`
-  covers *every* variant of `orange`, while `orange_shiny_squeak.png` overrides it for the
+  match wins, and a doll falls back to a less specific one. So a single `orange__squeak.png`
+  covers *every* variant of `orange`, while `orange__shiny_squeak.png` overrides it for the
   shiny one only. Frames are never mixed between variants.
 - A squeak texture is a re-skin of a variant that must already exist. It never creates a doll,
   a variant or a rarity entry of its own — a `_squeak` file for a flag combination that has no
@@ -168,15 +197,14 @@ Notes:
 assets/<kind>/<full_name>
 ```
 
-Here the file name already carries the `pokedoll_` / `_figurine` / `_decoration` marker;
+Here the file name already carries the `pokedoll_` / `_decoration` marker;
 there is no `type` folder.
 
 ```
 assets/
   models/      pokedoll_orange.geo.json
   textures/    pokedoll_orange_texture.png
-               pokedoll_orange_shiny_texture.png
-               examplefig_figurine_texture.png
+               pokedoll_orange__shiny_texture.png
                exampledeco_decoration_texture.png
   animations/  pokedoll_orange.animation.json
 ```
@@ -238,15 +266,14 @@ tab always has at least one entry). The placeholder ships in the jar at
 `assets/pokeblocks/geo/block/missing_decoration.geo.json` and
 `textures/block/missing_decoration_texture.png`.
 
-Dolls and figurines are discovered the same way — by filename scan, split on the
-`_figurine` substring marker (figurine vs pokedoll; animations belong only to pokedolls).
-No registration list is needed; just drop the assets.
+Dolls are discovered the same way — by a filename scan for `pokedoll_` assets. No
+registration list is needed; just drop the assets.
 
 ---
 
 ## Per-id setting overrides
 
-A pack can override Pokeblocks **settings** (rarity, names, tags, etc.) via a separate file
+A pack can override Pokeblocks **settings** (rarity, names, descriptions, etc.) via a separate file
 tree inside the sub-pack — **not** under `assets/`, and **not** bundled into the served zip.
 These files are read server-side at config load:
 
@@ -268,15 +295,13 @@ absent). Merge is **additive / last-wins by key** — later packs and `custom/` 
 | `doll_rarity.json`                | a doll's rarity (per id)                    |
 | `ignored_rarity_flags.json`       | flags ignored for rarity calc (per id)      |
 | `rarity_acquisition_divisors.json`| extra rarity divisor (per id)               |
-| `figurine_names.json`             | figurine display name (per id)              |
-| `figurine_descriptions.json`      | figurine description (per id)               |
-| `figurine_tags.json`              | figurine tag (per id)                       |
+| `pokedoll_names.json`             | doll display name (per id)                  |
+| `pokedoll_descriptions.json`      | doll description, shown in the tooltip and compendium (per id) |
 | `rarity_weights.json`             | **global** rarity name -> loot weight       |
 
-> [!NOTE]
-> All **seven** files support pack overrides. The `saveexample` command and its README
-> demonstrate only **six** of them — `figurine_descriptions.json` is omitted from the
-> generated example but is still honored if you add it yourself.
+All six files support pack overrides, and `saveexample` writes an example of each.
+`pokedoll_names.json` and `pokedoll_descriptions.json` replace the old `figurine_names.json` and
+`figurine_descriptions.json` (same format, keyed by the doll id).
 
 ### Examples
 
@@ -303,17 +328,17 @@ The string-array files are merged by key (`<id> <value>`), pack wins:
 ]
 ```
 
-`pokeblocks/config/figurine_names.json`
+`pokeblocks/config/pokedoll_names.json`
 ```json
 [
-  "examplefig Example Figurine"
+  "exampledoll Example Doll"
 ]
 ```
 
-`pokeblocks/config/figurine_tags.json`
+`pokeblocks/config/pokedoll_descriptions.json`
 ```json
 [
-  "examplefig cobblemon_team"
+  "exampledoll A doll from the example pack."
 ]
 ```
 
@@ -373,13 +398,12 @@ It writes:
 
 - typed-layout assets:
   - `dolls/` — `models/exampledoll.geo.json`, `textures/exampledoll.png`,
-    `textures/exampledoll_shiny.png`, `animations/exampledoll.animation.json`,
-    `textures/exampledoll_squeak_1.png` / `_squeak_2.png` (optional squeak textures)
-  - `figurines/` — `models/examplefig.geo.json`, `textures/examplefig.png`
+    `textures/exampledoll__shiny.png`, `animations/exampledoll.animation.json`,
+    `textures/exampledoll__squeak_1.png` / `exampledoll__squeak_2.png` (optional squeak textures)
   - `decorations/` — `models/exampledeco.geo.json`, `textures/exampledeco.png`
 - six per-id override files under `pokeblocks/config/` (`doll_rarity`,
-  `ignored_rarity_flags`, `rarity_acquisition_divisors`, `figurine_names`, `figurine_tags`,
-  `rarity_weights`)
+  `ignored_rarity_flags`, `rarity_acquisition_divisors`, `pokedoll_names`,
+  `pokedoll_descriptions`, `rarity_weights`)
 - a `README.txt`
 
 After running it, run `/pokeblocks resourcepack rebuild` (or rejoin) to load the example.
@@ -407,7 +431,12 @@ players. See [Resource Packs](Resource-Packs) for how the pack is distributed.
   `readConfigContent`, `collectPackOverrides` (per-id override enumeration + load order).
 - `common/.../item/DollRarityOverrides.java` — string-array override merge semantics.
 - `common/.../item/RarityWeightConfig.java` — `applyOverride` (only specified keys replaced).
-- `common/.../registry/AssetScanner.java` — doll/figurine split by the `_figurine` marker.
+- `common/.../pokemon/PlushNames.java` — the doll file-name scheme (`__` flags, alphabetical
+  order, markers) and the old-name upgrade.
+- `common/.../registry/AssetScanner.java`, `common/.../registry/PokemonRegistry.java` — doll
+  discovery by filename scan.
+- `tools/migrate_plush_names.py` — renames old-style doll files on disk (dry run unless
+  `--apply`).
 - `common/.../registry/CustomDecorationRegistry.java` — model/texture patterns, `missing`
   seed, model + texture both required.
 - `common/.../block/custom/CustomDecorationBlock.java` — generic data-driven decoration

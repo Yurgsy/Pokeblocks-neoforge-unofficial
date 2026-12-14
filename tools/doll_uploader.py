@@ -1,30 +1,37 @@
 #!/usr/bin/env python3
 """
-Pokeblocks doll/figurine asset uploader.
+Pokeblocks plushie (doll) asset uploader.
 
 Drop in a received zip (or an already-extracted folder) whose root holds
 ``<dex>_<name>`` subfolders of assets, and this tool:
 
-  1. Sorts every model/texture/animation into the correct source directory.
-  2. Edits the override JSON files needed to load the dolls/variants
-     (doll_rarity.json, figurine_names.json, figurine_tags.json), prompting
-     for anything that can't be auto-determined (mainly rarity).
+  1. Sorts every model/texture/animation into the correct source directory,
+     renaming it to the current file-name scheme.
+  2. Edits doll_rarity.json for the new dolls/variants, prompting for anything
+     that can't be auto-determined (the rarity).
   3. Either opens a GitHub PR via the `gh` CLI, or stages the files and writes
      a drag/drop output folder for a manual web upload (configurable).
 
 This is a dev-side tool that edits the repo's *source* assets under
 common/src/main/resources/assets/pokeblocks/ so the new dolls ship in a PR.
 
-Squeak textures (pokedoll_<name>[_flags]_squeak[_<n>].png) are recognized too: they
+File names (mirrors PlushNames.java):  pokedoll_<id>[__<flags>][_<marker>]
+  - a double underscore separates the id from its flags (ids may contain single underscores);
+  - flags are written by tag name in alphabetical order;
+  - geo and animation names carry only the shape flags (those with a model suffix in
+    ModelFlag.java), texture names carry every texture flag; gigantic is never in a name;
+  - an optional marker (squeak, squeak_N, state_N) always comes last.
+Old-style names (single-underscore flag suffixes in any order) are accepted and renamed.
+
+Squeak textures (pokedoll_<id>__[<flags>_]squeak[_<n>]_texture.png) are recognized too: they
 replace a doll's regular texture while it is being squeaked, and numbered files cycle
 one frame per squeak. They re-skin a variant that must already exist, so they never
 create a doll, a variant or a rarity entry -- the tool only places and validates them.
-The _squeak marker is also accepted before the flag suffixes (..._squeak_1_shiny.png) and
-moved to the end on copy, which is the only spelling the game looks for.
+In old-style names the _squeak marker is also accepted before the flag suffixes
+(..._squeak_1_shiny.png); it is moved after the flags on copy.
 
-See tools/README.md for usage. The flag tables are read live from ModelFlag.java
-and FigurineFlag.java at startup (so they can't drift), and the parsing mirrors
-PokemonRegistry.parseSuffixes / FigurineRegistry.parseSuffixes.
+See tools/README.md for usage. The flag table is read live from ModelFlag.java at
+startup (so it can't drift).
 
 When a group of variant files has no flagless base (e.g. sinistea only ships
 antique + phony), the tool detects it and asks whether to register them as one
@@ -54,8 +61,6 @@ GEO_DIR = ASSETS / "geo" / "block"
 TEX_DIR = ASSETS / "textures" / "block"
 ANIM_DIR = ASSETS / "animations" / "block"
 DOLL_RARITY_JSON = ASSETS / "doll_rarity.json"
-FIGURINE_NAMES_JSON = ASSETS / "figurine_names.json"
-FIGURINE_TAGS_JSON = ASSETS / "figurine_tags.json"
 
 CONFIG_PATH = Path(__file__).resolve().parent / "uploader_config.json"
 OUTPUT_ROOT = Path(__file__).resolve().parent / "output"
@@ -70,16 +75,15 @@ RARITIES = ["none", "common", "uncommon", "rare", "epic", "legendary", "shiny", 
 
 
 # --------------------------------------------------------------------------- #
-# Model / figurine flags.
+# Model flags.
 #
-# The flag tables below are DERIVED AT RUNTIME from the mod's own enum source
-# (ModelFlag.java / FigurineFlag.java) so the uploader can never drift out of
-# sync with the game. If those files can't be read/parsed (e.g. the tool is run
-# outside a checkout) we fall back to the baked-in tables, which are only a
-# best-effort snapshot. `python doll_uploader.py --self-test` prints the source.
+# The flag table below is DERIVED AT RUNTIME from the mod's own enum source
+# (ModelFlag.java) so the uploader can never drift out of sync with the game.
+# If that file can't be read/parsed (e.g. the tool is run outside a checkout)
+# we fall back to the baked-in table, which is only a best-effort snapshot.
+# `python doll_uploader.py --self-test` prints the source.
 # --------------------------------------------------------------------------- #
 MODELFLAG_JAVA = REPO_ROOT / "common" / "src" / "main" / "java" / "dev" / "mrshawn" / "pokeblocks" / "pokemon" / "ModelFlag.java"
-FIGURINEFLAG_JAVA = REPO_ROOT / "common" / "src" / "main" / "java" / "dev" / "mrshawn" / "pokeblocks" / "pokemon" / "FigurineFlag.java"
 
 
 @dataclass(frozen=True)
@@ -103,16 +107,6 @@ _MODELFLAG_RE = re.compile(
     r'(null|"[^"]*")\s*\)',      # exclusion group
     re.MULTILINE,
 )
-# FigurineFlag constant:  NAME("tag", "texSuffix", "modelSuffix", sortOrder, null|"group"),
-_FIGFLAG_RE = re.compile(
-    r'^\s*[A-Z][A-Z0-9_]*\(\s*'
-    r'"([^"]*)"\s*,\s*'          # tag
-    r'"([^"]*)"\s*,\s*'          # texture suffix
-    r'"([^"]*)"\s*,\s*'          # model suffix
-    r'(-?\d+)\s*,\s*'            # sort order
-    r'(null|"[^"]*")\s*\)',      # exclusion group
-    re.MULTILINE,
-)
 
 
 def _excl(token: str) -> str | None:
@@ -129,19 +123,6 @@ def _load_model_flags(path: Path) -> list[Flag] | None:
         Flag(tag, tex, mod, int(order),
              None if rarity.upper() == "NONE" else rarity.lower(), _excl(excl))
         for tag, tex, mod, order, rarity, excl in (m.groups() for m in _MODELFLAG_RE.finditer(text))
-    ]
-    return flags or None
-
-
-def _load_fig_flags(path: Path) -> list[Flag] | None:
-    """Parse FigurineFlag.java's enum constants (figurines have no auto-rarity)."""
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return None
-    flags = [
-        Flag(tag, tex, mod, int(order), None, _excl(excl))
-        for tag, tex, mod, order, excl in (m.groups() for m in _FIGFLAG_RE.finditer(text))
     ]
     return flags or None
 
@@ -163,78 +144,122 @@ _FALLBACK_FLAGS: list[Flag] = [
     Flag("phony", "_phony", "_phony", 11, None, "antique"),
     Flag("antique", "_antique", "_antique", 12, None, "antique"),
 ]
-_FALLBACK_FIG_FLAGS: list[Flag] = [
-    Flag("devoured", "_devoured", "_devoured", 0, None, None),
-]
-
 _loaded_model = _load_model_flags(MODELFLAG_JAVA)
-_loaded_fig = _load_fig_flags(FIGURINEFLAG_JAVA)
 
 FLAGS: list[Flag] = _loaded_model or _FALLBACK_FLAGS
-FIG_FLAGS: list[Flag] = _loaded_fig or _FALLBACK_FIG_FLAGS
 FLAGS_SOURCE = "ModelFlag.java" if _loaded_model else "baked-in fallback"
-FIG_FLAGS_SOURCE = "FigurineFlag.java" if _loaded_fig else "baked-in fallback"
 
 FLAG_BY_TAG = {f.tag: f for f in FLAGS}
-FIG_FLAG_BY_TAG = {f.tag: f for f in FIG_FLAGS}
+# Flags that appear in file names (ModelFlag.affectsModel / affectsTexture). Gigantic only
+# changes the scale, so it is in neither set and never part of a file name.
+SHAPE_FLAGS = frozenset(f for f in FLAGS if f.model_suffix)      # geo + animation names
+TEXTURE_FLAGS = frozenset(f for f in FLAGS if f.texture_suffix)  # texture names
+NAME_FLAG_BY_TAG = {f.tag: f for f in SHAPE_FLAGS | TEXTURE_FLAGS}
 
 
-def parse_suffixes(body: str) -> tuple[str, set[Flag]]:
-    """Port of PokemonRegistry.parseSuffixes.
+# --------------------------------------------------------------------------- #
+# File-name scheme (mirrors PlushNames.java)
+#
+#   pokedoll_<id>[__<flag>_<flag>...][_<marker>]
+#
+# A double underscore separates the id from its flags; flags are tag names in
+# alphabetical order; a marker (squeak, squeak_N, state_N) always comes last.
+# --------------------------------------------------------------------------- #
+SEPARATOR = "__"
+SQUEAK = "squeak"
+STATE = "state"
 
-    Strips a trailing ``_texture`` then greedily strips flag suffixes (texture
-    suffix or model suffix) until none match. Returns (name, {flags}).
+
+def plush_suffix(flags: set[Flag] | frozenset[Flag], marker: str | None = None) -> str:
+    """Port of PlushNames.suffix: ``"__a_b[_marker]"``, or ``""`` with no flags and no marker."""
+    tokens = sorted(f.tag for f in flags) + ([marker] if marker else [])
+    return SEPARATOR + "_".join(tokens) if tokens else ""
+
+
+def clean_id(raw_id: str) -> str:
+    """Ids must not contain a double underscore (e.g. ``__morph`` -> ``morph``)."""
+    return re.sub(r"_+", "_", raw_id).strip("_")
+
+
+def is_squeak_marker(marker: str | None) -> bool:
+    return marker is not None and (marker == SQUEAK or marker.startswith(SQUEAK + "_"))
+
+
+@dataclass
+class ParsedName:
+    name: str
+    flags: set[Flag]
+    marker: str | None
+    marker_moved: bool = False   # old-style name with _squeak before the flag suffixes
+
+
+def parse_body(body: str) -> ParsedName | None:
+    """Port of PlushNames.parse for a current-scheme body (contains ``__``).
+
+    ``body`` is the file name without ``pokedoll_``, the extension and a trailing
+    ``_texture``. Returns None when malformed (empty id, unknown flag, marker not last).
     """
+    split = body.index(SEPARATOR)
+    name = body[:split]
+    if not name or name.endswith("_"):
+        return None
+    tokens = body[split + len(SEPARATOR):].split("_")
     flags: set[Flag] = set()
-    remaining = body
-    low = remaining.lower()
-    if low.endswith("_texture"):
-        remaining = remaining[: -len("_texture")]
+    marker = None
+    for i, token in enumerate(tokens):
+        if token in (SQUEAK, STATE):
+            has_number = i + 1 < len(tokens) and tokens[i + 1].isdigit()
+            if token == STATE and not has_number:
+                return None                      # state always carries a number
+            end = i + 2 if has_number else i + 1
+            if end != len(tokens):
+                return None                      # the marker must be last
+            marker = f"{token}_{tokens[i + 1]}" if has_number else token
+            break
+        flag = NAME_FLAG_BY_TAG.get(token)
+        if flag is None:
+            return None
+        flags.add(flag)
+    return ParsedName(name, flags, marker)
 
+
+# An old-style squeak marker. Artists routinely wrote it right after the name instead of after the
+# flags (..._squeak_1_shiny_texture.png), so it is matched wherever it sits in the body. The
+# lookahead keeps names that merely start with "squeak" (e.g. _squeaky) out of it, and the last
+# occurrence wins so a doll actually called "squeak" still parses.
+RE_LEGACY_SQUEAK_MARKER = re.compile(r"_squeak(?:_(\d+))?(?=_|$)")
+
+
+def parse_legacy_body(body: str, allow_squeak: bool) -> ParsedName:
+    """Old-style body (single-underscore flag suffixes in any order), like
+    PlushNames.legacyToCanonicalBody / tools/migrate_plush_names.py."""
+    rest, marker, moved = body, None, False
+    if allow_squeak:
+        squeaks = [m for m in RE_LEGACY_SQUEAK_MARKER.finditer(rest) if m.start() > 0]
+        if squeaks:
+            sq = squeaks[-1]
+            marker = SQUEAK + (f"_{sq.group(1)}" if sq.group(1) else "")
+            moved = sq.end() != len(rest)
+            rest = rest[: sq.start()] + rest[sq.end():]
+    flags: set[Flag] = set()
     found = True
     while found:
         found = False
-        low = remaining.lower()
-        for flag in FLAGS:
-            tex, mod = flag.texture_suffix, flag.model_suffix
-            if tex and low.endswith(tex):
+        for flag in NAME_FLAG_BY_TAG.values():
+            token = "_" + flag.tag
+            if len(rest) > len(token) and rest.endswith(token):
                 flags.add(flag)
-                remaining = remaining[: -len(tex)]
+                rest = rest[: -len(token)]
                 found = True
                 break
-            if mod and mod != tex and low.endswith(mod):
-                flags.add(flag)
-                remaining = remaining[: -len(mod)]
-                found = True
-                break
-    return remaining.lower(), flags
+    return ParsedName(clean_id(rest), flags, marker, moved)
 
 
-def parse_fig_suffixes(body: str) -> tuple[str, set[Flag]]:
-    """Port of FigurineRegistry.parseSuffixes — strips figurine-flag suffixes.
-
-    ``body`` is the part before ``_figurine`` (a trailing ``_texture`` is already
-    consumed by the figurine texture regex). Returns (base_id, {fig_flags}).
-    """
-    flags: set[Flag] = set()
-    remaining = body
-    found = True
-    while found:
-        found = False
-        low = remaining.lower()
-        for flag in FIG_FLAGS:
-            tex, mod = flag.texture_suffix, flag.model_suffix
-            if mod and low.endswith(mod):
-                flags.add(flag)
-                remaining = remaining[: -len(mod)]
-                found = True
-                break
-            if tex and tex != mod and low.endswith(tex):
-                flags.add(flag)
-                remaining = remaining[: -len(tex)]
-                found = True
-                break
-    return remaining.lower(), flags
+def parse_any_body(body: str, allow_squeak: bool) -> ParsedName | None:
+    """Current-scheme body when it has an inner ``__``, else old-style."""
+    if SEPARATOR in body.strip("_"):
+        return parse_body(body)
+    return parse_legacy_body(body, allow_squeak)
 
 
 def sorted_flags(flags: set[Flag]) -> list[Flag]:
@@ -252,80 +277,61 @@ def rarity_key(name: str, flags: set[Flag]) -> str:
 # --------------------------------------------------------------------------- #
 RE_DOLL_MODEL = re.compile(r"^pokedoll_(.+)\.geo\.json$", re.IGNORECASE)
 RE_DOLL_TEX = re.compile(r"^pokedoll_(.+)\.png$", re.IGNORECASE)
-# A squeak texture replaces the regular one while the doll is being squeaked. The game wants the
-# marker AFTER the flag suffixes (pokedoll_<name>[_flags]_squeak[_<n>]_texture.png), but artists
-# routinely write it right after the name instead (..._squeak_1_shiny_texture.png), so the marker is
-# matched wherever it sits in the body and moved to the end on copy. The lookahead keeps names that
-# merely start with "squeak" (e.g. _squeaky) out of it, and the last occurrence wins so a doll
-# actually called "squeak" still parses.
-RE_DOLL_SQUEAK_MARKER = re.compile(r"_squeak(?:_(\d+))?(?=_|$)", re.IGNORECASE)
 RE_DOLL_ANIM = re.compile(r"^pokedoll_(.+)\.animation\.json$", re.IGNORECASE)
-RE_FIG_MODEL = re.compile(r"^(.+)_figurine\.geo\.json$", re.IGNORECASE)
-RE_FIG_TEX = re.compile(r"^(.+)_figurine(?:_texture)?\.png$", re.IGNORECASE)
 RE_DEX_FOLDER = re.compile(r"^\d+[_\- ]+(.+)$")
 
 
 @dataclass
 class Asset:
     src: Path
-    kind: str          # doll-model | doll-tex | doll-squeak-tex | doll-anim | fig-model | fig-tex
-    name: str          # base pokemon / figurine id (lowercase)
+    kind: str          # doll-model | doll-tex | doll-squeak-tex | doll-anim
+    name: str          # base pokemon id (lowercase)
     flags: set[Flag]
-    dest_name: str     # normalized destination filename
+    dest_name: str     # normalized destination filename (current scheme)
     dest_dir: Path
     folder_hint: str | None = None
-    squeak_frame: int | None = None   # doll-squeak-tex only: numbered frame, None = unnumbered
+    marker: str | None = None          # squeak / squeak_N / state_N, if any
+    squeak_frame: int | None = None    # doll-squeak-tex only: numbered frame, None = unnumbered
     squeak_marker_moved: bool = False  # doll-squeak-tex only: _squeak sat before the flags in the source name
+    # doll-model / doll-anim only: texture-only flags found in the source name. Geo and animation
+    # names carry only shape flags, so these are left out of the destination name.
+    dropped_flags: set[Flag] = field(default_factory=set)
 
 
 def classify(src: Path) -> Asset | None:
-    fn = src.name
-    # Figurines first only when there is no pokedoll_ prefix.
-    if not fn.lower().startswith("pokedoll_"):
-        m = RE_FIG_MODEL.match(fn)
-        if m:
-            body = m.group(1).lower()
-            base, flags = parse_fig_suffixes(body)
-            # dest keeps the full variant filename; name is the base figurine id.
-            return Asset(src, "fig-model", base, flags,
-                         f"{body}_figurine.geo.json", GEO_DIR)
-        m = RE_FIG_TEX.match(fn)
-        if m:
-            body = m.group(1).lower()
-            base, flags = parse_fig_suffixes(body)
-            return Asset(src, "fig-tex", base, flags,
-                         f"{body}_figurine_texture.png", TEX_DIR)
+    fn = src.name.lower()
 
-    m = RE_DOLL_MODEL.match(fn)
-    if m:
-        name, flags = parse_suffixes(m.group(1))
-        return Asset(src, "doll-model", name, flags, fn.lower(), GEO_DIR)
-    m = RE_DOLL_ANIM.match(fn)
-    if m:
-        name, flags = parse_suffixes(m.group(1))
-        return Asset(src, "doll-anim", name, flags, fn.lower(), ANIM_DIR)
+    for kind, regex, ext, dest_dir in (("doll-model", RE_DOLL_MODEL, ".geo.json", GEO_DIR),
+                                        ("doll-anim", RE_DOLL_ANIM, ".animation.json", ANIM_DIR)):
+        m = regex.match(fn)
+        if m:
+            parsed = parse_any_body(m.group(1), allow_squeak=False)
+            # Squeak markers are texture-only.
+            if parsed is None or not parsed.name or is_squeak_marker(parsed.marker):
+                return None
+            flags = parsed.flags & SHAPE_FLAGS
+            return Asset(src, kind, parsed.name, flags,
+                         f"pokedoll_{parsed.name}{plush_suffix(flags, parsed.marker)}{ext}", dest_dir,
+                         marker=parsed.marker, dropped_flags=parsed.flags - SHAPE_FLAGS)
+
     m = RE_DOLL_TEX.match(fn)
     if m:
-        # Normalize to the _texture.png convention; work on the body without that suffix so a
-        # squeak marker at the very end is still visible.
-        body = m.group(1).lower()
+        # Normalize to the _texture.png convention.
+        body = m.group(1)
         if body.endswith("_texture"):
             body = body[: -len("_texture")]
-        squeaks = list(RE_DOLL_SQUEAK_MARKER.finditer(body))
-        if squeaks:
-            sq = squeaks[-1]
-            frame = int(sq.group(1)) if sq.group(1) else None
-            flag_body = body[: sq.start()] + body[sq.end():]
-            name, flags = parse_suffixes(flag_body)
-            marker = "_squeak" + (f"_{frame}" if frame else "")
-            # Flag order inside the body is preserved (the resolver probes every ordering); only the
-            # marker is moved, since the resolver appends it after the whole flag suffix.
-            return Asset(src, "doll-squeak-tex", name, flags,
-                         f"pokedoll_{flag_body}{marker}_texture.png", TEX_DIR,
-                         squeak_frame=frame,
-                         squeak_marker_moved=sq.end() != len(body))
-        name, flags = parse_suffixes(body)
-        return Asset(src, "doll-tex", name, flags, f"pokedoll_{body}_texture.png", TEX_DIR)
+        parsed = parse_any_body(body, allow_squeak=True)
+        if parsed is None or not parsed.name:
+            return None
+        flags = parsed.flags & TEXTURE_FLAGS
+        dest = f"pokedoll_{parsed.name}{plush_suffix(flags, parsed.marker)}_texture.png"
+        if is_squeak_marker(parsed.marker):
+            num = parsed.marker[len(SQUEAK) + 1:]
+            return Asset(src, "doll-squeak-tex", parsed.name, flags, dest, TEX_DIR,
+                         marker=parsed.marker,
+                         squeak_frame=int(num) if num else None,
+                         squeak_marker_moved=parsed.marker_moved)
+        return Asset(src, "doll-tex", parsed.name, flags, dest, TEX_DIR, marker=parsed.marker)
     return None
 
 
@@ -368,10 +374,6 @@ def existing_rarity_keys(arr: list[str]) -> set[str]:
     return keys
 
 
-def existing_name_ids(arr: list[str]) -> set[str]:
-    return {e.split()[0].lower() for e in arr if e.split()}
-
-
 def ask(prompt: str, default: str | None = None) -> str:
     if not sys.stdin.isatty():
         if default is not None:
@@ -410,14 +412,11 @@ class Plan:
     renames: list[tuple[str, str]] = field(default_factory=list)    # (orig, dest) names
     overwrites: list[Path] = field(default_factory=list)
     rarity_entries: list[str] = field(default_factory=list)
-    name_entries: list[str] = field(default_factory=list)
-    tag_entries: list[str] = field(default_factory=list)
     unknown: list[Path] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
     doll_names: set[str] = field(default_factory=set)
     # "<name> [flags] -> frames" lines describing the squeak textures in this batch.
     squeak_variants: list[str] = field(default_factory=list)
-    figurine_ids: set[str] = field(default_factory=set)
     # name -> sorted variant flag tags, for dolls registered without a flagless base model.
     no_base_dolls: dict[str, list[str]] = field(default_factory=dict)
 
@@ -434,8 +433,8 @@ def resolve_no_base(name: str, group: list[Asset], dry_run: bool) -> str:
     non-interactive/dry-run default, is "merge" when every variant has its own
     model file — the case the mod is set up for.
     """
-    model_flagsets = {frozenset(a.flags) for a in group if a.kind == "doll-model"}
-    tex_flagsets = {frozenset(a.flags) for a in group if a.kind == "doll-tex"}
+    model_flagsets = {frozenset(a.flags) for a in group if a.kind == "doll-model" and not a.marker}
+    tex_flagsets = {frozenset(a.flags) for a in group if a.kind == "doll-tex" and not a.marker}
     variant_labels = sorted(
         ", ".join(t.tag for t in sorted_flags(set(fs))) or "(flagless)" for fs in model_flagsets)
 
@@ -485,7 +484,7 @@ def repo_has_base_texture(name: str) -> bool:
 
 def repo_has_texture(name: str, flags: set[Flag]) -> bool:
     """Whether the repo already ships the regular texture for this exact flag combination."""
-    suffix = "".join(f.texture_suffix for f in sorted_flags(flags))
+    suffix = plush_suffix(flags)
     return ((TEX_DIR / f"pokedoll_{name}{suffix}_texture.png").exists()
             or (TEX_DIR / f"pokedoll_{name}{suffix}.png").exists())
 
@@ -549,7 +548,15 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
             # Ignore obvious non-assets quietly; report the rest.
             if f.suffix.lower() in (".png", ".json") or f.name.endswith(".geo.json"):
                 plan.unknown.append(f)
+                if "_figurine" in f.name.lower():
+                    plan.warnings.append(
+                        f"{f.name}: figurines no longer exist (they are plushies now) — rename it to "
+                        f"the pokedoll_<id> scheme if it should ship as a plushie.")
             continue
+        if a.dropped_flags:
+            plan.warnings.append(
+                f"{f.name}: texture-only flag(s) {', '.join(sorted(t.tag for t in a.dropped_flags))} "
+                f"left out of the file name — geo and animation names carry only shape flags.")
         # Folder hint for cross-checking the <dex>_<name> convention.
         parent = f.parent.name
         fm = RE_DEX_FOLDER.match(parent)
@@ -557,8 +564,7 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
         assets.append(a)
 
     # --- Group dolls -------------------------------------------------------- #
-    doll_assets = [a for a in assets if a.kind.startswith("doll")]
-    fig_assets = [a for a in assets if a.kind.startswith("fig")]
+    doll_assets = assets
 
     doll_names = sorted({a.name for a in doll_assets})
     names_without_base: set[str] = set()
@@ -568,8 +574,8 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
         models = [a for a in group if a.kind == "doll-model"]
         texes = [a for a in group if a.kind == "doll-tex"]
 
-        has_base_model = any(not a.flags for a in models) or repo_has_base_model(name)
-        has_base_tex = any(not a.flags for a in texes) or repo_has_base_texture(name)
+        has_base_model = any(not a.flags and not a.marker for a in models) or repo_has_base_model(name)
+        has_base_tex = any(not a.flags and not a.marker for a in texes) or repo_has_base_texture(name)
 
         if not has_base_model:
             names_without_base.add(name)
@@ -603,8 +609,13 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
         doll_assets = [a for a in doll_assets if a.name not in skipped_names]
 
     # --- Schedule file copies ---------------------------------------------- #
-    for a in doll_assets + fig_assets:
+    scheduled: dict[Path, Path] = {}
+    for a in doll_assets:
         dest = a.dest_dir / a.dest_name
+        if dest in scheduled:
+            plan.warnings.append(
+                f"{a.src.name} and {scheduled[dest].name} both become {a.dest_name} — the later one wins.")
+        scheduled[dest] = a.src
         if a.src.name != a.dest_name:
             plan.renames.append((a.src.name, a.dest_name))
         if dest.exists():
@@ -620,9 +631,9 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
     for name in sorted(plan.doll_names):
         combos: set[frozenset[Flag]] = set()
         for a in doll_assets:
-            # Squeak textures are alternate skins of a variant, never a variant of their own —
-            # the mod's registry skips them too, so they must not spawn a rarity entry.
-            if a.name == name and a.kind != "doll-squeak-tex":
+            # Marked files (squeak textures, state_N) are alternate skins/states of a variant,
+            # never a variant of their own, so they must not spawn a rarity entry.
+            if a.name == name and not a.marker:
                 combos.add(frozenset(a.flags))
         # A flagless base variant exists for normal dolls, but NOT for variant-only
         # dolls (e.g. sinistea) — don't invent a base rarity entry the game never sees.
@@ -647,54 +658,8 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
     # --- squeak textures ---------------------------------------------------- #
     check_squeak_textures(
         [a for a in doll_assets if a.kind == "doll-squeak-tex"],
-        [a for a in doll_assets if a.kind == "doll-tex"],
+        [a for a in doll_assets if a.kind == "doll-tex" and not a.marker],
         plan)
-
-    # --- figurine_names.json / figurine_tags.json -------------------------- #
-    fig_ids = sorted({a.name for a in fig_assets})
-    name_arr = load_json_array(FIGURINE_NAMES_JSON)
-    tag_arr = load_json_array(FIGURINE_TAGS_JSON)
-    have_names = existing_name_ids(name_arr)
-    have_tags = existing_name_ids(tag_arr)
-
-    for fid in fig_ids:
-        plan.figurine_ids.add(fid)
-        # A figurine variant (e.g. amongsans1015_devoured) attaches to a flagless base
-        # figurine, so validate the BASE model/texture specifically — a variant alone
-        # won't register (mirrors FigurineRegistry, which requires a flagless base).
-        has_base_model = any(a.kind == "fig-model" and a.name == fid and not a.flags for a in fig_assets) or \
-            (GEO_DIR / f"{fid}_figurine.geo.json").exists()
-        has_base_tex = any(a.kind == "fig-tex" and a.name == fid and not a.flags for a in fig_assets) or \
-            (TEX_DIR / f"{fid}_figurine_texture.png").exists() or (TEX_DIR / f"{fid}_figurine.png").exists()
-        variant_tags = sorted({t.tag for a in fig_assets if a.name == fid for t in a.flags})
-        if variant_tags:
-            plan.warnings.append(
-                f"Figurine '{fid}': variant(s) {', '.join(variant_tags)} detected — these attach to the "
-                f"base figurine and inherit its name with a flag prefix (e.g. 'Devoured {fid}').")
-        if not has_base_model:
-            plan.warnings.append(
-                f"Figurine '{fid}': no base model {fid}_figurine.geo.json — a variant needs a base "
-                f"figurine to attach to; it will NOT load.")
-        if not has_base_tex:
-            plan.warnings.append(f"Figurine '{fid}': missing base texture {fid}_figurine_texture.png — it will NOT load.")
-
-        if fid not in have_names:
-            default_name = "_".join(w.capitalize() for w in fid.split("_"))
-            if dry_run:
-                plan.name_entries.append(f"{fid} <PROMPT-NAME ({default_name})>")
-            else:
-                disp = ask(f"  Display name for figurine '{fid}'", default_name)
-                if " " in disp:
-                    print("    note: figurine display names should be a single token; spaces may be truncated.")
-                plan.name_entries.append(f"{fid} {disp}")
-
-        if fid not in have_tags:
-            if dry_run:
-                plan.tag_entries.append(f"{fid} <PROMPT-TAGS?>")
-            elif confirm(f"  Add tags for figurine '{fid}' (e.g. cobblemon_team)?", default=False):
-                tags = ask(f"    Tags for '{fid}' (space-separated)", "").strip()
-                if tags:
-                    plan.tag_entries.append(f"{fid} {tags}")
 
     return plan
 
@@ -708,7 +673,6 @@ def print_summary(plan: Plan) -> None:
     print("=" * 70)
 
     print(f"\nDolls detected: {', '.join(sorted(plan.doll_names)) or '(none)'}")
-    print(f"Figurines detected: {', '.join(sorted(plan.figurine_ids)) or '(none)'}")
 
     if plan.no_base_dolls:
         print("\nVariant-only dolls (no flagless base — registered as a base doll with flag variants):")
@@ -734,15 +698,6 @@ def print_summary(plan: Plan) -> None:
     print(f"\ndoll_rarity.json additions ({len(plan.rarity_entries)}):")
     for e in plan.rarity_entries:
         print(f"  + \"{e}\"")
-
-    if plan.name_entries:
-        print(f"\nfigurine_names.json additions ({len(plan.name_entries)}):")
-        for e in plan.name_entries:
-            print(f"  + \"{e}\"")
-    if plan.tag_entries:
-        print(f"\nfigurine_tags.json additions ({len(plan.tag_entries)}):")
-        for e in plan.tag_entries:
-            print(f"  + \"{e}\"")
 
     if plan.unknown:
         print(f"\nUnrecognized files (NOT handled -- likely decorative blocks needing Java changes, "
@@ -775,19 +730,9 @@ def apply_plan(plan: Plan, mirror_dir: Path | None) -> list[Path]:
         arr.extend(plan.rarity_entries)
         write_json_array(DOLL_RARITY_JSON, arr)
         changed.append(DOLL_RARITY_JSON)
-    if plan.name_entries:
-        arr = load_json_array(FIGURINE_NAMES_JSON)
-        arr.extend(plan.name_entries)
-        write_json_array(FIGURINE_NAMES_JSON, arr)
-        changed.append(FIGURINE_NAMES_JSON)
-    if plan.tag_entries:
-        arr = load_json_array(FIGURINE_TAGS_JSON)
-        arr.extend(plan.tag_entries)
-        write_json_array(FIGURINE_TAGS_JSON, arr)
-        changed.append(FIGURINE_TAGS_JSON)
 
     if mirror_dir is not None:
-        for jp in (DOLL_RARITY_JSON, FIGURINE_NAMES_JSON, FIGURINE_TAGS_JSON):
+        for jp in (DOLL_RARITY_JSON,):
             if jp in changed:
                 mdest = mirror_dir / jp.relative_to(REPO_ROOT)
                 mdest.parent.mkdir(parents=True, exist_ok=True)
@@ -817,7 +762,7 @@ def remote_web_url(remote: str) -> str | None:
 
 
 def default_branch_name(plan: Plan) -> str:
-    bits = sorted(plan.doll_names | plan.figurine_ids)
+    bits = sorted(plan.doll_names)
     stamp = datetime.now().strftime("%Y%m%d")
     slug = "-".join(bits[:3]) if bits else "assets"
     if len(bits) > 3:
@@ -831,11 +776,9 @@ def args_branch_or(default: str, cfg: dict) -> str:
 
 
 def pr_body(plan: Plan) -> str:
-    lines = ["Automated doll/figurine upload.", ""]
+    lines = ["Automated doll upload.", ""]
     if plan.doll_names:
         lines.append("**Dolls:** " + ", ".join(sorted(plan.doll_names)))
-    if plan.figurine_ids:
-        lines.append("**Figurines:** " + ", ".join(sorted(plan.figurine_ids)))
     lines += ["", f"Files added/updated: {len(plan.copies)}.",
               f"Rarity entries: {len(plan.rarity_entries)}."]
     return "\n".join(lines)
@@ -856,7 +799,7 @@ def do_manual(plan: Plan, changed: list[Path], mirror_dir: Path, cfg: dict) -> N
     print("\nTo commit & push manually (stages only the files above):")
     print(f"  git checkout -b {branch}")
     print(f"  git add -- {add_args}")
-    print(f'  git commit -m "Add dolls: {", ".join(sorted(plan.doll_names | plan.figurine_ids)) or "assets"}"')
+    print(f'  git commit -m "Add dolls: {", ".join(sorted(plan.doll_names)) or "assets"}"')
     print(f"  git push -u {cfg['remote']} {branch}")
     if web:
         print(f"\nThen open a PR:\n  {web}/compare/{base}...{branch}?expand=1")
@@ -907,7 +850,7 @@ def do_gh(plan: Plan, changed: list[Path], cfg: dict) -> None:
     branch = args_branch_or(default_branch_name(plan), cfg)
     base = cfg["base_branch"]
     remote = cfg["remote"]
-    title = "Add dolls: " + (", ".join(sorted(plan.doll_names | plan.figurine_ids)) or "assets")
+    title = "Add dolls: " + (", ".join(sorted(plan.doll_names)) or "assets")
 
     # 1. Create the branch and stage + commit ONLY the paths we placed/edited.
     #    (Never `git add -A` — that would sweep in unrelated working-tree changes,
@@ -936,67 +879,80 @@ def do_gh(plan: Plan, changed: list[Path], cfg: dict) -> None:
 # Self-test
 # --------------------------------------------------------------------------- #
 def self_test() -> int:
-    print(f"Flag source: {len(FLAGS)} model ({FLAGS_SOURCE}), {len(FIG_FLAGS)} figurine ({FIG_FLAGS_SOURCE})")
+    print(f"Flag source: {len(FLAGS)} model ({FLAGS_SOURCE})")
 
+    # (source file name, expected id, expected flag tags, expected destination name)
     cases = [
-        ("pokedoll_pichu_spiky_eared.png", "pichu", {"spiky", "eared"}),
-        ("pokedoll_absol_shiny_texture.png", "absol", {"shiny"}),
-        ("pokedoll_gholdengo_netherite.png", "gholdengo", {"netherite"}),
-        ("pokedoll_calyrex_animated.geo.json", "calyrex", {"animated"}),
-        ("pokedoll_combee_female.png", "combee", {"female"}),
-        ("pokedoll_snorunt_family_animated.geo.json", "snorunt", {"family", "animated"}),
-        ("pokedoll_eevee_texture.png", "eevee", set()),
-        ("pokedoll_marshadow_zenith.geo.json", "marshadow", {"zenith"}),
+        # Old-style names: flags in any order are re-sorted alphabetically after "__".
+        ("pokedoll_pichu_spiky_eared.png", "pichu", {"spiky", "eared"}, "pokedoll_pichu__eared_spiky_texture.png"),
+        ("pokedoll_absol_shiny_texture.png", "absol", {"shiny"}, "pokedoll_absol__shiny_texture.png"),
+        ("pokedoll_gholdengo_netherite.png", "gholdengo", {"netherite"}, "pokedoll_gholdengo__netherite_texture.png"),
+        ("pokedoll_calyrex_animated.animation.json", "calyrex", {"animated"}, "pokedoll_calyrex__animated.animation.json"),
+        ("pokedoll_combee_female.png", "combee", {"female"}, "pokedoll_combee__female_texture.png"),
+        ("pokedoll_snorunt_family_animated.geo.json", "snorunt", {"family", "animated"},
+         "pokedoll_snorunt__animated_family.geo.json"),
+        ("pokedoll_eevee_texture.png", "eevee", set(), "pokedoll_eevee_texture.png"),
+        ("pokedoll_marshadow_zenith.geo.json", "marshadow", {"zenith"}, "pokedoll_marshadow__zenith.geo.json"),
+        ("pokedoll_eiscue_noice_shiny_texture.png", "eiscue", {"noice", "shiny"},
+         "pokedoll_eiscue__noice_shiny_texture.png"),
         # Variant-only doll: the antique/phony suffixes must strip to the base 'sinistea'.
-        ("pokedoll_sinistea_antique.geo.json", "sinistea", {"antique"}),
-        ("pokedoll_sinistea_phony_shiny_texture.png", "sinistea", {"phony", "shiny"}),
+        ("pokedoll_sinistea_antique.geo.json", "sinistea", {"antique"}, "pokedoll_sinistea__antique.geo.json"),
+        ("pokedoll_sinistea_phony_shiny_texture.png", "sinistea", {"phony", "shiny"},
+         "pokedoll_sinistea__phony_shiny_texture.png"),
+        # Ids may contain single underscores, never a double one.
+        ("pokedoll_applin_basket.geo.json", "applin_basket", set(), "pokedoll_applin_basket.geo.json"),
+        ("pokedoll___morph.geo.json", "morph", set(), "pokedoll_morph.geo.json"),
+        # Current-scheme names are kept as they are.
+        ("pokedoll_snorunt__animated_family_shiny_texture.png", "snorunt", {"animated", "family", "shiny"},
+         "pokedoll_snorunt__animated_family_shiny_texture.png"),
+        ("pokedoll_applin_basket__shiny.png", "applin_basket", {"shiny"},
+         "pokedoll_applin_basket__shiny_texture.png"),
     ]
     ok = True
-    for fn, exp_name, exp_tags in cases:
-        body = re.sub(r"\.(geo\.json|animation\.json|png)$", "", fn, flags=re.IGNORECASE)
-        body = re.sub(r"^pokedoll_", "", body, flags=re.IGNORECASE)
-        name, flags = parse_suffixes(body)
-        tags = {f.tag for f in flags}
-        status = "ok " if (name == exp_name and tags == exp_tags) else "FAIL"
+    for fn, exp_name, exp_tags, exp_dest in cases:
+        a = classify(Path(fn))
+        name = a.name if a else None
+        tags = {f.tag for f in a.flags} if a else set()
+        dest = a.dest_name if a else None
+        status = "ok " if (name == exp_name and tags == exp_tags and dest == exp_dest) else "FAIL"
         if status == "FAIL":
             ok = False
-        print(f"  [{status}] {fn} -> name={name!r} flags={sorted(tags)} (expected {exp_name!r} {sorted(exp_tags)})")
+        print(f"  [{status}] {fn} -> {dest} name={name!r} flags={sorted(tags)} "
+              f"(expected {exp_dest} {exp_name!r} {sorted(exp_tags)})")
 
-    # Flag tables were sourced (from the mod when in a checkout, else the fallback).
+    # Flag table was sourced (from the mod when in a checkout, else the fallback).
     assert "antique" in FLAG_BY_TAG and "phony" in FLAG_BY_TAG, "antique/phony must be known model flags"
-    assert "devoured" in FIG_FLAG_BY_TAG, "devoured must be a known figurine flag"
+    assert {f.tag for f in SHAPE_FLAGS} == {"animated", "antique", "eared", "family", "noice", "phony",
+                                           "posed", "spiky", "zenith"}, "shape flags"
+    assert "gigantic" not in {f.tag for f in TEXTURE_FLAGS | SHAPE_FLAGS}, "gigantic is never in a file name"
 
     # Classification smoke checks.
-    fig = classify(Path("doncheadle_figurine.geo.json"))
-    assert fig and fig.kind == "fig-model" and fig.name == "doncheadle" and not fig.flags, "figurine model classify"
-    fig_v = classify(Path("amongsans1015_devoured_figurine.geo.json"))
-    assert fig_v and fig_v.kind == "fig-model" and fig_v.name == "amongsans1015" \
-        and {f.tag for f in fig_v.flags} == {"devoured"} \
-        and fig_v.dest_name == "amongsans1015_devoured_figurine.geo.json", "figurine variant classify"
     tex = classify(Path("pokedoll_pikachu_shiny.png"))
-    assert tex and tex.dest_name == "pokedoll_pikachu_shiny_texture.png", "texture normalization"
-    # Squeak textures: the marker sits after the flag suffixes and must not become part of the name.
+    assert tex and tex.dest_name == "pokedoll_pikachu__shiny_texture.png", "texture normalization"
+    # Squeak textures: the marker comes after the flags and must not become part of the name.
     sq = classify(Path("pokedoll_pikachu_squeak.png"))
     assert (sq and sq.kind == "doll-squeak-tex" and sq.name == "pikachu" and not sq.flags
             and sq.squeak_frame is None
-            and sq.dest_name == "pokedoll_pikachu_squeak_texture.png"), "squeak texture classify"
+            and sq.dest_name == "pokedoll_pikachu__squeak_texture.png"), "squeak texture classify"
     sq_n = classify(Path("pokedoll_pikachu_shiny_squeak_2_texture.png"))
     assert (sq_n and sq_n.kind == "doll-squeak-tex" and sq_n.name == "pikachu"
             and {f.tag for f in sq_n.flags} == {"shiny"} and sq_n.squeak_frame == 2
-            and sq_n.dest_name == "pokedoll_pikachu_shiny_squeak_2_texture.png"), "numbered squeak classify"
-    # The marker is also accepted before the flags and moved to the end (the only spelling the
-    # game probes for), keeping the artist's flag ordering intact.
+            and not sq_n.squeak_marker_moved
+            and sq_n.dest_name == "pokedoll_pikachu__shiny_squeak_2_texture.png"), "numbered squeak classify"
+    # In old-style names the marker is also accepted before the flags and moved after them.
     sq_pre = classify(Path("pokedoll_bellibolt_squeak_1_shiny_texture.png"))
     assert (sq_pre and sq_pre.kind == "doll-squeak-tex" and sq_pre.name == "bellibolt"
             and {f.tag for f in sq_pre.flags} == {"shiny"} and sq_pre.squeak_frame == 1
             and sq_pre.squeak_marker_moved
-            and sq_pre.dest_name == "pokedoll_bellibolt_shiny_squeak_1_texture.png"), "pre-flag squeak classify"
+            and sq_pre.dest_name == "pokedoll_bellibolt__shiny_squeak_1_texture.png"), "pre-flag squeak classify"
     sq_pre_u = classify(Path("pokedoll_snorunt_squeak_shiny_family_animated.png"))
     assert (sq_pre_u and sq_pre_u.kind == "doll-squeak-tex" and sq_pre_u.name == "snorunt"
             and {f.tag for f in sq_pre_u.flags} == {"shiny", "family", "animated"}
             and sq_pre_u.squeak_frame is None
-            and sq_pre_u.dest_name == "pokedoll_snorunt_shiny_family_animated_squeak_texture.png"),         "pre-flag unnumbered squeak classify"
-    assert not classify(Path("pokedoll_pikachu_shiny_squeak_2_texture.png")).squeak_marker_moved,         "canonical squeak name must not be reported as moved"
+            and sq_pre_u.dest_name == "pokedoll_snorunt__animated_family_shiny_squeak_texture.png"), \
+        "pre-flag unnumbered squeak classify"
+    assert not classify(Path("pokedoll_pikachu__shiny_squeak_2_texture.png")).squeak_marker_moved, \
+        "current-scheme squeak name must not be reported as moved"
     # A doll whose own name ends in 'squeak' is still a plain texture, and one actually called
     # 'squeak' can still ship a squeak texture (the last marker wins).
     plain = classify(Path("pokedoll_squeak_texture.png"))
@@ -1006,6 +962,24 @@ def self_test() -> int:
             and sq_self.squeak_frame == 1), "squeak-named doll squeak classify"
     squeaky = classify(Path("pokedoll_squeaky_texture.png"))
     assert squeaky and squeaky.kind == "doll-tex" and squeaky.name == "squeaky", "'squeaky' is not a marker"
+    # Current-scheme squeak with no flags: the marker still follows the double underscore.
+    sq_bare = classify(Path("pokedoll_x__squeak_1_texture.png"))
+    assert (sq_bare and sq_bare.kind == "doll-squeak-tex" and sq_bare.name == "x" and not sq_bare.flags
+            and sq_bare.squeak_frame == 1
+            and sq_bare.dest_name == "pokedoll_x__squeak_1_texture.png"), "flagless current-scheme squeak"
+    # Geo/animation names carry only shape flags; texture-only flags are dropped (and reported).
+    geo = classify(Path("pokedoll_absol_shiny.geo.json"))
+    assert (geo and geo.dest_name == "pokedoll_absol.geo.json" and not geo.flags
+            and {f.tag for f in geo.dropped_flags} == {"shiny"}), "texture-only flag dropped from geo name"
+    # A state marker comes last and is kept; squeak markers are texture-only.
+    st = classify(Path("pokedoll_amongsans1015__state_1.geo.json"))
+    assert st and st.kind == "doll-model" and st.marker == "state_1" \
+        and st.dest_name == "pokedoll_amongsans1015__state_1.geo.json", "state marker classify"
+    assert classify(Path("pokedoll_x__squeak.geo.json")) is None, "squeak marker on a model is rejected"
+    # Malformed current-scheme names, and old figurine files, are not classified.
+    assert classify(Path("pokedoll_x__bogus.geo.json")) is None, "unknown flag rejected"
+    assert classify(Path("pokedoll_x__squeak_1_shiny_texture.png")) is None, "marker must be last"
+    assert classify(Path("doncheadle_figurine.geo.json")) is None, "figurine files are not classified"
     print("  [ok ] classification smoke checks")
     print("\nSELF-TEST PASSED" if ok else "\nSELF-TEST FAILED")
     return 0 if ok else 1
@@ -1023,7 +997,7 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             pass
 
-    ap = argparse.ArgumentParser(description="Pokeblocks doll/figurine asset uploader.")
+    ap = argparse.ArgumentParser(description="Pokeblocks plushie (doll) asset uploader.")
     ap.add_argument("source", nargs="?", help="Path to the received .zip or an extracted folder.")
     ap.add_argument("--pr-mode", choices=["manual", "gh"], help="Override config pr_mode.")
     ap.add_argument("--branch", help="Branch name to use (gh mode / suggested in manual mode).")
@@ -1040,7 +1014,7 @@ def main() -> int:
         print(f"ERROR: assets dir not found at {ASSETS} — run this from within the repo.")
         return 2
 
-    print(f"Flags: {len(FLAGS)} model ({FLAGS_SOURCE}), {len(FIG_FLAGS)} figurine ({FIG_FLAGS_SOURCE}).")
+    print(f"Flags: {len(FLAGS)} model ({FLAGS_SOURCE}).")
     if FLAGS_SOURCE.startswith("baked-in"):
         print(f"  ! Could not read {MODELFLAG_JAVA.name}; using the baked-in snapshot, which may be stale.")
 

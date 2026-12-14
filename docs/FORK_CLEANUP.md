@@ -9,7 +9,7 @@ All asset paths are under `common/src/main/resources/assets/pokeblocks/` unless 
 ### Compendiums (Doll and Figurine)
 Commits: `273bdc5`, `0c533d2`, `904777a`
 - [ ] Remove
-- AI assets (Confirmed, generator `tools/gen_compendium_assets.py`):
+- AI assets (Confirmed, generator now `archive/tools/gen_compendium_assets.py`):
   - [ ] `textures/item/compendium_texture.png`
   - [ ] `textures/item/figurine_compendium_texture.png`
   - [ ] `textures/gui/compendium/book_spread.png`
@@ -125,7 +125,10 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
 `doll_uploader.py`, `doll_wall_bench.py`, `gen_compendium_assets.py`, ~~`gen_phone_assets.py`~~,
 `item_centering_check.py`, ~~`surgery_check.py`~~, `uploader_config.json`.
 - [x] `gen_phone_assets.py` and `surgery_check.py` removed with their features.
-- [ ] Remove the remaining generators once their assets are replaced or removed. Each run overwrites its output files.
+- [x] Keep tools that help adapt to future changes: `doll_uploader.py` (updated to the new naming,
+      figurine handling removed) and the new `migrate_plush_names.py`. `gen_compendium_assets.py` moved
+      to `archive/tools/` (it overwrites its output on every run); the bench tools are in
+      `archive/dev-tools/`.
 
 ## Plan (in order)
 
@@ -170,7 +173,7 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
            figurine-like plushies later (a "figurine model type" flag, or poses as states).
          - A `figurines/` folder in a server pack is read as `dolls/`.
          - Placed figurines and figurine items disappear from existing worlds (accepted).
-   - [ ] 3b-2. `pokedoll_<id>__<flags>` names, one shared name helper for the resolver, hitboxes and
+   - [x] 3b-2. `pokedoll_<id>__<flags>` names (`pokemon/PlushNames`), one shared name helper for the resolver, hitboxes and
          registry. Decisions:
          - `__morph` becomes `morph` (changes like this are fine until the last bugfix step).
          - Geo/animation names keep only shape flags (shiny, netherite, male, female are

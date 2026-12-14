@@ -20,9 +20,10 @@ The built pack always advertises a **content-derived UUID** so the vanilla clien
 
 On `onServerAboutToStart`, Pokeblocks builds and caches the merged pack:
 
-- When `include_builtin_assets` is on (the default), the mod's own bundled doll/figurine/decoration assets (`assets/pokeblocks/{geo,textures,animations}/block/`) are loaded **first**, at the lowest priority — see [Doll-only mod updates](#doll-only-mod-updates-outdated-clients-still-see-new-dolls) below for why.
+- When `include_builtin_assets` is on (the default), the mod's own bundled doll/decoration assets (`assets/pokeblocks/{geo,textures,animations}/block/`) are loaded **first**, at the lowest priority — see [Doll-only mod updates](#doll-only-mod-updates-outdated-clients-still-see-new-dolls) below for why.
 - Every sub-pack under `config/Pokeblocks/resourcepack/` is scanned and merged into `<serverDir>/pokeblocks_custom_pack.zip`. Sub-packs always override the built-in assets, so admin retextures of built-in dolls keep working.
-- The merged `pack.mcmeta` is written with **`pack_format` 26** and description **`Pokeblocks Custom Dolls`**.
+- Old-style plushie file names in sub-packs (single underscores, any flag order, e.g. `pokedoll_x_shiny_texture.png`) are upgraded to the current `pokedoll_<id>__<flags>` names while the pack is built. See [Custom Content & Admin Override Packs](Custom-Content-Packs#doll-file-names) for the naming rules.
+- The merged `pack.mcmeta` is written with **`pack_format` 34** and description **`Pokeblocks Custom Dolls`**.
 - Sub-packs are loaded in **alphabetical order** for a deterministic, stable hash. The `custom/` folder is loaded **last**, so it overrides all other sub-packs.
 - Cross-pack file conflicts are logged during the build (overriding a built-in asset is intentional and not logged as a conflict).
 - All zip entries are written with a fixed timestamp (`setTime(0L)`) so the same inputs always produce the same hash.
@@ -35,7 +36,7 @@ Before rebuilding, Pokeblocks computes an **input fingerprint** — a SHA-1 over
 
 ## Doll-only mod updates (outdated clients still see new dolls)
 
-Dolls, figurines and generic decorations are **data-driven**: they are not individual blocks or items, so a mod update that only adds new dolls adds **no new registry entries and no new network payloads**. That means a client running an **older Pokeblocks version can still join** a server running a newer one — and, thanks to `include_builtin_assets`, still **see** the new dolls:
+Dolls and generic decorations are **data-driven**: they are not individual blocks or items, so a mod update that only adds new dolls adds **no new registry entries and no new network payloads**. That means a client running an **older Pokeblocks version can still join** a server running a newer one — and, thanks to `include_builtin_assets`, still **see** the new dolls:
 
 ```toml
 [resourcepack]
@@ -54,7 +55,7 @@ include_builtin_assets = true   # default
 
 - Updates that add new **blocks, items, entities, sounds or other registry entries** (e.g. new *decorative* furniture blocks, which are individually registered) still require the matching client version — the loaders' registry sync will refuse older clients.
 - Clients older than the version that introduced this feature don't have the resource re-scan wiring and can't benefit retroactively.
-- Cosmetic metadata that lives in server config (rarity overrides, figurine display names) is applied server-side; an outdated client derives display names from the doll id and computes rarity from flags, which can differ slightly from the server's overrides in tooltips.
+- Cosmetic metadata that lives in server config (rarity overrides, doll display names) is applied server-side; an outdated client derives display names from the doll id and computes rarity from flags, which can differ slightly from the server's overrides in tooltips.
 
 Turning `include_builtin_assets` **off** restores the old behavior: only admin custom assets are served (the pack is skipped entirely when there are none), and players need the server's mod version to see newly added dolls. Note that with it **on**, a server with no custom assets now serves a pack where it previously served none — players see the vanilla resource-pack prompt (and are kicked on decline if `kick_on_decline = true`).
 
@@ -69,7 +70,7 @@ delta_serving = true   # default; only applies when distribution = self_host
 
 With built-in assets bundled, the full pack is mostly stuff an up-to-date player already has. Delta serving fixes that with a tiny handshake on join:
 
-1. The server sends delta-capable clients a **pack manifest** — every served zip entry with its SHA-1 — over an **optional** custom payload channel (`pokeblocks:pack_manifest` / `pokeblocks:pack_request`; a `pokeblocks:pack_sync` channel on Forge).
+1. The server sends delta-capable clients a **pack manifest** — every served zip entry with its SHA-1 — over an **optional** custom payload channel (`pokeblocks:pack_manifest` / `pokeblocks:pack_request`).
 2. The client hashes the doll assets its own mod jar can already resolve, diffs, and answers with a **bitset** ("I need entries 3, 17, …") — a few bytes regardless of how many assets the mod grows.
 3. The server builds a **subset zip** with exactly those entries (LRU-cached — identical installs share one delta), serves it from the same built-in HTTP server under `/pokeblocks_delta/<sha>.zip`, and pushes that per-player URL through the ordinary vanilla pack packet.
 
@@ -81,9 +82,9 @@ In practice: an up-to-date player downloads only the admin custom assets and the
 
 ## Server-authoritative display values (`server_overrides.json`)
 
-Every built pack also carries `assets/pokeblocks/server_overrides.json` — a snapshot of the server's **effective** display configuration: `doll_rarity` overrides, `rarity_weights`, `rarity_acquisition_divisors`, `ignored_rarity_flags`, and the figurine `names`/`descriptions`/`tags`. The sections use the same line formats as the config files they mirror, so you can read a served pack's values directly.
+Every built pack also carries `assets/pokeblocks/server_overrides.json` — a snapshot of the server's **effective** display configuration: `doll_rarity` overrides, `rarity_weights`, `rarity_acquisition_divisors`, `ignored_rarity_flags`, `pokedoll_names` and `pokedoll_descriptions`. The sections use the same line formats as the config files they mirror, so you can read a served pack's values directly.
 
-When the pack applies on a client, the mod parses this file and answers **all** rarity/name lookups from it — tooltips, compendium rarity tiers, drop-chance percentages and figurine names now show the *server's* configuration, not whatever the player's local files say (including *absence*: an override the server doesn't have resolves as absent on the client, even if a local file defines one). When the pack is removed on disconnect, the resource reload drops the snapshot and local values take over again.
+When the pack applies on a client, the mod parses this file and answers **all** rarity/name lookups from it — tooltips, compendium rarity tiers, drop-chance percentages, doll names and descriptions now show the *server's* configuration, not whatever the player's local files say (including *absence*: an override the server doesn't have resolves as absent on the client, even if a local file defines one). When the pack is removed on disconnect, the resource reload drops the snapshot and local values take over again.
 
 Because the pack's input fingerprint hashes this document, editing `doll_rarity.json` (or any of the mirrored files) and running `/pokeblocks resourcepack rebuild` re-hashes the pack and re-syncs every online player.
 
@@ -93,9 +94,9 @@ Because the pack's input fingerprint hashes this document, editing `doll_rarity.
 config/Pokeblocks/resourcepack/
   <anypack>/            # a folder OR a .zip; loaded in alphabetical order
     assets/
-      dolls/      {models,textures,animations}/<bare-id>.<ext>   # typed layout (preferred)
-      figurines/  {models,textures}/<bare-id>.<ext>
-      decorations/{models,textures}/<bare-id>.<ext>
+      dolls/      {models,textures,animations}/<id>[__<flags>][_<marker>].<ext>   # typed layout (preferred)
+      decorations/{models,textures,animations}/<bare-id>.<ext>
+      # an old figurines/ folder is read as dolls/
   custom/               # loaded LAST -> overrides all other sub-packs; may contain pack.png (pack icon)
     assets/{models,textures,animations}/<full_name>
 ```
@@ -251,12 +252,13 @@ See [Commands](Commands) for the complete command reference.
 
 ## Where to look in code
 
-- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/ResourcePackServer.java` — content-derived `packUuid` (37–39), HTTP handler ETag/304 (69–95), advertised-host resolution (101–117), `prepare`/distribution switch (164–202), push packet (205–211), `pushTo`/`pushToAll` (222–242).
-- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/CustomPackManager.java` — `buildAndCache` + input-fingerprint rebuild-skip (37–69), cached SHA accessors.
-- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/CustomPackBuilder.java` — `PACK_NAME` (41), `buildResourcePack` (203–320), `pack.mcmeta` `pack_format` 26 (280–287), `computeSHA1` (445–462), `computeInputFingerprint` (467–493).
-- `common/src/main/java/dev/mrshawn/pokeblocks/config/PokeblocksConfig.java` — defaults (19–25, 148–153), `[resourcepack]` parsing (203–211), key comments (305–334).
+- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/ResourcePackServer.java` — content-derived `packUuid`, HTTP handler ETag/304, advertised-host resolution, `prepare`/distribution switch, push packet, `pushTo`/`pushToAll`.
+- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/CustomPackManager.java` — `buildAndCache` + input-fingerprint rebuild-skip, cached SHA accessors.
+- `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/CustomPackBuilder.java` — `PACK_NAME`, `buildResourcePack`, `pack.mcmeta` (`pack_format` 34), old-name upgrade, `computeSHA1`, `computeInputFingerprint`.
+- `common/src/main/java/dev/mrshawn/pokeblocks/pokemon/PlushNames.java` — the plushie file-name scheme and the old-name upgrade.
+- `common/src/main/java/dev/mrshawn/pokeblocks/config/PokeblocksConfig.java` — defaults, `[resourcepack]` parsing, key comments.
 - `common/src/main/java/dev/mrshawn/pokeblocks/config/PackDistribution.java` — `SELF_HOST`/`REMOTE_URL` enum + alias parsing.
-- `common/src/main/java/dev/mrshawn/pokeblocks/command/ResourcePackCMD.java` — command registration (33–41), `rebuild` (43–90), `saveexample` (92–133), permission level 2.
-- `common/src/main/java/dev/mrshawn/pokeblocks/PokeblocksServerLifecycle.java:62` — `buildAndCache` on server about-to-start.
-- `common/src/main/java/dev/mrshawn/pokeblocks/mixin/PlayerJoinMixin.java:25` — `pushTo` on player join.
+- `common/src/main/java/dev/mrshawn/pokeblocks/command/ResourcePackCMD.java` — command registration, `rebuild`, `saveexample`, permission level 2.
+- `common/src/main/java/dev/mrshawn/pokeblocks/PokeblocksServerLifecycle.java` — `buildAndCache` on server about-to-start.
+- `common/src/main/java/dev/mrshawn/pokeblocks/mixin/PlayerJoinMixin.java` → `resourcepack/sync/ServerPackSync.onPlayerJoin` — delta negotiation or full-pack `pushTo` on player join.
 - `common/src/main/java/dev/mrshawn/pokeblocks/resourcepack/PackBuildResult.java` — build-result record.

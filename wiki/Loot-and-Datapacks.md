@@ -1,15 +1,15 @@
 # Loot & Datapacks
 
-How other mods, datapacks and command blocks can **create**, **roll** and **match** Pokeblocks dolls without touching Java. Everything on this page is plain JSON (or a `/give`) and works identically on Forge, NeoForge and Fabric.
+How other mods, datapacks and command blocks can **create**, **roll** and **match** Pokeblocks dolls without touching Java. Everything on this page is plain JSON (or a `/give`) and works identically on NeoForge and Fabric.
 
-Dolls are **not** separate items. Every doll is the single `pokeblocks:pokedoll` item and every figurine is `pokeblocks:figurine`; *which* doll a stack is lives in its `minecraft:block_entity_data` component. That gives you two routes:
+Dolls are **not** separate items. Every doll (plushie) is the single `pokeblocks:pokedoll` item; *which* doll a stack is lives in its `minecraft:block_entity_data` component. That gives you two routes:
 
 1. **Name one fixed doll** with vanilla's `minecraft:set_components` (or a `/give` with components).
-2. **Roll a doll** with the `pokeblocks:random_doll` / `pokeblocks:random_figurine` loot functions, which pick from the same rarity-weighted pool the mod injects into chests and honour every server-side exclusion.
+2. **Roll a doll** with the `pokeblocks:random_doll` loot function, which picks from the same rarity-weighted pool the mod injects into chests and honour every server-side exclusion.
 
 To *recognise* a doll (advancements, loot conditions, `/clear`, `/execute if items`), use the `pokeblocks:doll` item sub-predicate.
 
-> **Bare items default to Substitute.** A `pokeblocks:pokedoll` with no component at all is read as the default doll (`substitute`). That keeps old items working, but it is almost always a mistake in a loot table, so the server logs **one warning per session** the first time it reads such a stack, pointing here. Always set the doll explicitly with one of the two routes below.
+> **Bare items default to the placeholder doll.** A `pokeblocks:pokedoll` with no component at all is read as the default doll (`placeholder`). That keeps old items working, but it is almost always a mistake in a loot table, so the server logs **one warning per session** the first time it reads such a stack, pointing here. Always set the doll explicitly with one of the two routes below.
 
 ---
 
@@ -17,12 +17,11 @@ To *recognise* a doll (advancements, loot conditions, `/clear`, `/execute if ite
 
 The component is `minecraft:block_entity_data`, holding the block-entity NBT the doll would have when placed. The mod writes a **minimal canonical form** and you should too, so your dolls stack with picked-up, crafted and chest-found ones (stacks only merge when their components are byte-identical):
 
-| Key | Dolls | Figurines | Notes |
-|-----|-------|-----------|-------|
-| `id` | `"pokeblocks:pokedoll"` | `"pokeblocks:figurine"` | Always present. Vanilla rewrites it from the registered block entity on pick-block, so it must be exactly this value. |
-| `pokemon` | the doll's id, e.g. `"applin"` | — | Lower-case registry key (the file name part of `pokedoll_<name>.geo.json`). |
-| `figurine` | — | the figurine's id, e.g. `"doncheadle"` | |
-| flags | `shiny: 1b`, `gigantic: 1b`, … | `devoured: 1b`, … | **Only flags that are `true` are written.** Never write `shiny: 0b`; a missing flag already means false. |
+| Key | Value | Notes |
+|-----|-------|-------|
+| `id` | `"pokeblocks:pokedoll"` | Always present. Vanilla rewrites it from the registered block entity on pick-block, so it must be exactly this value. |
+| `pokemon` | the doll's id, e.g. `"applin"` or `"doncheadle"` | Lower-case registry key (the id part of `pokedoll_<id>.geo.json`; ids may contain single underscores, e.g. `washing_machine`). |
+| flags | `shiny: 1b`, `gigantic: 1b`, … | **Only flags that are `true` are written.** Never write `shiny: 0b`; a missing flag already means false. |
 
 Doll flags: `shiny`, `gigantic`, `family`, `animated`, `posed`, `netherite`, `zenith`, `noice`, `spiky`, `eared`, `male`, `female`, `phony`, `antique` — each doll supports only some of them (`/pokeblocks dollinfo <pokemon>` lists which; see [Commands](Commands)). A flag combination the doll has no model/texture for renders as the missing-model doll.
 
@@ -31,7 +30,6 @@ Doll flags: `shiny`, `gigantic`, `family`, `animated`, `posed`, `netherite`, `ze
 ```text
 /give @s pokeblocks:pokedoll[minecraft:block_entity_data={id:"pokeblocks:pokedoll",pokemon:"applin"}]
 /give @s pokeblocks:pokedoll[minecraft:block_entity_data={id:"pokeblocks:pokedoll",pokemon:"applin",shiny:1b}] 4
-/give @s pokeblocks:figurine[minecraft:block_entity_data={id:"pokeblocks:figurine",figurine:"doncheadle"}]
 ```
 
 (Ops can also use `/pokeblocks pokegive`, which fills the component in for you.)
@@ -86,7 +84,7 @@ All parameters are optional:
 | `shiny_chance` | number 0–1 | After the pick, an independent chance to upgrade it to its shiny counterpart — only if that doll actually ships a shiny texture for that flag set and the shiny variant is itself allowed in loot. Default `0`. |
 | `conditions` | list | Standard loot conditions, as on every vanilla function. |
 
-Every combination respects the server's exclusions (`[loot] excluded_flags`, `excluded_dolls`, and dolls that add-ons keep out of loot). A parameter set that leaves nothing to roll (unknown group, excluded-only list) leaves the stack unchanged and logs one warning for that function.
+Every combination respects the server's exclusions (`[loot] excluded_flags` and `excluded_dolls`). A parameter set that leaves nothing to roll (unknown group, excluded-only list) leaves the stack unchanged and logs one warning for that function.
 
 ### Example: a structure chest table
 
@@ -147,38 +145,17 @@ A conditional roll works the same way as any vanilla function — for instance a
 
 ---
 
-## `pokeblocks:random_figurine` — roll a figurine
-
-The figurine twin, for `pokeblocks:figurine` entries. Same `rarity`, `group` and `conditions` parameters; the name list is `figurine` instead of `pokemon`, and there is no `shiny_chance`. Only figurines that have been given a tier in `doll_rarity.json` can be rolled (that is also the rule for chest injection) — a figurine without one never drops randomly.
-
-```json
-{
-  "type": "minecraft:item",
-  "name": "pokeblocks:figurine",
-  "functions": [
-    { "function": "pokeblocks:random_figurine", "rarity": "epic" }
-  ]
-}
-```
-
-```json
-{ "function": "pokeblocks:random_figurine", "figurine": ["doncheadle", "a09robert"] }
-```
-
----
-
 ## `pokeblocks:doll` — match a doll
 
-An **item sub-predicate**: it goes under `"predicates"` inside any vanilla item predicate (advancement criteria, `minecraft:match_tool`, `/clear`, `/execute if items`, …). It matches `pokeblocks:pokedoll` and `pokeblocks:figurine` stacks by their component, so a renamed doll still matches and a bare doll reads as the default doll.
+An **item sub-predicate**: it goes under `"predicates"` inside any vanilla item predicate (advancement criteria, `minecraft:match_tool`, `/clear`, `/execute if items`, …). It matches `pokeblocks:pokedoll` stacks by their component, so a renamed doll still matches and a bare doll reads as the default doll.
 
 | Field | Type | Meaning |
 |-------|------|---------|
 | `pokemon` | list of strings | Optional. The doll must be one of these. |
 | `flags` | list of strings | Optional. Every listed flag must be set on the stack. |
 | `forbidden_flags` | list of strings | Optional. None of the listed flags may be set. |
-| `figurine` | list of strings | Optional. The figurine must be one of these. |
 
-Which kind of stack is considered follows from the lists: with `pokemon` given, pokedolls; with `figurine` given, figurines; with both, each list applies to its own kind; with neither, any pokedoll or figurine (then only the flag checks apply). Names are case-insensitive.
+With no `pokemon` list, any doll matches and only the flag checks apply. Names are case-insensitive.
 
 ### Example: an advancement for collecting a Shiny Applin
 
@@ -231,7 +208,7 @@ Drop something extra when a block is mined while holding any Gigantic doll:
 }
 ```
 
-The `"items"` line is optional (the sub-predicate already rejects anything that is not a doll or figurine) but keeps the intent obvious.
+The `"items"` line is optional (the sub-predicate already rejects anything that is not a doll) but keeps the intent obvious.
 
 ---
 
@@ -248,7 +225,7 @@ Both are server-side admin config, hot-reloadable with `/pokeblocks config sync`
 
 ## Where to look in code
 
-- `item/loot/RandomDollFunction.java`, `RandomFigurineFunction.java` — the two loot functions.
+- `item/loot/RandomDollFunction.java` — the loot function.
 - `item/loot/DollItemPredicate.java` — the item sub-predicate.
 - `item/loot/DollLootCandidates.java` — the single eligible-doll list shared by chest injection and the functions (this is where exclusions apply).
 - `item/loot/DollLootRolls.java` — the selection and shiny-upgrade rules.

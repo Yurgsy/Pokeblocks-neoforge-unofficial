@@ -1,20 +1,20 @@
-# Adding Crafting Recipes for Dolls, Figurines & Decorations
+# Adding Crafting Recipes for Dolls & Decorations
 
 Pokeblocks ships a small **custom crafting recipe type** (`pokeblocks:crafting_shaped`) that lets
-you craft dolls, figurines and decorations in a normal crafting table. Recipes are plain JSON
-datapack files, so adding one needs **no Java code** and works identically on Forge, NeoForge and
+you craft dolls and decorations in a normal crafting table. Recipes are plain JSON
+datapack files, so adding one needs **no Java code** and works identically on NeoForge and
 Fabric.
 
 ## Why a custom recipe type is needed
 
-Dolls and figurines are **not** separate registered items. Every doll is the single
+Dolls are **not** separate registered items. Every doll is the single
 `pokeblocks:pokedoll` item, with its species (`applin`, `luvdisc`, …) and variant flags (`shiny`, …)
 stored in data components. A vanilla recipe ingredient can only match by item id, so it can't tell an
 *Applin Doll* apart from a *Shiny Applin Doll*, and it can't produce a doll/decoration with the right
 components. The `pokeblocks:crafting_shaped` type adds:
 
 - a `doll` ingredient that matches a species + an exact flag set, and
-- `decorative` / `doll` / `figurine` results that build the correct component item.
+- `decorative` / `doll` results that build the correct component item.
 
 Ordinary items and tags still work too, so you can freely mix them with dolls.
 
@@ -24,7 +24,7 @@ Ordinary items and tags still work too, so you can freely mix them with dolls.
 common/src/main/resources/data/pokeblocks/recipe/<recipe_name>.json
 ```
 
-The `common` module's resources are bundled into all three loader jars, so one file covers every
+The `common` module's resources are bundled into both loader jars, so one file covers every
 platform. Drop in a new `.json` file (the file name is the recipe id) and you're done.
 
 ## Recipe format
@@ -75,10 +75,10 @@ Exactly one output kind, plus optional `flags` and `count` (default `1`):
 | `{ "decorative": "applin_basket" }`                        | a decoration                               |
 | `{ "decorative": "applin_basket", "flags": ["shiny"] }`    | a shiny decoration                         |
 | `{ "doll": "applin", "flags": ["shiny"] }`                 | a pokedoll                                 |
-| `{ "figurine": "doncheadle" }`                             | a figurine                                 |
 
-Valid `flags` are the doll model flags: `shiny`, `gigantic`, `family`, `animated`, `posed`,
-`netherite`, `zenith`, `noice`, `spiky`, `eared`, `male`, `female` (whichever the target supports).
+Valid `flags` are the doll model flags: `animated`, `antique`, `eared`, `family`, `female`,
+`gigantic`, `male`, `netherite`, `noice`, `phony`, `posed`, `shiny`, `spiky`, `zenith` (whichever the
+target supports).
 
 ## Current recipes
 
@@ -93,13 +93,13 @@ Valid `flags` are the doll model flags: `shiny`, `gigantic`, `family`, `animated
 1. Create `common/src/main/resources/data/pokeblocks/recipe/<name>.json`.
 2. Set `"type": "pokeblocks:crafting_shaped"`.
 3. Fill in `pattern`, `key`, and a single `result`.
-4. Launch any loader and confirm it appears in the crafting table / recipe book. The same file works
-   on Forge, NeoForge and Fabric.
+4. Launch either loader and confirm it appears in the crafting table / recipe book. The same file
+   works on NeoForge and Fabric.
 
 ## Code map (for maintainers)
 
 - `recipe/PokeblocksShapedRecipe.java` — the recipe + JSON/network serializer.
 - `recipe/PokeblocksIngredient.java` — vanilla-or-doll ingredient matcher.
-- `recipe/PokeblocksRecipeResult.java` — item / decorative / doll / figurine output.
+- `recipe/PokeblocksRecipeResult.java` — item / decorative / doll output.
 - `recipe/PokeblocksRecipeSerializers.java` — registers the serializer (called from
   `PokeblocksCommon.doRegistrations()`); per-loader registration goes through `PokeblocksPlatform`.

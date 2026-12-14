@@ -1,7 +1,7 @@
 # Configuration
 
 This page is for **server admins** running Pokeblocks and for **pack makers** who want to tune
-rarities, loot, and figurine text. It covers the on-disk config layout, the `config.toml` settings
+rarities, loot, and doll names and descriptions. It covers the on-disk config layout, the `config.toml` settings
 that control how Pokeblocks keeps its bundled config and override files up to date, the managed JSON
 files you can edit, and the in-game commands for previewing and applying updates.
 
@@ -19,9 +19,8 @@ Pokeblocks stores everything under one folder in your server directory:
 <serverDir>/config/Pokeblocks/
 ├── config.toml                     # the main settings file (this page)
 ├── doll_rarity.json                # managed JSON override files (see below)
-├── figurine_names.json
-├── figurine_descriptions.json
-├── figurine_tags.json
+├── pokedoll_names.json
+├── pokedoll_descriptions.json
 ├── rarity_weights.json
 ├── loot_groups.json
 └── .sync/                          # hidden working dir — leave it alone
@@ -40,7 +39,7 @@ synced from the server. Today it has a single key:
 
 `config.toml` is created automatically on first run. On later runs, any **missing** keys or sections
 are appended in place — your existing edits are never lost during an upgrade. The file uses a simple
-TOML-ish format with the sections `[config_sync]`, `[eastereggs]`, `[resourcepack]`, and `[loot]`.
+TOML-ish format with the sections `[config_sync]`, `[creative]`, `[resourcepack]`, and `[loot]`.
 Section names and keys are case-insensitive.
 
 > **Note:** The `.sync/` folder is internal bookkeeping. The `baseline/` snapshots are what make the
@@ -152,30 +151,6 @@ hide_files = [
 
 ---
 
-## Legacy migration
-
-Older installs used a boolean `[config_sync] auto_update` key. That key is still honored for backward
-compatibility:
-
-- On upgrade, when the new `auto_update_configs` key is inserted, Pokeblocks reads any legacy
-  `auto_update` boolean and seeds the new key: `auto_update = true` → `merge`, `auto_update = false`
-  → `off` (logged as a migration).
-- At load time, if the new `auto_update_configs` key is present it takes precedence; the legacy
-  `auto_update` line is honored only when the new key is absent.
-
-```toml
-# Legacy upgrade: an old file containing
-[config_sync]
-auto_update = false
-# auto-migrates on next launch to
-auto_update_configs = off
-# and the old auto_update line is then ignored (safe to delete).
-```
-
-The migration log line says the old `auto_update` line is now ignored and can be removed.
-
----
-
 ## Managed JSON files
 
 These are the override files `ConfigSync` owns. Each has a default visibility and a merge strategy.
@@ -188,9 +163,8 @@ Note that `sounds.json` is **not** a managed config — it is a vanilla resource
 | `doll_rarity.json` | yes | Per-variant rarity overrides. |
 | `rarity_weights.json` | yes | Loot weight per rarity tier. |
 | `loot_groups.json` | yes | Routes specific dolls into their own loot pools. |
-| `figurine_names.json` | yes | Custom figurine display names. |
-| `figurine_descriptions.json` | yes | Compendium blurbs. |
-| `figurine_tags.json` | yes | Figurine tooltip tags. |
+| `pokedoll_names.json` | yes | Custom doll display names. |
+| `pokedoll_descriptions.json` | yes | Doll flavor text (tooltip and compendium). |
 | `rarity_acquisition_divisors.json` | **hidden** | Extra rarity penalty by how a variant is obtained. |
 | `ignored_rarity_flags.json` | **hidden** | Flags ignored when computing rarity. |
 
@@ -238,24 +212,22 @@ reflecting how a variant is obtained — it divides the effective loot weight.
 
 ```json
 [
-  "substitute 12"
+  "sinistea antique 100"
 ]
 ```
 
-### `figurine_names.json`
+### `pokedoll_names.json`
 
-A JSON array of `"id Display Name"` entries giving figurines custom display names.
+A JSON array of `"id Display Name"` entries giving dolls custom display names, keyed by the doll id
+(e.g. `washing_machine`). Dolls without an entry get a name derived from their id. This file replaces
+the old `figurine_names.json` (same format).
 
-### `figurine_descriptions.json`
+### `pokedoll_descriptions.json`
 
-A JSON array of `"id description text"` entries (split on the first whitespace). Shown on the
-figurine's detail page in the [Figurine Compendium](Compendiums); missing entries fall back to a
-generic blurb.
-
-### `figurine_tags.json`
-
-A JSON array of `"id tag1 tag2..."` entries. The known tag `cobblemon_team` shows
-*"Cobblemon Team Member"* in the tooltip.
+A JSON array of `"id description text"` entries (split on the first whitespace), keyed by the doll
+id. The text is shown in the doll's item tooltip and on its detail page in the
+[Doll Compendium](Compendiums); dolls without an entry get a generic blurb in the compendium. This
+file replaces the old `figurine_descriptions.json` (same format).
 
 ### `loot_groups.json`
 
@@ -299,27 +271,26 @@ restart) to have it created.
 
 These live in the same file and are documented in detail on their own pages:
 
-- **`[eastereggs]`** — `doll_popping_enabled` (default `true`).
+- **`[creative]`** — `show_incomplete_items` (default `false`). When `true`, items whose feature is
+  still unfinished (currently the [Doll Compendium](Compendiums)) appear in the creative tab, with a
+  tooltip warning that the feature may not be fully working.
 - **`[resourcepack]`** — `kick_on_decline` (default `true`), `include_builtin_assets` (default `true`;
   bundles the mod's own doll assets into the served pack so outdated clients still see dolls added by
   newer server-side mod updates), `delta_serving` (default `true`; joining players negotiate a small
   per-player pack holding only what their install is missing), `distribution` = `self_host | remote_url`
   (default `self_host`), `self_host_address`, `remote_url`, `remote_sha1`.
   See [Resource Packs](Resource-Packs).
-- **`[trapped]`** — `surgery_minigame` (default `true`; crafting a trapped doll opens the doll-surgery
-  minigame instead of crafting instantly, and the Crafter can't trap dolls; a ripped surgery sets the
-  explosive off at the player for real, breaking blocks).
-- **`[loot]`** — `drop_chance` (default `0.33`), `loot_tables`, `excluded_flags`
-  (defaults `gigantic`, `noice`), `excluded_dolls` (default `substitute`).
+- **`[loot]`** — `drop_chance` (default `0.33`; a value that can't be parsed as a number also falls
+  back to `0.33`), `loot_tables`, `excluded_flags` (defaults `gigantic`, `noice`), `excluded_dolls`
+  (default `placeholder`).
 
 ---
 
 ## Where to look in code
 
 - `common/src/main/java/dev/mrshawn/pokeblocks/config/PokeblocksConfig.java` — config path, `reload()`
-  defaults, `auto_update_configs` + legacy `auto_update` parse, `KeyDef` defaults/comments,
-  `show_files`/`hide_files`/`frozen_files` parse, legacy migration (`resolveDefaultValue` /
-  `findLegacyAutoUpdate`).
+  defaults, `auto_update_configs` parse, `KeyDef` defaults/comments,
+  `show_files`/`hide_files`/`frozen_files` parse, missing-key patching (`patchMissingKeys`).
 - `common/src/main/java/dev/mrshawn/pokeblocks/config/ConfigUpdateMode.java` — `merge|overwrite|off`
   enum and alias parsing.
 - `common/src/main/java/dev/mrshawn/pokeblocks/config/ConfigSync.java` — `MANAGED` file list with
@@ -333,6 +304,6 @@ These live in the same file and are documented in detail on their own pages:
   SLF4J logger used by all config loaders.
 - Per-file loaders in `common/src/main/java/dev/mrshawn/pokeblocks/item/` (`DollRarityOverrides`,
   `RarityWeightConfig`, `DollRarityIgnoredFlags`, `DollRarityAcquisitionDivisors`,
-  `FigurineNameOverrides`, `FigurineDescriptionOverrides`, `FigurineTagOverrides`) and
+  `PokedollNameOverrides`, `PokedollDescriptionOverrides`) and
   `item/loot/LootGroupConfig.java`.
 - Bundled defaults in `common/src/main/resources/assets/pokeblocks/`.

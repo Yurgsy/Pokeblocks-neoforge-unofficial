@@ -70,6 +70,13 @@ were removed as a concept; every figurine already had a `pokedoll_<id>` plushie 
 The pose library itself stayed in the mod and is still unit-tested: `block/FigurinePose`,
 `client/model/entity/FigureSwingPlans`, `FigureCubeClassifier` and `FigureBoneNames`.
 
+## `tools/`
+
+- `gen_compendium_assets.py`: the AI-authored generator for the compendium book and screen art. Every
+  run overwrites its output files, so it's kept out of `tools/` while that art waits to be replaced
+  (see `docs/AI_ASSET_REPLACEMENT.md`). It was written to run from `tools/`; check its output paths
+  before running it from here.
+
 ## `compendium/`
 
 The crafting recipes for the two compendium books, removed while the compendium is disabled (its
