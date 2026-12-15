@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * The resolved files a plushie variant is drawn with, shared by the placed-block model, the item model
- * and the chunk mesh so they always agree. Resolved once per {@link net.yurgsy.yup.pokemon.PlushVariant}
+ * and the chunk mesh so they always agree. Resolved once per {@link net.yurgsy.yup.plush.PlushVariant}
  * by {@link YupAssetResolver#plushAppearance} and cached until the next resource reload.
  * <p>
  * Deliberately left out, because the draw paths differ on purpose or the value changes per frame: the

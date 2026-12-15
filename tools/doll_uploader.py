@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 """
-Pokeblocks plushie (doll) asset uploader.
+YUP plush asset uploader.
 
 Drop in a received zip (or an already-extracted folder) whose root holds
 ``<dex>_<name>`` subfolders of assets, and this tool:
 
   1. Sorts every model/texture/animation into the correct source directory,
      renaming it to the current file-name scheme.
-  2. Edits doll_rarity.json for the new dolls/variants, prompting for anything
+  2. Edits plush_rarity.json for the new dolls/variants, prompting for anything
      that can't be auto-determined (the rarity).
   3. Either opens a GitHub PR via the `gh` CLI, or stages the files and writes
      a drag/drop output folder for a manual web upload (configurable).
 
 This is a dev-side tool that edits the repo's *source* assets under
-common/src/main/resources/assets/pokeblocks/ so the new dolls ship in a PR.
+common/src/main/resources/assets/yup/ so the new dolls ship in a PR.
 
 File names (mirrors PlushNames.java):  plush_<id>[__<flags>][_<marker>]
   - a double underscore separates the id from its flags (ids may contain single underscores);
@@ -60,7 +60,7 @@ ASSETS = REPO_ROOT / "common" / "src" / "main" / "resources" / "assets" / "yup"
 GEO_DIR = ASSETS / "geo" / "block"
 TEX_DIR = ASSETS / "textures" / "block"
 ANIM_DIR = ASSETS / "animations" / "block"
-DOLL_RARITY_JSON = ASSETS / "doll_rarity.json"
+DOLL_RARITY_JSON = ASSETS / "plush_rarity.json"
 
 CONFIG_PATH = Path(__file__).resolve().parent / "uploader_config.json"
 OUTPUT_ROOT = Path(__file__).resolve().parent / "output"
@@ -96,14 +96,14 @@ class Flag:
     exclusion_group: str | None
 
 
-# ModelFlag constant:  NAME("tag", "texSuffix", "modelSuffix", sortOrder, DollRarity.X, null|"group"),
+# ModelFlag constant:  NAME("tag", "texSuffix", "modelSuffix", sortOrder, PlushRarity.X, null|"group"),
 _MODELFLAG_RE = re.compile(
     r'^\s*[A-Z][A-Z0-9_]*\(\s*'
     r'"([^"]*)"\s*,\s*'          # tag
     r'"([^"]*)"\s*,\s*'          # texture suffix
     r'"([^"]*)"\s*,\s*'          # model suffix
     r'(-?\d+)\s*,\s*'            # sort order
-    r'DollRarity\.(\w+)\s*,\s*'  # rarity
+    r'PlushRarity\.(\w+)\s*,\s*'  # rarity
     r'(null|"[^"]*")\s*\)',      # exclusion group
     re.MULTILINE,
 )
@@ -267,7 +267,7 @@ def sorted_flags(flags: set[Flag]) -> list[Flag]:
 
 
 def rarity_key(name: str, flags: set[Flag]) -> str:
-    """Canonical key for dedup against doll_rarity.json (name + sorted tags)."""
+    """Canonical key for dedup against plush_rarity.json (name + sorted tags)."""
     parts = [name] + [f.tag for f in sorted_flags(flags)]
     return " ".join(parts)
 
@@ -625,7 +625,7 @@ def build_plan(src_root: Path, dry_run: bool) -> Plan:
             plan.overwrites.append(dest)
         plan.copies.append((a.src, dest))
 
-    # --- doll_rarity.json edits -------------------------------------------- #
+    # --- plush_rarity.json edits -------------------------------------------- #
     existing_arr = load_json_array(DOLL_RARITY_JSON)
     existing_keys = existing_rarity_keys(existing_arr)
     planned_keys: set[str] = set()
@@ -1004,7 +1004,7 @@ def main() -> int:
         except Exception:  # noqa: BLE001
             pass
 
-    ap = argparse.ArgumentParser(description="Pokeblocks plushie (doll) asset uploader.")
+    ap = argparse.ArgumentParser(description="YUP plush asset uploader.")
     ap.add_argument("source", nargs="?", help="Path to the received .zip or an extracted folder.")
     ap.add_argument("--pr-mode", choices=["manual", "gh"], help="Override config pr_mode.")
     ap.add_argument("--branch", help="Branch name to use (gh mode / suggested in manual mode).")
