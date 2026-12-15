@@ -29,9 +29,9 @@ public interface YupPlatform {
     <T extends CreativeModeTab> Supplier<T> registerCreativeModeTab(String id, Supplier<T> tab);
     <T extends SoundEvent> Supplier<T> registerSound(String id, Supplier<T> sound);
     <T extends RecipeSerializer<?>> Supplier<T> registerRecipeSerializer(String id, Supplier<T> serializer);
-    /** Registers a loot item function type ({@code "function": "pokeblocks:<id>"} in loot tables). */
+    /** Registers a loot item function type ({@code "function": "yup:<id>"} in loot tables). */
     <T extends LootItemFunctionType<?>> Supplier<T> registerLootFunctionType(String id, Supplier<T> type);
-    /** Registers an item sub-predicate type ({@code "predicates": {"pokeblocks:<id>": {...}}} in item predicates). */
+    /** Registers an item sub-predicate type ({@code "predicates": {"yup:<id>": {...}}} in item predicates). */
     <T extends ItemSubPredicate.Type<?>> Supplier<T> registerItemSubPredicateType(String id, Supplier<T> type);
 
     CreativeModeTab.Builder newCreativeTabBuilder();

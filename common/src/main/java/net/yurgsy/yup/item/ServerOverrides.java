@@ -41,8 +41,8 @@ import java.util.Set;
  */
 public final class ServerOverrides {
 
-	/** Path of the export inside the served pack (namespaced: {@code pokeblocks:server_overrides.json}). */
-	public static final String PACK_PATH = "assets/pokeblocks/server_overrides.json";
+	/** Path of the export inside the served pack (namespaced: {@code yup:server_overrides.json}). */
+	public static final String PACK_PATH = "assets/yup/server_overrides.json";
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final int FORMAT = 1;

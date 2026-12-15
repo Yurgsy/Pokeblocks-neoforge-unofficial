@@ -30,7 +30,7 @@ class CustomPackBuilderBuiltinAssetsTest {
 	 *  don't hardcode a doll that might later be renamed. */
 	private static Map.Entry<String, byte[]> anyBuiltinGeoModel() {
 		Map<String, byte[]> models = AssetScanner.scanClasspathBytes(
-				"assets/pokeblocks/geo/block", n -> n.endsWith(".geo.json"));
+				"assets/yup/geo/block", n -> n.endsWith(".geo.json"));
 		assertFalse(models.isEmpty(), "bundled geo models must be on the test classpath");
 		return models.entrySet().iterator().next();
 	}
@@ -50,18 +50,18 @@ class CustomPackBuilderBuiltinAssetsTest {
 
 		Map.Entry<String, byte[]> builtin = anyBuiltinGeoModel();
 		try (ZipFile zip = new ZipFile(result.zipFile().toFile())) {
-			ZipEntry entry = zip.getEntry("assets/pokeblocks/geo/block/" + builtin.getKey());
+			ZipEntry entry = zip.getEntry("assets/yup/geo/block/" + builtin.getKey());
 			assertNotNull(entry, "served pack must contain the built-in geo model " + builtin.getKey());
 			try (InputStream in = zip.getInputStream(entry)) {
 				assertArrayEquals(builtin.getValue(), in.readAllBytes());
 			}
 			assertNotNull(zip.getEntry("pack.mcmeta"));
 			// Every built pack carries the server's effective display overrides for connected clients.
-			assertNotNull(zip.getEntry("assets/pokeblocks/server_overrides.json"));
+			assertNotNull(zip.getEntry("assets/yup/server_overrides.json"));
 			// At least one built-in texture and animation made it in too.
-			assertTrue(zip.stream().anyMatch(e -> e.getName().startsWith("assets/pokeblocks/textures/block/")
+			assertTrue(zip.stream().anyMatch(e -> e.getName().startsWith("assets/yup/textures/block/")
 					&& e.getName().endsWith(".png")));
-			assertTrue(zip.stream().anyMatch(e -> e.getName().startsWith("assets/pokeblocks/animations/block/")
+			assertTrue(zip.stream().anyMatch(e -> e.getName().startsWith("assets/yup/animations/block/")
 					&& e.getName().endsWith(".animation.json")));
 		}
 	}
@@ -71,7 +71,7 @@ class CustomPackBuilderBuiltinAssetsTest {
 		Map.Entry<String, byte[]> builtin = anyBuiltinGeoModel();
 		byte[] override = "{\"custom\":\"override\"}".getBytes(StandardCharsets.UTF_8);
 
-		// Legacy flat layout: custom/assets/models/<fullname> maps to assets/pokeblocks/geo/block/<fullname>.
+		// Legacy flat layout: custom/assets/models/<fullname> maps to assets/yup/geo/block/<fullname>.
 		Path modelsDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack")
 				.resolve("custom").resolve("assets").resolve("models");
 		Files.createDirectories(modelsDir);
@@ -81,7 +81,7 @@ class CustomPackBuilderBuiltinAssetsTest {
 		assertNotNull(result);
 
 		try (ZipFile zip = new ZipFile(result.zipFile().toFile())) {
-			ZipEntry entry = zip.getEntry("assets/pokeblocks/geo/block/" + builtin.getKey());
+			ZipEntry entry = zip.getEntry("assets/yup/geo/block/" + builtin.getKey());
 			assertNotNull(entry);
 			try (InputStream in = zip.getInputStream(entry)) {
 				assertArrayEquals(override, in.readAllBytes(),

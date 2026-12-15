@@ -26,7 +26,7 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The selection behind {@code pokeblocks:random_doll}: the parameter-less roll
+ * The selection behind {@code yup:random_doll}: the parameter-less roll
  * is the chest-injection distribution, {@code rarity} / {@code group} / {@code pokemon} narrow it as
  * documented, the shiny upgrade only produces real variants, and the config's {@code excluded_dolls}
  * ({@link LootTestSupport#EXCLUDED_PLUSH}) is respected everywhere.

@@ -55,7 +55,7 @@ final class GiganticPlushRecipeExtension implements ICraftingCategoryExtension<G
 		grid.get(CENTER).addItemStacks(JeiCraftingLayouts.tagStacks(ItemTags.WOOL));
 		IRecipeSlotBuilder output = JeiCraftingLayouts.createOutput(builder)
 				.addItemStacks(outputs)
-				.addRichTooltipCallback(JeiCraftingLayouts.note("jei.pokeblocks.gigantic_doll"));
+				.addRichTooltipCallback(JeiCraftingLayouts.note("jei.yup.gigantic_doll"));
 		builder.createFocusLink(top, left, right, bottom, output);
 	}
 

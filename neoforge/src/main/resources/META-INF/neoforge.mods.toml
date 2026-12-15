@@ -3,7 +3,7 @@ loaderVersion = "${neoforge_loader_version_range}"
 license = "${license}"
 
 [[mixins]]
-config = "pokeblocks.mixins.json"
+config = "${mod_id}.mixins.json"
 
 [[mods]]
 modId = "${mod_id}"

@@ -362,7 +362,7 @@ public class YupConfig {
 			new KeyDef("resourcepack", "remote_url",
 					"""
 					# Direct download URL of the pack .zip when distribution = remote_url
-					# (e.g. "https://cdn.example.com/pokeblocks_pack.zip"). Ignored when self-hosting.""",
+					# (e.g. "https://cdn.example.com/yup_pack.zip"). Ignored when self-hosting.""",
 					"\"\""),
 			new KeyDef("resourcepack", "remote_sha1",
 					"""

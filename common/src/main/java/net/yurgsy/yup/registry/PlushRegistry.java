@@ -42,9 +42,9 @@ public final class PlushRegistry {
 	}
 
 	private static void scanBuiltInAssets() {
-		Set<String> modelFiles = AssetScanner.scanClasspath("assets/pokeblocks/geo/block", n -> n.endsWith(".geo.json"));
-		Set<String> textureFiles = AssetScanner.scanClasspath("assets/pokeblocks/textures/block", n -> n.endsWith(".png"));
-		Set<String> animationFiles = AssetScanner.scanClasspath("assets/pokeblocks/animations/block", n -> n.endsWith(".animation.json"));
+		Set<String> modelFiles = AssetScanner.scanClasspath("assets/yup/geo/block", n -> n.endsWith(".geo.json"));
+		Set<String> textureFiles = AssetScanner.scanClasspath("assets/yup/textures/block", n -> n.endsWith(".png"));
+		Set<String> animationFiles = AssetScanner.scanClasspath("assets/yup/animations/block", n -> n.endsWith(".animation.json"));
 
 		if (!modelFiles.isEmpty() || !textureFiles.isEmpty()) {
 			registerFromFileNames(modelFiles, textureFiles, animationFiles, "built-in");

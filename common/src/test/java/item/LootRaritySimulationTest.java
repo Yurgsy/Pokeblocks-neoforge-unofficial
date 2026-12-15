@@ -69,7 +69,7 @@ public class LootRaritySimulationTest {
 
 	@BeforeAll
 	static void setUp() throws Exception {
-		Path tempDir = Files.createTempDirectory("pokeblocks-test");
+		Path tempDir = Files.createTempDirectory("yup-test");
 		PlushRarityOverrides.initialize(tempDir);
 		PlushRarityIgnoredFlags.initialize(tempDir);
 		PlushRarityAcquisitionDivisors.initialize(tempDir);

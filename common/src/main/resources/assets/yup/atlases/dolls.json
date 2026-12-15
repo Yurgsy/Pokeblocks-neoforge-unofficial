@@ -8,7 +8,7 @@
     {
       "type": "filter",
       "pattern": {
-        "namespace": "^(?!pokeblocks$)"
+        "namespace": "^(?!yup$)"
       }
     }
   ]

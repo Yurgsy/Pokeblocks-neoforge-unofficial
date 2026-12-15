@@ -18,7 +18,7 @@ import java.util.UUID;
 
 /**
  * World-saved record of every player's compendium discoveries, one file per world
- * ({@code data/pokeblocks_compendium.dat} on the overworld's storage). An entry is recorded the
+ * ({@code data/yup_compendium.dat} on the overworld's storage). An entry is recorded the
  * first time a player carries the doll/figurine and never removed, so compendium progress survives
  * placing, trading or losing the item — the screens only ask "has this player ever had it".
  * <p>
@@ -27,7 +27,7 @@ import java.util.UUID;
  */
 public class CompendiumProgressStore extends SavedData {
 
-	private static final String STORAGE_ID = "pokeblocks_compendium";
+	private static final String STORAGE_ID = "yup_compendium";
 
 	private static final String TAG_PLAYERS = "players";
 	private static final String TAG_UUID = "uuid";

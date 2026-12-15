@@ -10,12 +10,12 @@ import org.slf4j.LoggerFactory;
  * platform {@link java.util.ServiceLoader} lookup that throws when no loader-specific
  * implementation is present (e.g. in headless unit tests). Config loaders and other
  * low-level utilities log through this holder instead, so that simply emitting a log line
- * never forces platform initialization. Both loggers share the same {@code "pokeblocks"}
+ * never forces platform initialization. Both loggers share the same {@code "yup"}
  * name and therefore the same underlying logger instance.
  */
 public final class YupLog {
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("pokeblocks");
+    public static final Logger LOGGER = LoggerFactory.getLogger("yup");
 
     private YupLog() {}
 }

@@ -44,7 +44,7 @@ public class LootTableItemMap {
         grouped.put(DEFAULT_GROUP, new ArrayList<>());
 
         // Dolls: the eligible variants, their weights and their group routing all come from
-        // PlushLootCandidates so the pokeblocks:random_doll loot function rolls exactly this distribution.
+        // PlushLootCandidates so the yup:random_doll loot function rolls exactly this distribution.
         for (PlushLootCandidates.PlushCandidate candidate : PlushLootCandidates.plushes(excludedFlags)) {
             ItemStack stack = PlushItem.createPlush(candidate.plush(), candidate.flags().toArray(ModelFlag[]::new));
             grouped.computeIfAbsent(candidate.group(), k -> new ArrayList<>()).add(new LootEntry(stack, candidate.weight()));

@@ -232,7 +232,7 @@ public class IntableSearchCMD {
 		CompoundTag tag = blockEntityData.copyTag();
 		String itemId = itemKey.toString();
 
-		if ("pokeblocks:pokedoll".equals(itemId)) {
+		if ("yup:pokedoll".equals(itemId)) {
 			PlushVariant variant = PlushVariant.readFrom(tag);
 			StringBuilder cmd = new StringBuilder("/pokeblocks pokegive @s ").append(variant.id());
 			for (ModelFlag flag : variant.flags()) {
@@ -242,7 +242,7 @@ public class IntableSearchCMD {
 
 		} else {
 			// Decorative item — extract local ID from block entity "id" field
-			// e.g. "pokeblocks:applin_basket" → "applin_basket"
+			// e.g. "yup:applin_basket" → "applin_basket"
 			String blockEntityId = tag.getString("id");
 			String localId = blockEntityId.contains(":")
 					? blockEntityId.substring(blockEntityId.indexOf(':') + 1)

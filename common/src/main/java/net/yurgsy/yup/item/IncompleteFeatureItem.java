@@ -26,8 +26,8 @@ public interface IncompleteFeatureItem {
 	 */
 	static void appendIncompleteTooltip(List<Component> tooltip) {
 		tooltip.add(Component.empty());
-		tooltip.add(Component.translatable("tooltip.pokeblocks.incomplete").withStyle(ChatFormatting.GOLD));
-		tooltip.add(Component.translatable("tooltip.pokeblocks.incomplete.detail")
+		tooltip.add(Component.translatable("tooltip.yup.incomplete").withStyle(ChatFormatting.GOLD));
+		tooltip.add(Component.translatable("tooltip.yup.incomplete.detail")
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 	}
 }

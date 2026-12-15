@@ -286,7 +286,7 @@ public final class ConfigSync {
     }
 
     private static String readBundled(String file) {
-        try (InputStream is = ConfigSync.class.getResourceAsStream("/assets/pokeblocks/" + file)) {
+        try (InputStream is = ConfigSync.class.getResourceAsStream("/assets/yup/" + file)) {
             if (is == null) return null;
             return new String(is.readAllBytes(), StandardCharsets.UTF_8);
         } catch (Exception e) {

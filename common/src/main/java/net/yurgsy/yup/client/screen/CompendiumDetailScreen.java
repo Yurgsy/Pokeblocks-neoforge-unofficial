@@ -187,8 +187,8 @@ public class CompendiumDetailScreen extends Screen {
 
 	private Component boxLabel() {
 		return Component.translatable(hideBox
-				? "screen.pokeblocks.compendium.show_box"
-				: "screen.pokeblocks.compendium.hide_box");
+				? "screen.yup.compendium.show_box"
+				: "screen.yup.compendium.hide_box");
 	}
 
 	private void refreshWidgetState() {
@@ -262,7 +262,7 @@ public class CompendiumDetailScreen extends Screen {
 
 		Component title = entryDiscovered
 				? shown.getHoverName()
-				: Component.translatable("screen.pokeblocks.compendium.unknown");
+				: Component.translatable("screen.yup.compendium.unknown");
 		guiGraphics.drawString(this.font, title,
 				pageCenterX - this.font.width(title) / 2, top + 26, COL_TEXT, false);
 
@@ -287,8 +287,8 @@ public class CompendiumDetailScreen extends Screen {
 		renderVariantStrip(guiGraphics, mouseX, mouseY);
 
 		Component status = shownCollected
-				? Component.translatable("screen.pokeblocks.compendium.collected")
-				: Component.translatable("screen.pokeblocks.compendium.undiscovered")
+				? Component.translatable("screen.yup.compendium.collected")
+				: Component.translatable("screen.yup.compendium.undiscovered")
 						.withStyle(ChatFormatting.ITALIC);
 		guiGraphics.drawString(this.font, status,
 				pageCenterX - this.font.width(status) / 2, top + BOOK_H - 38,
@@ -299,7 +299,7 @@ public class CompendiumDetailScreen extends Screen {
 	private void renderVariantStrip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
 		if (variants.size() <= 1) return;
 
-		guiGraphics.drawString(this.font, Component.translatable("screen.pokeblocks.compendium.variants"),
+		guiGraphics.drawString(this.font, Component.translatable("screen.yup.compendium.variants"),
 				left + VS_X, top + VS_Y - 10, COL_TEXT_FADED, false);
 
 		int shown = Math.min(variants.size(), VS_MAX);
@@ -342,7 +342,7 @@ public class CompendiumDetailScreen extends Screen {
 		if (hovered != null) {
 			Component name = hoveredCollected
 					? hovered.getHoverName()
-					: Component.translatable("screen.pokeblocks.compendium.unknown").withStyle(ChatFormatting.DARK_GRAY);
+					: Component.translatable("screen.yup.compendium.unknown").withStyle(ChatFormatting.DARK_GRAY);
 			guiGraphics.renderTooltip(this.font, name, mouseX, mouseY);
 		}
 	}

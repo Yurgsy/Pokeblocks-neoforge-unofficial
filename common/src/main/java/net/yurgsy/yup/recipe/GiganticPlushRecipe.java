@@ -38,9 +38,9 @@ import java.util.Set;
  * <p>The result carries the same pokemon and flags as the inputs, with
  * {@link ModelFlag#GIGANTIC} added.
  *
- * <p>Registered as {@code pokeblocks:gigantic_doll}. The recipe JSON requires no
+ * <p>Registered as {@code yup:gigantic_doll}. The recipe JSON requires no
  * additional parameters:
- * <pre>{ "type": "pokeblocks:gigantic_doll" }</pre>
+ * <pre>{ "type": "yup:gigantic_doll" }</pre>
  */
 public class GiganticPlushRecipe implements CraftingRecipe {
 

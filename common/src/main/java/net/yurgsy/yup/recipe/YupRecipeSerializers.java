@@ -10,7 +10,7 @@ import java.util.function.Supplier;
  * Call {@link #init()} during common registration. The serializer is registered into the vanilla
  * {@code RECIPE_SERIALIZER} registry via the platform abstraction, so the same JSON recipes work on
  * Forge, NeoForge and Fabric. To add new recipes, drop JSON files referencing
- * {@code "type": "pokeblocks:crafting_shaped"} into {@code data/pokeblocks/recipe/} — no extra code
+ * {@code "type": "yup:crafting_shaped"} into {@code data/yup/recipe/} — no extra code
  * is required.
  */
 public final class YupRecipeSerializers {

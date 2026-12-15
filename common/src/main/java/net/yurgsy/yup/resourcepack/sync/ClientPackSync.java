@@ -69,9 +69,9 @@ public final class ClientPackSync {
 		if (hashes != null) return hashes;
 
 		hashes = new TreeMap<>();
-		addDir(hashes, "assets/pokeblocks/geo/block", ".geo.json");
-		addDir(hashes, "assets/pokeblocks/textures/block", ".png");
-		addDir(hashes, "assets/pokeblocks/animations/block", ".animation.json");
+		addDir(hashes, "assets/yup/geo/block", ".geo.json");
+		addDir(hashes, "assets/yup/textures/block", ".png");
+		addDir(hashes, "assets/yup/animations/block", ".animation.json");
 		localHashes = hashes;
 		return hashes;
 	}

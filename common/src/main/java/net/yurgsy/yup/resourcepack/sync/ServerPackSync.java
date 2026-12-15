@@ -54,7 +54,7 @@ public final class ServerPackSync {
 	 * threads; identical installs share a cached delta, so the real build count stays tiny.
 	 */
 	private static final ExecutorService DELTA_BUILDER = Executors.newFixedThreadPool(2, r -> {
-		Thread t = new Thread(r, "pokeblocks-pack-delta");
+		Thread t = new Thread(r, "yup-pack-delta");
 		t.setDaemon(true);
 		return t;
 	});

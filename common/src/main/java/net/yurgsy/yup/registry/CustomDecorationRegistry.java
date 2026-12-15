@@ -21,10 +21,10 @@ import java.util.regex.Pattern;
  * <h2>Asset-naming convention</h2>
  * For a decoration with id {@code <id>}:
  * <ul>
- *   <li><b>model</b> — {@code assets/pokeblocks/geo/block/<id>_decoration.geo.json} (required)</li>
- *   <li><b>texture</b> — {@code assets/pokeblocks/textures/block/<id>_decoration_texture.png}
+ *   <li><b>model</b> — {@code assets/yup/geo/block/<id>_decoration.geo.json} (required)</li>
+ *   <li><b>texture</b> — {@code assets/yup/textures/block/<id>_decoration_texture.png}
  *       or {@code <id>_decoration.png} (required)</li>
- *   <li><b>animation</b> — {@code assets/pokeblocks/animations/block/<id>_decoration.animation.json} (optional)</li>
+ *   <li><b>animation</b> — {@code assets/yup/animations/block/<id>_decoration.animation.json} (optional)</li>
  * </ul>
  * The {@code _decoration} marker is deliberately distinct from the pokedoll {@code pokedoll_} prefix,
  * so the scanner categorizes unambiguously. An {@code <id>} is registered only when both a model and a texture are present.
@@ -54,8 +54,8 @@ public final class CustomDecorationRegistry {
 	}
 
 	private static void scanBuiltInAssets() {
-		Set<String> modelFiles = AssetScanner.scanClasspath("assets/pokeblocks/geo/block", n -> n.contains("_decoration.geo.json"));
-		Set<String> textureFiles = AssetScanner.scanClasspath("assets/pokeblocks/textures/block", n -> n.contains("_decoration"));
+		Set<String> modelFiles = AssetScanner.scanClasspath("assets/yup/geo/block", n -> n.contains("_decoration.geo.json"));
+		Set<String> textureFiles = AssetScanner.scanClasspath("assets/yup/textures/block", n -> n.contains("_decoration"));
 
 		if (!modelFiles.isEmpty() || !textureFiles.isEmpty()) {
 			registerFromFileNames(modelFiles, textureFiles, "built-in");

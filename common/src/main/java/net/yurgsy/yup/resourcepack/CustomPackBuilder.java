@@ -43,11 +43,11 @@ import java.util.zip.ZipOutputStream;
  *   <li><b>Flat (legacy):</b> {@code assets/<kind>/<fullname>} where the file name already carries the
  *       marker (e.g. {@code pokedoll_orange.geo.json}). Kept for backwards compatibility.</li>
  * </ul>
- * Both are remapped to the proper pack paths {@code assets/pokeblocks/<geo|textures|animations>/block/}.
+ * Both are remapped to the proper pack paths {@code assets/yup/<geo|textures|animations>/block/}.
  */
 public class CustomPackBuilder {
 
-	private static final String PACK_NAME = "pokeblocks_custom_pack.zip";
+	private static final String PACK_NAME = "yup_custom_pack.zip";
 
 	/** Type sub-folders in the preferred typed layout; each supplies the internal naming marker. */
 	private static final String[] TYPE_FOLDERS = {"dolls", "figurines", "decorations"};
@@ -368,9 +368,9 @@ public class CustomPackBuilder {
 	 */
 	private static int loadBuiltinAssets(Map<String, byte[]> zipEntries) {
 		int count = 0;
-		count += addBuiltinDir(zipEntries, "assets/pokeblocks/geo/block", ".geo.json");
-		count += addBuiltinDir(zipEntries, "assets/pokeblocks/textures/block", ".png");
-		count += addBuiltinDir(zipEntries, "assets/pokeblocks/animations/block", ".animation.json");
+		count += addBuiltinDir(zipEntries, "assets/yup/geo/block", ".geo.json");
+		count += addBuiltinDir(zipEntries, "assets/yup/textures/block", ".png");
+		count += addBuiltinDir(zipEntries, "assets/yup/animations/block", ".animation.json");
 		return count;
 	}
 
@@ -384,7 +384,7 @@ public class CustomPackBuilder {
 
 	/**
 	 * Maps a file from the simplified structure (assets/<textures,models,animations>/filename)
-	 * to the proper resource pack path (assets/pokeblocks/<textures|geo|animations>/block/filename).
+	 * to the proper resource pack path (assets/yup/<textures|geo|animations>/block/filename).
 	 *
 	 * Old-style plushie names ({@code pokedoll_x_shiny_texture.png}) are upgraded to the current
 	 * {@code pokedoll_x__shiny_texture.png} scheme here, so packs made for the original mod keep working.
@@ -398,15 +398,15 @@ public class CustomPackBuilder {
 		return switch (folder) {
 			case "textures" -> {
 				textureFileNames.add(fileName);
-				yield "assets/pokeblocks/textures/block/" + fileName;
+				yield "assets/yup/textures/block/" + fileName;
 			}
 			case "models" -> {
 				modelFileNames.add(fileName);
-				yield "assets/pokeblocks/geo/block/" + fileName;
+				yield "assets/yup/geo/block/" + fileName;
 			}
 			case "animations" -> {
 				animationFileNames.add(fileName);
-				yield "assets/pokeblocks/animations/block/" + fileName;
+				yield "assets/yup/animations/block/" + fileName;
 			}
 			default -> null;
 		};

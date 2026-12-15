@@ -1,5 +1,5 @@
 {
   "variants": {
-    "": { "model": "pokeblocks:block/pokedoll" }
+    "": { "model": "yup:block/pokedoll" }
   }
 }

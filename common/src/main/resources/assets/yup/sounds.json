@@ -1,9 +1,9 @@
 {
   "pokedoll_squeak": {
-    "subtitle": "subtitles.pokeblocks.pokedoll_squeak",
+    "subtitle": "subtitles.yup.pokedoll_squeak",
     "sounds": [
       {
-        "name": "pokeblocks:pokedoll_squeak",
+        "name": "yup:pokedoll_squeak",
         "stream": false
       }
     ]

@@ -18,14 +18,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Loot item function {@code pokeblocks:random_doll}: turns a bare {@code pokeblocks:pokedoll} stack into
+ * Loot item function {@code yup:random_doll}: turns a bare {@code yup:pokedoll} stack into
  * a random doll, written in the canonical {@link YupItemData} form so it stacks with picked,
  * crafted and chest-found dolls. Stacks of any other item pass through untouched.
  * <pre>
- * { "function": "pokeblocks:random_doll" }                              // the chest-injection distribution
- * { "function": "pokeblocks:random_doll", "rarity": "rare" }
- * { "function": "pokeblocks:random_doll", "group": "archaeology:common" }
- * { "function": "pokeblocks:random_doll", "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.1 }
+ * { "function": "yup:random_doll" }                              // the chest-injection distribution
+ * { "function": "yup:random_doll", "rarity": "rare" }
+ * { "function": "yup:random_doll", "group": "archaeology:common" }
+ * { "function": "yup:random_doll", "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.1 }
  * </pre>
  * All parameters are optional; their meaning is documented on {@link PlushLootRolls}. A parameter set
  * that leaves nothing to roll (unknown group, unregistered pokemon, excluded dolls) leaves the stack
@@ -77,7 +77,7 @@ public class RandomPlushFunction extends LootItemConditionalFunction {
 		if (roll.isEmpty()) {
 			if (!warnedEmpty) {
 				warnedEmpty = true;
-				YupLog.LOGGER.warn("[Pokeblocks] pokeblocks:random_doll (rarity={}, group={}, pokemon={}) matches no doll that may drop from loot; leaving the stack unchanged",
+				YupLog.LOGGER.warn("[Pokeblocks] yup:random_doll (rarity={}, group={}, pokemon={}) matches no doll that may drop from loot; leaving the stack unchanged",
 						rarity.map(Enum::name).orElse("any"), group.orElse("default"), plush.isEmpty() ? "any" : plush);
 			}
 			return stack;

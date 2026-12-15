@@ -24,7 +24,7 @@ class GeoModelCorpusTest {
 
 	@Test
 	void everyBundledModelCompilesAtCardinalYaws() throws Exception {
-		URL url = GeoModelCorpusTest.class.getResource("/assets/pokeblocks/geo/block");
+		URL url = GeoModelCorpusTest.class.getResource("/assets/yup/geo/block");
 		assertNotNull(url, "bundled geo directory must be on the test classpath");
 		Path dir = Path.of(url.toURI());
 
@@ -78,7 +78,7 @@ class GeoModelCorpusTest {
 	 */
 	@Test
 	void everyBundledModelHasConsistentOuterBounds() throws Exception {
-		URL url = GeoModelCorpusTest.class.getResource("/assets/pokeblocks/geo/block");
+		URL url = GeoModelCorpusTest.class.getResource("/assets/yup/geo/block");
 		assertNotNull(url);
 		Path dir = Path.of(url.toURI());
 
@@ -144,8 +144,8 @@ class GeoModelCorpusTest {
 	 */
 	@Test
 	void everyBundledPoseBakesAndCompilesConsistently() throws Exception {
-		URL animUrl = GeoModelCorpusTest.class.getResource("/assets/pokeblocks/animations/block");
-		URL geoUrl = GeoModelCorpusTest.class.getResource("/assets/pokeblocks/geo/block");
+		URL animUrl = GeoModelCorpusTest.class.getResource("/assets/yup/animations/block");
+		URL geoUrl = GeoModelCorpusTest.class.getResource("/assets/yup/geo/block");
 		assertNotNull(animUrl);
 		assertNotNull(geoUrl);
 		Path animDir = Path.of(animUrl.toURI());

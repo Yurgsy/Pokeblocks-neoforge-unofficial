@@ -114,12 +114,12 @@ public class ResourcePackCMD {
 
 			// Per-id setting overrides (#49). Each affects only the example ids, except rarity_weights
 			// which is global and is left at its default value here so it has no balance impact.
-			writeText(pack.resolve("pokeblocks/config/doll_rarity.json"),                 "[\n  \"exampledoll rare\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/ignored_rarity_flags.json"),        "[\n  \"exampledoll shiny\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/rarity_acquisition_divisors.json"), "[\n  \"exampledoll 2\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/pokedoll_names.json"),              "[\n  \"exampledoll Example Doll\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/pokedoll_descriptions.json"),       "[\n  \"exampledoll A doll from the example pack.\"\n]\n");
-			writeText(pack.resolve("pokeblocks/config/rarity_weights.json"),             "{\n  \"rare\": 150\n}\n");
+			writeText(pack.resolve("yup/config/doll_rarity.json"),                 "[\n  \"exampledoll rare\"\n]\n");
+			writeText(pack.resolve("yup/config/ignored_rarity_flags.json"),        "[\n  \"exampledoll shiny\"\n]\n");
+			writeText(pack.resolve("yup/config/rarity_acquisition_divisors.json"), "[\n  \"exampledoll 2\"\n]\n");
+			writeText(pack.resolve("yup/config/pokedoll_names.json"),              "[\n  \"exampledoll Example Doll\"\n]\n");
+			writeText(pack.resolve("yup/config/pokedoll_descriptions.json"),       "[\n  \"exampledoll A doll from the example pack.\"\n]\n");
+			writeText(pack.resolve("yup/config/rarity_weights.json"),             "{\n  \"rare\": 150\n}\n");
 
 			writeText(pack.resolve("README.txt"), EXAMPLE_README);
 
@@ -136,9 +136,9 @@ public class ResourcePackCMD {
 		}
 	}
 
-	/** Copies a bundled asset from {@code /assets/pokeblocks/<rel>} to {@code dest}. Returns 1 if copied. */
+	/** Copies a bundled asset from {@code /assets/yup/<rel>} to {@code dest}. Returns 1 if copied. */
 	private static int copyAsset(String rel, Path dest) throws IOException {
-		try (InputStream is = ResourcePackCMD.class.getResourceAsStream("/assets/pokeblocks/" + rel)) {
+		try (InputStream is = ResourcePackCMD.class.getResourceAsStream("/assets/yup/" + rel)) {
 			if (is == null) {
 				YupLog.LOGGER.warn("Example pack: bundled asset not found, skipping: {}", rel);
 				return 0;
@@ -183,7 +183,7 @@ public class ResourcePackCMD {
 			                            marker goes AFTER any flags (exampledoll__shiny_squeak.png).
 			  decorations/exampledeco : a generic data-driven decoration with model + texture
 
-			PER-ID SETTING OVERRIDES (pokeblocks/config/*.json)
+			PER-ID SETTING OVERRIDES (yup/config/*.json)
 			These are merged into the server's config by id, letting a pack ship the same settings the
 			built-in content uses. Only the listed ids are affected; everything else keeps its default.
 			  doll_rarity.json                  ["exampledoll rare"]            set a doll's rarity

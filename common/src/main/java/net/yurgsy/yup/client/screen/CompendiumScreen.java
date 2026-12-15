@@ -35,7 +35,7 @@ public class CompendiumScreen extends Screen {
 	private static final int CELL = 44;
 	private static final float ITEM_SCALE = 2.5f; // 16px item -> 40px
 
-	// GUI sprites (assets/pokeblocks/textures/gui/sprites/compendium/).
+	// GUI sprites (assets/yup/textures/gui/sprites/compendium/).
 	private static final ResourceLocation SPRITE_PANEL = sprite("compendium/panel");
 	private static final ResourceLocation SPRITE_SLOT = sprite("compendium/slot");
 	private static final ResourceLocation SPRITE_SEARCH = sprite("compendium/search_field");
@@ -89,7 +89,7 @@ public class CompendiumScreen extends Screen {
 		ALL, FOUND, MISSING;
 
 		Component label() {
-			return Component.translatable("screen.pokeblocks.compendium.filter." + name().toLowerCase(Locale.ROOT));
+			return Component.translatable("screen.yup.compendium.filter." + name().toLowerCase(Locale.ROOT));
 		}
 	}
 
@@ -166,11 +166,11 @@ public class CompendiumScreen extends Screen {
 				gridOriginX + ARROW_W + 6, footerY, FILTER_W, 14, filter.label(), b -> cycleFilter()));
 
 		searchBox = new EditBox(this.font, panelLeft + panelWidth - 8 - SEARCH_W + 5, panelTop + 24,
-				SEARCH_W - 10, 10, Component.translatable("screen.pokeblocks.compendium.search"));
+				SEARCH_W - 10, 10, Component.translatable("screen.yup.compendium.search"));
 		searchBox.setBordered(false);
 		searchBox.setMaxLength(40);
 		searchBox.setTextColor(COL_TEXT);
-		searchBox.setHint(Component.translatable("screen.pokeblocks.compendium.search")
+		searchBox.setHint(Component.translatable("screen.yup.compendium.search")
 				.withStyle(ChatFormatting.ITALIC).withColor(COL_TEXT_FADED & 0xFFFFFF));
 		searchBox.setValue(query);
 		searchBox.setResponder(text -> {
@@ -300,7 +300,7 @@ public class CompendiumScreen extends Screen {
 
 		// Footer: page indicator between the filter chip and the forward arrow (shadow-free —
 		// it sits on parchment). Centered when there's room, else pushed right of the chip.
-		Component pageLabel = Component.translatable("screen.pokeblocks.compendium.page", page + 1, pageCount());
+		Component pageLabel = Component.translatable("screen.yup.compendium.page", page + 1, pageCount());
 		int labelX = Math.max(panelLeft + (panelWidth - this.font.width(pageLabel)) / 2,
 				gridOriginX + ARROW_W + 6 + FILTER_W + 6);
 		guiGraphics.drawString(this.font, pageLabel, labelX, footerY + 3, COL_TEXT, false);
@@ -342,7 +342,7 @@ public class CompendiumScreen extends Screen {
 		if (hovered != null) {
 			Component name = hoveredCollected
 					? hovered.getHoverName()
-					: Component.translatable("screen.pokeblocks.compendium.unknown").withStyle(ChatFormatting.DARK_GRAY);
+					: Component.translatable("screen.yup.compendium.unknown").withStyle(ChatFormatting.DARK_GRAY);
 			guiGraphics.renderTooltip(this.font, name, mouseX, mouseY);
 		} else if (hoveredTab >= 0) {
 			guiGraphics.renderTooltip(this.font, unlockedSections.get(hoveredTab).title(), mouseX, mouseY);

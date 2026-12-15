@@ -44,7 +44,7 @@ class LootApiCodecTest {
 	@Test
 	void randomPlushRoundTripsAllParameters() {
 		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), """
-				{ "function": "pokeblocks:random_doll", "rarity": "Rare", "group": "archaeology:common",
+				{ "function": "yup:random_doll", "rarity": "Rare", "group": "archaeology:common",
 				  "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.25 }
 				""");
 		assertEquals(Optional.of(PlushRarity.RARE), parsed.rarity());
@@ -61,7 +61,7 @@ class LootApiCodecTest {
 
 	@Test
 	void randomPlushDefaultsWhenBare() {
-		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), "{ \"function\": \"pokeblocks:random_doll\" }");
+		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), "{ \"function\": \"yup:random_doll\" }");
 		assertTrue(parsed.rarity().isEmpty());
 		assertTrue(parsed.group().isEmpty());
 		assertTrue(parsed.plush().isEmpty());

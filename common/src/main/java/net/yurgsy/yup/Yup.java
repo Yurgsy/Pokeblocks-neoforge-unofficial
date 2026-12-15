@@ -24,7 +24,7 @@ import java.util.ServiceLoader;
 
 public final class Yup {
 
-	public static final String MOD_ID = "pokeblocks";
+	public static final String MOD_ID = "yup";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	public static final YupPlatform COMMON_PLATFORM = ServiceLoader.load(YupPlatform.class).findFirst().orElseThrow();

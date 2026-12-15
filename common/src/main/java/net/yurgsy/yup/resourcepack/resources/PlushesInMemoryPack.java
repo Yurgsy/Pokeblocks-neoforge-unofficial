@@ -25,7 +25,7 @@ import java.util.Set;
 
 public class PlushesInMemoryPack implements PackResources {
 
-    private static final String PACK_ID = "pokeblocks_generated";
+    private static final String PACK_ID = "yup_generated";
     /**
      * The client-resources pack format for the running game version (34 on 1.21.1), read from the game
      * itself rather than hardcoded so the generated pack is never flagged as made for another version and

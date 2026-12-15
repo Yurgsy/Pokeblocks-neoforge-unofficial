@@ -75,21 +75,21 @@ public final class ItemGroupRegistry {
 	// ids carry a numeric prefix (1/2/3) to force the desired bar order: Regular, Gigantics, Misc.
 
 	// Tab 1 — regular (non-gigantic) dolls, sorted by rarity.
-	public static final Supplier<CreativeModeTab> REGULAR_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("pokeblocks_1_regular", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
+	public static final Supplier<CreativeModeTab> REGULAR_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("yup_1_regular", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
 			.title(Component.translatable("itemgroup." + Yup.MOD_ID + ".regular"))
 			.icon(() -> PlushItem.createPlush("calyrex", ModelFlag.ANIMATED))
 			.displayItems((enabledFeatures, entries) -> sortedPlushes(false).forEach(entries::accept))
 			.build());
 
 	// Tab 2 — gigantic doll variants, sorted by rarity.
-	public static final Supplier<CreativeModeTab> GIGANTICS_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("pokeblocks_2_gigantics", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
+	public static final Supplier<CreativeModeTab> GIGANTICS_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("yup_2_gigantics", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
 			.title(Component.translatable("itemgroup." + Yup.MOD_ID + ".gigantics"))
 			.icon(() -> PlushItem.createPlush("calyrex", ModelFlag.GIGANTIC, ModelFlag.ANIMATED))
 			.displayItems((enabledFeatures, entries) -> sortedPlushes(true).forEach(entries::accept))
 			.build());
 
 	// Tab 3 — everything else: decorative blocks and the compendium.
-	public static final Supplier<CreativeModeTab> MISC_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("pokeblocks_3_misc", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
+	public static final Supplier<CreativeModeTab> MISC_TAB = Yup.COMMON_PLATFORM.registerCreativeModeTab("yup_3_misc", () -> Yup.COMMON_PLATFORM.newCreativeTabBuilder()
 			.title(Component.translatable("itemgroup." + Yup.MOD_ID + ".misc"))
 			.icon(() -> PlushItem.createPlush("doncheadle"))
 			.displayItems((enabledFeatures, entries) -> {

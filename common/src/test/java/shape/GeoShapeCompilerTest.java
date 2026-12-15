@@ -186,7 +186,7 @@ class GeoShapeCompilerTest {
 	void realLuvdiscModelStaysWithinExtentAtEveryPlushRotation() throws Exception {
 		byte[] bytes;
 		try (InputStream in = GeoShapeCompilerTest.class
-				.getResourceAsStream("/assets/pokeblocks/geo/block/pokedoll_luvdisc.geo.json")) {
+				.getResourceAsStream("/assets/yup/geo/block/pokedoll_luvdisc.geo.json")) {
 			assertNotNull(in, "bundled luvdisc geo should be on the test classpath");
 			bytes = in.readAllBytes();
 		}

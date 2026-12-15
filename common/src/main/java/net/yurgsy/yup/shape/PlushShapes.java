@@ -162,7 +162,7 @@ public final class PlushShapes {
 	 * (origin at the model's bottom-center, 1.0 = one block), or {@code null} when the model can't
 	 * be found or parsed. Used by the item renderer to seat worn dolls on the player's head.
 	 * <p>
-	 * Both paths are asset paths below {@code assets/pokeblocks/}, exactly as returned by the
+	 * Both paths are asset paths below {@code assets/yup/}, exactly as returned by the
 	 * renderer's model class (e.g. {@code geo/block/pokedoll_pikachu.geo.json} and
 	 * {@code animations/block/pokedoll_pikachu.animation.json}); bytes resolve through the same
 	 * sources as hitboxes (jar → server pack → client resource manager). {@code animPath} is the
@@ -346,7 +346,7 @@ public final class PlushShapes {
 
 	private static byte[] loadBytes(String path) {
 		// 1. Bundled assets in the mod jar — both sides, all built-in dolls.
-		try (InputStream in = PlushShapes.class.getResourceAsStream("/assets/pokeblocks/" + path)) {
+		try (InputStream in = PlushShapes.class.getResourceAsStream("/assets/yup/" + path)) {
 			if (in != null) return in.readAllBytes();
 		} catch (Exception ignored) {
 		}
@@ -355,7 +355,7 @@ public final class PlushShapes {
 		Path pack = CustomPackManager.getCachedPack();
 		if (pack != null && Files.exists(pack)) {
 			try (ZipFile zip = new ZipFile(pack.toFile())) {
-				ZipEntry entry = zip.getEntry("assets/pokeblocks/" + path);
+				ZipEntry entry = zip.getEntry("assets/yup/" + path);
 				if (entry != null) {
 					try (InputStream in = zip.getInputStream(entry)) {
 						return in.readAllBytes();

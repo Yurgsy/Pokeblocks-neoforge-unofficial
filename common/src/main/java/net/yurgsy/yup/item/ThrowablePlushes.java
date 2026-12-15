@@ -16,12 +16,12 @@ import net.minecraft.world.item.component.CustomData;
  * drops) ever see or propagate the marker. One snowball buys one throw; every landing outcome
  * (placed, dropped, worn) yields the plain doll again via {@link #strip}.
  * <p>
- * Command form: {@code /give @s pokeblocks:pokedoll[custom_data={pokeblocks_throwable:true}]}.
+ * Command form: {@code /give @s yup:pokedoll[custom_data={yup_throwable:true}]}.
  */
 public final class ThrowablePlushes {
 
 	/** Boolean key inside {@code minecraft:custom_data} marking a doll as throwable. */
-	public static final String KEY_THROWABLE = "pokeblocks_throwable";
+	public static final String KEY_THROWABLE = "yup_throwable";
 
 	private ThrowablePlushes() {}
 

@@ -41,7 +41,7 @@ public final class ResourcePackServer {
 	 *  so we only log a given guidance/warning message when it changes rather than once per player. */
 	private static String lastRemoteLog;
 
-	/** Per-client delta zips served from memory at {@code /pokeblocks_delta/<sha>.zip}, keyed by their
+	/** Per-client delta zips served from memory at {@code /yup_delta/<sha>.zip}, keyed by their
 	 *  SHA-1 hex. Bounded LRU — deltas are small subsets and identical installs share entries. */
 	private static final int DELTA_SERVE_MAX = 64;
 	private static final Map<String, byte[]> servedDeltas = Collections.synchronizedMap(
@@ -51,14 +51,14 @@ public final class ResourcePackServer {
 					return size() > DELTA_SERVE_MAX;
 				}
 			});
-	private static final String DELTA_PATH_PREFIX = "/pokeblocks_delta/";
+	private static final String DELTA_PATH_PREFIX = "/yup_delta/";
 
 	private ResourcePackServer() {}
 
 	/** Stable pack identity derived from content hash, so the vanilla client reuses its cached
 	 *  download across restarts when the pack is unchanged. */
 	public static UUID packUuid(String sha) {
-		return UUID.nameUUIDFromBytes(("pokeblocks-pack:" + (sha == null ? "" : sha)).getBytes(StandardCharsets.UTF_8));
+		return UUID.nameUUIDFromBytes(("yup-pack:" + (sha == null ? "" : sha)).getBytes(StandardCharsets.UTF_8));
 	}
 
 	public static synchronized String start(MinecraftServer mcServer, Path file) throws IOException {
@@ -82,14 +82,14 @@ public final class ResourcePackServer {
 		// worker, so it cannot starve pack delivery for every other client. Daemon threads so the pool
 		// never blocks JVM shutdown; shut down explicitly in stop().
 		httpExecutor = Executors.newFixedThreadPool(4, r -> {
-			Thread t = new Thread(r, "pokeblocks-pack-http");
+			Thread t = new Thread(r, "yup-pack-http");
 			t.setDaemon(true);
 			return t;
 		});
 		server.setExecutor(httpExecutor);
 
 		// context path
-		String path = "/pokeblocks_custom_pack.zip";
+		String path = "/yup_custom_pack.zip";
 		servedFile = file;
 
 		server.createContext(path, new HttpHandler() {

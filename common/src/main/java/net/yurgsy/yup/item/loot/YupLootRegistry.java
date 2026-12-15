@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import java.util.function.Supplier;
 
 /**
- * Registers the data-driven loot API — the {@code pokeblocks:random_doll} loot function and the {@code pokeblocks:doll} item sub-predicate — on every loader through
+ * Registers the data-driven loot API — the {@code yup:random_doll} loot function and the {@code yup:doll} item sub-predicate — on every loader through
  * {@code YupPlatform}, mirroring {@code YupRecipeSerializers}. Called from
  * {@code Yup.doRegistrations()}.
  * <p>

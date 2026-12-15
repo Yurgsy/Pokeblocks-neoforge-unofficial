@@ -22,7 +22,7 @@ import java.util.Set;
  * A crafting ingredient that can match either a vanilla item/tag (via {@link Ingredient})
  * or a specific Pokeblocks doll variant.
  * <p>
- * Dolls are not distinct registered items — every doll is the single {@code pokeblocks:pokedoll}
+ * Dolls are not distinct registered items — every doll is the single {@code yup:pokedoll}
  * item with its species and variant stored in data components. A plain vanilla ingredient therefore
  * cannot tell an "Applin Doll" apart from a "Shiny Applin Doll". This class adds a {@code doll}
  * matcher that compares the species and the exact flag set stored on the stack.

@@ -41,7 +41,7 @@ final class LootTestSupport {
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
 
-		Path serverDir = Files.createTempDirectory("pokeblocks-loot-api-test");
+		Path serverDir = Files.createTempDirectory("yup-loot-api-test");
 		Path configDir = serverDir.resolve("config").resolve("Pokeblocks");
 		Files.createDirectories(configDir);
 		Files.writeString(configDir.resolve("loot_groups.json"), """

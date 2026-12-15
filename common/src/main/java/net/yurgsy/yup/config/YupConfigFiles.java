@@ -17,7 +17,7 @@ import java.util.zip.ZipFile;
  * {@code <serverDir>/config/Pokeblocks/}.
  * <p>
  * Every config loader needs the same first-run plumbing: resolve the path, create the
- * directory, and copy the default bundled in {@code assets/pokeblocks/} if the file does
+ * directory, and copy the default bundled in {@code assets/yup/} if the file does
  * not yet exist. Centralizing it here keeps that logic identical across all loaders.
  */
 public final class YupConfigFiles {
@@ -26,7 +26,7 @@ public final class YupConfigFiles {
 
     /**
      * Resolves {@code config/Pokeblocks/<fileName>}, creating the parent directory and
-     * copying the bundled default from {@code /assets/pokeblocks/<fileName>} when the file
+     * copying the bundled default from {@code /assets/yup/<fileName>} when the file
      * does not yet exist. Always returns the resolved path, even if extraction failed (the
      * caller's own "file missing" handling then applies).
      */
@@ -39,7 +39,7 @@ public final class YupConfigFiles {
             // #68: only write a file into the folder if it is shown. Hidden files are intentionally
             // left out to reduce clutter; their bundled defaults still apply via readConfigContent.
             if (!Files.exists(configPath) && ConfigSync.isFileShown(fileName)) {
-                try (InputStream is = YupConfigFiles.class.getResourceAsStream("/assets/pokeblocks/" + fileName)) {
+                try (InputStream is = YupConfigFiles.class.getResourceAsStream("/assets/yup/" + fileName)) {
                     if (is != null) {
                         Files.copy(is, configPath);
                         YupLog.LOGGER.info("Copied default {} to {}", fileName, configPath);
@@ -55,7 +55,7 @@ public final class YupConfigFiles {
 
     /**
      * Returns the content of a managed config file: the admin's on-disk file if it exists, otherwise
-     * the bundled default from {@code /assets/pokeblocks/<fileName>}. This is how hidden files (#68) —
+     * the bundled default from {@code /assets/yup/<fileName>}. This is how hidden files (#68) —
      * intentionally never written to the config folder — still contribute their defaults at load time,
      * so hiding a file declutters the folder without changing behavior. Returns {@code null} only if
      * neither the on-disk file nor a bundled default exists.
@@ -72,7 +72,7 @@ public final class YupConfigFiles {
                 return null;
             }
         }
-        try (InputStream is = YupConfigFiles.class.getResourceAsStream("/assets/pokeblocks/" + fileName)) {
+        try (InputStream is = YupConfigFiles.class.getResourceAsStream("/assets/yup/" + fileName)) {
             if (is != null) {
                 return new String(is.readAllBytes(), StandardCharsets.UTF_8);
             }
@@ -83,13 +83,13 @@ public final class YupConfigFiles {
     }
 
     /** Relative path, within a sub-pack, of the per-id setting override file for a config. */
-    private static final String PACK_CONFIG_PREFIX = "pokeblocks/config/";
+    private static final String PACK_CONFIG_PREFIX = "yup/config/";
 
     /**
      * Collects per-id setting overrides that admin resource packs supply for a given config file.
      * Looks under {@code <modConfigDir>/resourcepack/} for sub-packs (folders and .zip files, plus the
      * {@code custom/} folder loaded LAST) and returns the UTF-8 content of each pack's
-     * {@code pokeblocks/config/<fileName>} entry, in load order (later entries take precedence).
+     * {@code yup/config/<fileName>} entry, in load order (later entries take precedence).
      * Empty list if none or if modConfigDir is null.
      * <p>
      * Pack enumeration mirrors {@code resourcepack/CustomPackBuilder}: top-level folders and {@code .zip}
@@ -140,9 +140,9 @@ public final class YupConfigFiles {
         return overrides;
     }
 
-    /** Reads {@code <pack>/pokeblocks/config/<fileName>} as UTF-8, or {@code null} if absent/unreadable. */
+    /** Reads {@code <pack>/yup/config/<fileName>} as UTF-8, or {@code null} if absent/unreadable. */
     private static String readOverrideFromFolder(Path packDir, String fileName) {
-        Path overrideFile = packDir.resolve("pokeblocks").resolve("config").resolve(fileName);
+        Path overrideFile = packDir.resolve("yup").resolve("config").resolve(fileName);
         if (!Files.exists(overrideFile)) {
             return null;
         }
@@ -154,7 +154,7 @@ public final class YupConfigFiles {
         }
     }
 
-    /** Reads the zip entry {@code pokeblocks/config/<fileName>} as UTF-8, or {@code null} if absent/unreadable. */
+    /** Reads the zip entry {@code yup/config/<fileName>} as UTF-8, or {@code null} if absent/unreadable. */
     private static String readOverrideFromZip(Path zipPath, String fileName) {
         try (ZipFile zipFile = new ZipFile(zipPath.toFile())) {
             ZipEntry entry = zipFile.getEntry(PACK_CONFIG_PREFIX + fileName);

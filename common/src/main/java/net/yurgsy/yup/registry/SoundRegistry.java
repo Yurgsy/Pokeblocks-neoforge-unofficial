@@ -13,7 +13,7 @@ public final class SoundRegistry {
 
 	public static final Supplier<SoundEvent> PLUSH_SQUEAK = registerSound(
 			"pokedoll_squeak",
-			() -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("pokeblocks", "pokedoll_squeak"))
+			() -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("yup", "pokedoll_squeak"))
 	);
 
 	private static Supplier<SoundEvent> registerSound(String id, Supplier<SoundEvent> sound) {

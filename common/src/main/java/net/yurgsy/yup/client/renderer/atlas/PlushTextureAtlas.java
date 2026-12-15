@@ -27,7 +27,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 
 /**
- * One texture atlas holding every {@code pokeblocks:textures/block/*.png} (all doll, figurine and decoration
+ * One texture atlas holding every {@code yup:textures/block/*.png} (all doll, figurine and decoration
  * skins, including pack-added and server-pushed ones), so every placed doll can render through a single
  * {@link RenderType} instead of one per texture.
  * <p>
@@ -53,7 +53,7 @@ public final class PlushTextureAtlas implements PreparableReloadListener {
 	/** The atlas texture, as registered with the {@link net.minecraft.client.renderer.texture.TextureManager}. */
 	public static final ResourceLocation ATLAS_LOCATION =
 			ResourceLocation.fromNamespaceAndPath(Yup.MOD_ID, "textures/atlas/dolls.png");
-	/** {@code assets/pokeblocks/atlases/dolls.json}: the sprite sources. */
+	/** {@code assets/yup/atlases/dolls.json}: the sprite sources. */
 	private static final ResourceLocation ATLAS_INFO =
 			ResourceLocation.fromNamespaceAndPath(Yup.MOD_ID, "dolls");
 

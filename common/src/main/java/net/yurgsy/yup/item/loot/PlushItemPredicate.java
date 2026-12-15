@@ -15,11 +15,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Item sub-predicate {@code pokeblocks:doll}: matches pokedoll stacks by what they are, for
+ * Item sub-predicate {@code yup:doll}: matches pokedoll stacks by what they are, for
  * advancement criteria, loot conditions and anything else that takes an {@code ItemPredicate}.
  * <pre>
- * "predicates": { "pokeblocks:doll": { "pokemon": ["applin"], "flags": ["shiny"] } }
- * "predicates": { "pokeblocks:doll": { "forbidden_flags": ["gigantic"] } }
+ * "predicates": { "yup:doll": { "pokemon": ["applin"], "flags": ["shiny"] } }
+ * "predicates": { "yup:doll": { "forbidden_flags": ["gigantic"] } }
  * </pre>
  * <ul>
  *   <li>{@code pokemon} — optional name list, matched case-insensitively against the registry keys.</li>

@@ -36,7 +36,7 @@ public enum CompendiumType {
 	DOLLS(CompendiumKind.DOLL) {
 		@Override
 		public Component title() {
-			return Component.translatable("item.pokeblocks.compendium");
+			return Component.translatable("item.yup.compendium");
 		}
 
 		@Override
@@ -89,7 +89,7 @@ public enum CompendiumType {
 
 		@Override
 		public Component lockedText() {
-			return Component.translatable("screen.pokeblocks.compendium.locked.doll");
+			return Component.translatable("screen.yup.compendium.locked.doll");
 		}
 
 		@Override
@@ -98,7 +98,7 @@ public enum CompendiumType {
 			String custom = PlushItem.description(id);
 			return custom != null
 					? Component.literal(custom)
-					: Component.translatable("screen.pokeblocks.compendium.description.doll");
+					: Component.translatable("screen.yup.compendium.description.doll");
 		}
 	};
 

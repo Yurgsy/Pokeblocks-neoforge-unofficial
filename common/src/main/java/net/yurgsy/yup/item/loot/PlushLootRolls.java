@@ -23,7 +23,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
- * The selection logic behind the {@code pokeblocks:random_doll} loot function, kept apart from the
+ * The selection logic behind the {@code yup:random_doll} loot function, kept apart from the
  * {@code LootItemFunction} wrapper so it can be unit-tested without a bootstrapped item registry.
  *
  * <h2>Filter semantics</h2>

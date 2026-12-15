@@ -205,7 +205,7 @@ class PlushShapesTest {
 	/** Compiles a bundled block geo at yaw 0, like an unrotated placed decorative. */
 	private static AABB compiledBlockGeoBounds(String name) {
 		try (var in = PlushShapesTest.class.getResourceAsStream(
-				"/assets/pokeblocks/geo/block/" + name + ".geo.json")) {
+				"/assets/yup/geo/block/" + name + ".geo.json")) {
 			assertNotNull(in, "bundled geo should exist: " + name);
 			GeoGeometry geometry = GeoGeometry.parse(in.readAllBytes());
 			double[] box = GeoShapeCompiler.compile(geometry, 0);
@@ -219,7 +219,7 @@ class PlushShapesTest {
 	/** Compiles a bundled plushie model (all bones) at a facing, mirroring PlushShapes' facing→yaw mapping. */
 	private static AABB shapeBounds(String id, Direction facing) {
 		try (var in = PlushShapesTest.class.getResourceAsStream(
-				"/assets/pokeblocks/geo/block/pokedoll_" + id + ".geo.json")) {
+				"/assets/yup/geo/block/pokedoll_" + id + ".geo.json")) {
 			assertNotNull(in, "bundled plushie geo should exist");
 			GeoGeometry geometry = GeoGeometry.parse(in.readAllBytes());
 			double yaw = switch (facing) {

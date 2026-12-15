@@ -58,16 +58,16 @@ public class GeneratedResourcePack {
         Map<String, Object> blockstate = new LinkedHashMap<>();
         Map<String, Object> variants = new LinkedHashMap<>();
         Map<String, Object> variant = new LinkedHashMap<>();
-        variant.put("model", "pokeblocks:block/" + id);
+        variant.put("model", "yup:block/" + id);
         variants.put("", variant);
         blockstate.put("variants", variants);
-        resources.put("assets/pokeblocks/blockstates/" + id + ".json", GSON.toJson(blockstate));
+        resources.put("assets/yup/blockstates/" + id + ".json", GSON.toJson(blockstate));
 
         // Block model
-        resources.put("assets/pokeblocks/models/block/" + id + ".json", blockModel);
+        resources.put("assets/yup/models/block/" + id + ".json", blockModel);
 
         // Item model
-        resources.put("assets/pokeblocks/models/item/" + id + ".json", itemModel);
+        resources.put("assets/yup/models/item/" + id + ".json", itemModel);
     }
 
     private static Map<String, Object> blockModelJson() {

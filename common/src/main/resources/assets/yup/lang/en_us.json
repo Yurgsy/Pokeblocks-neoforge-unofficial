@@ -1,37 +1,37 @@
 {
-  "block.pokeblocks.pokedoll": "Pokedoll",
-  "block.pokeblocks.custom_decoration": "Decoration",
+  "block.yup.pokedoll": "Pokedoll",
+  "block.yup.custom_decoration": "Decoration",
 
-  "item.pokeblocks.pokedoll": "Pokedoll",
-  "item.pokeblocks.custom_decoration": "Decoration",
+  "item.yup.pokedoll": "Pokedoll",
+  "item.yup.custom_decoration": "Decoration",
 
-  "itemgroup.pokeblocks.regular": "Pokeblocks - Regular",
-  "itemgroup.pokeblocks.gigantics": "Pokeblocks - Gigantics",
-  "itemgroup.pokeblocks.misc": "Pokeblocks - Misc",
+  "itemgroup.yup.regular": "Pokeblocks - Regular",
+  "itemgroup.yup.gigantics": "Pokeblocks - Gigantics",
+  "itemgroup.yup.misc": "Pokeblocks - Misc",
 
-  "item.pokeblocks.compendium": "Doll Compendium",
+  "item.yup.compendium": "Doll Compendium",
 
-  "tooltip.pokeblocks.incomplete": "⚠ Incomplete Feature",
-  "tooltip.pokeblocks.incomplete.detail": "Functionality may not be fully working.",
+  "tooltip.yup.incomplete": "⚠ Incomplete Feature",
+  "tooltip.yup.incomplete.detail": "Functionality may not be fully working.",
 
-  "tooltip.pokeblocks.compendium.doll": "Records every doll you have ever collected.",
+  "tooltip.yup.compendium.doll": "Records every doll you have ever collected.",
 
-  "screen.pokeblocks.compendium.search": "Search",
-  "screen.pokeblocks.compendium.page": "Page %s / %s",
-  "screen.pokeblocks.compendium.unknown": "???",
-  "screen.pokeblocks.compendium.collected": "Collected",
-  "screen.pokeblocks.compendium.undiscovered": "Not yet collected",
-  "screen.pokeblocks.compendium.filter.all": "All",
-  "screen.pokeblocks.compendium.filter.found": "Found",
-  "screen.pokeblocks.compendium.filter.missing": "Missing",
-  "screen.pokeblocks.compendium.variants": "Variants",
-  "screen.pokeblocks.compendium.hide_box": "Hide Box",
-  "screen.pokeblocks.compendium.show_box": "Show Box",
-  "screen.pokeblocks.compendium.locked.doll": "You haven't collected this doll yet. Its silhouette hints at who it might be...",
-  "screen.pokeblocks.compendium.description.doll": "Not much is known about this doll.",
+  "screen.yup.compendium.search": "Search",
+  "screen.yup.compendium.page": "Page %s / %s",
+  "screen.yup.compendium.unknown": "???",
+  "screen.yup.compendium.collected": "Collected",
+  "screen.yup.compendium.undiscovered": "Not yet collected",
+  "screen.yup.compendium.filter.all": "All",
+  "screen.yup.compendium.filter.found": "Found",
+  "screen.yup.compendium.filter.missing": "Missing",
+  "screen.yup.compendium.variants": "Variants",
+  "screen.yup.compendium.hide_box": "Hide Box",
+  "screen.yup.compendium.show_box": "Show Box",
+  "screen.yup.compendium.locked.doll": "You haven't collected this doll yet. Its silhouette hints at who it might be...",
+  "screen.yup.compendium.description.doll": "Not much is known about this doll.",
 
-  "subtitles.pokeblocks.pokedoll_squeak": "Pokedoll squeaks",
+  "subtitles.yup.pokedoll_squeak": "Pokedoll squeaks",
 
-  "jei.pokeblocks.throwable_doll": "Keeps the doll's species and variant. Right-click to throw.",
-  "jei.pokeblocks.gigantic_doll": "All four dolls must be the same species and variant. Any wool colour works."
+  "jei.yup.throwable_doll": "Keeps the doll's species and variant. Right-click to throw.",
+  "jei.yup.gigantic_doll": "All four dolls must be the same species and variant. Any wool colour works."
 }

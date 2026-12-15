@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Renders {@code pokeblocks:crafting_shaped} recipes (baskets, cushions, …) like vanilla shaped
+ * Renders {@code yup:crafting_shaped} recipes (baskets, cushions, …) like vanilla shaped
  * recipes. Doll ingredients show the exact doll variant they require; item/tag ingredients cycle
  * through everything they accept, just as in JEI's own shaped layout.
  */
