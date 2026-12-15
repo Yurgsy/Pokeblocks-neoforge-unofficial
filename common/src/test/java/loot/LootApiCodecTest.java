@@ -44,8 +44,8 @@ class LootApiCodecTest {
 	@Test
 	void randomPlushRoundTripsAllParameters() {
 		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), """
-				{ "function": "yup:random_doll", "rarity": "Rare", "group": "archaeology:common",
-				  "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.25 }
+				{ "function": "yup:random_plush", "rarity": "Rare", "group": "archaeology:common",
+				  "plush": ["applin", "luvdisc"], "shiny_chance": 0.25 }
 				""");
 		assertEquals(Optional.of(PlushRarity.RARE), parsed.rarity());
 		assertEquals(Optional.of("archaeology:common"), parsed.group());
@@ -61,7 +61,7 @@ class LootApiCodecTest {
 
 	@Test
 	void randomPlushDefaultsWhenBare() {
-		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), "{ \"function\": \"yup:random_doll\" }");
+		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), "{ \"function\": \"yup:random_plush\" }");
 		assertTrue(parsed.rarity().isEmpty());
 		assertTrue(parsed.group().isEmpty());
 		assertTrue(parsed.plush().isEmpty());
@@ -87,7 +87,7 @@ class LootApiCodecTest {
 	@Test
 	void plushPredicateRoundTrips() {
 		PlushItemPredicate parsed = parse(PlushItemPredicate.CODEC, """
-				{ "pokemon": ["applin"], "flags": ["shiny", "gigantic"], "forbidden_flags": ["posed"] }
+				{ "plush": ["applin"], "flags": ["shiny", "gigantic"], "forbidden_flags": ["posed"] }
 				""");
 		assertEquals(Optional.of(List.of("applin")), parsed.plush());
 		assertEquals(EnumSet.of(ModelFlag.SHINY, ModelFlag.GIGANTIC), parsed.flags());

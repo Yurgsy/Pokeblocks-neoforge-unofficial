@@ -18,8 +18,8 @@ public final class PlushAtlasNaming {
 
 	/**
 	 * The sprite id the atlas's {@code directory} source gives a texture file, or {@code null} when the
-	 * location isn't a stitchable texture path. {@code yup:textures/block/pokedoll_x_texture.png}
-	 * becomes {@code yup:block/pokedoll_x_texture} (the source lists {@code textures/block} with the
+	 * location isn't a stitchable texture path. {@code yup:textures/block/plush_x_texture.png}
+	 * becomes {@code yup:block/plush_x_texture} (the source lists {@code textures/block} with the
 	 * {@code block/} prefix, and vanilla drops the {@code .png}).
 	 */
 	@Nullable

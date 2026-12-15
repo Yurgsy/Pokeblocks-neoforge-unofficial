@@ -14,7 +14,7 @@ public final class EntityRegistry {
     public static void init() {}
 
     private static final String SEAT_ID = "seat";
-    private static final String THROWN_PLUSH_ID = "thrown_pokedoll";
+    private static final String THROWN_PLUSH_ID = "thrown_plush";
 
     public static final Supplier<EntityType<SeatEntity>> SEAT_ENTITY = Yup.COMMON_PLATFORM.registerEntity(
             SEAT_ID,

@@ -25,8 +25,8 @@ public final class YupRecipeSerializers {
 		SHAPED = Yup.COMMON_PLATFORM.registerRecipeSerializer(
 				"crafting_shaped", YupShapedRecipe.Serializer::new);
 		GIGANTIC_PLUSH = Yup.COMMON_PLATFORM.registerRecipeSerializer(
-				"gigantic_doll", GiganticPlushRecipe.Serializer::new);
+				"gigantic_plush", GiganticPlushRecipe.Serializer::new);
 		THROWABLE_PLUSH = Yup.COMMON_PLATFORM.registerRecipeSerializer(
-				"throwable_doll", ThrowablePlushRecipe.Serializer::new);
+				"throwable_plush", ThrowablePlushRecipe.Serializer::new);
 	}
 }

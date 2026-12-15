@@ -26,9 +26,9 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * The selection behind {@code yup:random_doll}: the parameter-less roll
+ * The selection behind {@code yup:random_plush}: the parameter-less roll
  * is the chest-injection distribution, {@code rarity} / {@code group} / {@code pokemon} narrow it as
- * documented, the shiny upgrade only produces real variants, and the config's {@code excluded_dolls}
+ * documented, the shiny upgrade only produces real variants, and the config's {@code excluded_plushes}
  * ({@link LootTestSupport#EXCLUDED_PLUSH}) is respected everywhere.
  */
 class RandomPlushRollTest {
@@ -47,7 +47,7 @@ class RandomPlushRollTest {
 	@Test
 	void configExclusionReachesTheConfigHook() {
 		assertTrue(YupConfig.isPlushExcludedFromLoot(LootTestSupport.EXCLUDED_PLUSH, EnumSet.noneOf(ModelFlag.class)),
-				"the test config's excluded_dolls must be consulted by isDollExcludedFromLoot");
+				"the test config's excluded_plushes must be consulted by isDollExcludedFromLoot");
 		assertTrue(PlushRegistry.isRegistered(LootTestSupport.EXCLUDED_PLUSH), "sanity: the excluded doll is a real registered doll");
 	}
 
@@ -174,7 +174,7 @@ class RandomPlushRollTest {
 		PlushCandidate pick = PlushLootRolls.rollPlush(RandomSource.create(9),
 				PlushLootRolls.plushCandidates(Optional.empty(), Optional.empty(), List.of()), 0f).orElseThrow();
 		CompoundTag tag = YupItemData.plushTag(pick.plush(), pick.flags());
-		assertEquals(YupItemData.blockEntityId("pokedoll"), tag.getString(YupItemData.KEY_ID));
+		assertEquals(YupItemData.blockEntityId("plush"), tag.getString(YupItemData.KEY_ID));
 		assertEquals(pick.plush(), tag.getString(YupItemData.KEY_PLUSH));
 		for (ModelFlag flag : ModelFlag.values()) {
 			assertEquals(pick.flags().contains(flag), tag.contains(flag.getTagName()), "only true flags are written: " + flag);

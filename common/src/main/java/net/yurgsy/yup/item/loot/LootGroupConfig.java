@@ -40,7 +40,7 @@ public class LootGroupConfig {
 
 		String content = YupConfigFiles.readConfigContent(configPath, "loot_groups.json");
 		if (content == null) {
-			YupLog.LOGGER.info("[Pokeblocks] No loot_groups.json found, skipping loot groups");
+			YupLog.LOGGER.info("[YUP] No loot_groups.json found, skipping loot groups");
 			return;
 		}
 
@@ -49,20 +49,20 @@ public class LootGroupConfig {
 			try {
 				rootEl = JsonParser.parseString(content);
 			} catch (JsonSyntaxException e) {
-				YupLog.LOGGER.error("[Pokeblocks] {} is not valid JSON ({}). Fix the syntax or delete the file to regenerate the default. No loot groups loaded.",
+				YupLog.LOGGER.error("[YUP] {} is not valid JSON ({}). Fix the syntax or delete the file to regenerate the default. No loot groups loaded.",
 						configPath, e.getMessage());
 				return;
 			}
 
 			if (rootEl == null || !rootEl.isJsonObject()) {
-				YupLog.LOGGER.error("[Pokeblocks] {} must be a JSON object starting with '{{' (found {}). Delete the file to regenerate the default. No loot groups loaded.",
+				YupLog.LOGGER.error("[YUP] {} must be a JSON object starting with '{{' (found {}). Delete the file to regenerate the default. No loot groups loaded.",
 						configPath, describeJson(rootEl));
 				return;
 			}
 
 			JsonObject root = rootEl.getAsJsonObject();
 			if (!root.has("groups") || !root.get("groups").isJsonObject()) {
-				YupLog.LOGGER.info("[Pokeblocks] loot_groups.json has no 'groups' object, skipping loot groups");
+				YupLog.LOGGER.info("[YUP] loot_groups.json has no 'groups' object, skipping loot groups");
 				return;
 			}
 
@@ -70,15 +70,15 @@ public class LootGroupConfig {
 			for (Map.Entry<String, JsonElement> entry : groupsObj.entrySet()) {
 				String name = entry.getKey();
 				if (!entry.getValue().isJsonObject()) {
-					YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' is not an object, skipping", name);
+					YupLog.LOGGER.error("[YUP] Loot group '{}' is not an object, skipping", name);
 					continue;
 				}
 				groups.addAll(parseGroupEntry(name, entry.getValue().getAsJsonObject()));
 			}
 
-			YupLog.LOGGER.info("[Pokeblocks] Loaded {} loot group(s): {}", groups.size(), groupNames());
+			YupLog.LOGGER.info("[YUP] Loaded {} loot group(s): {}", groups.size(), groupNames());
 		} catch (Exception e) {
-			YupLog.LOGGER.error("[Pokeblocks] Failed to load loot_groups.json: {}", e.toString());
+			YupLog.LOGGER.error("[YUP] Failed to load loot_groups.json: {}", e.toString());
 		}
 	}
 
@@ -93,7 +93,7 @@ public class LootGroupConfig {
 	private static List<LootGroup> parseGroupEntry(String name, JsonObject obj) {
 		if (obj.has("tiers")) {
 			if (!obj.get("tiers").isJsonArray()) {
-				YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' has a non-array 'tiers', skipping", name);
+				YupLog.LOGGER.error("[YUP] Loot group '{}' has a non-array 'tiers', skipping", name);
 				return List.of();
 			}
 
@@ -104,7 +104,7 @@ public class LootGroupConfig {
 			for (int i = 0; i < tierArray.size(); i++) {
 				JsonElement tierEl = tierArray.get(i);
 				if (!tierEl.isJsonObject()) {
-					YupLog.LOGGER.error("[Pokeblocks] Tier #{} of loot group '{}' is not an object, skipping", i, name);
+					YupLog.LOGGER.error("[YUP] Tier #{} of loot group '{}' is not an object, skipping", i, name);
 					continue;
 				}
 				JsonObject tierObj = tierEl.getAsJsonObject();
@@ -144,13 +144,13 @@ public class LootGroupConfig {
 				if (id != null) {
 					tables.add(id);
 				} else {
-					YupLog.LOGGER.error("[Pokeblocks] Invalid loot table id '{}' in loot group '{}'", raw, name);
+					YupLog.LOGGER.error("[YUP] Invalid loot table id '{}' in loot group '{}'", raw, name);
 				}
 			}
 		}
 
 		Set<String> plushKeys = new LinkedHashSet<>();
-		for (String raw : readStringArray(obj, "dolls")) {
+		for (String raw : readStringArray(obj, "plushes")) {
 			String cleaned = raw.trim().toLowerCase();
 			if (cleaned.isEmpty()) continue;
 
@@ -163,18 +163,18 @@ public class LootGroupConfig {
 				if (flag != null) {
 					flags.add(flag);
 				} else {
-					YupLog.LOGGER.error("[Pokeblocks] Unknown flag '{}' in loot group '{}' doll entry: {}", words[i], name, cleaned);
+					YupLog.LOGGER.error("[YUP] Unknown flag '{}' in loot group '{}' plush entry: {}", words[i], name, cleaned);
 				}
 			}
 			plushKeys.add(PlushRarityOverrides.buildKey(plush, flags));
 		}
 
 		if (tables.isEmpty() && wildcards.isEmpty()) {
-			YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' has no valid loot tables, skipping", name);
+			YupLog.LOGGER.error("[YUP] Loot group '{}' has no valid loot tables, skipping", name);
 			return null;
 		}
 		if (plushKeys.isEmpty()) {
-			YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' has no dolls assigned, skipping", name);
+			YupLog.LOGGER.error("[YUP] Loot group '{}' has no plushes assigned, skipping", name);
 			return null;
 		}
 
@@ -195,12 +195,12 @@ public class LootGroupConfig {
 		try {
 			float value = obj.get("drop_chance").getAsFloat();
 			if (value < 0.0f || value > 1.0f) {
-				YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' drop_chance {} is outside 0.0–1.0, using global default", name, value);
+				YupLog.LOGGER.error("[YUP] Loot group '{}' drop_chance {} is outside 0.0–1.0, using global default", name, value);
 				return null;
 			}
 			return value;
 		} catch (Exception e) {
-			YupLog.LOGGER.error("[Pokeblocks] Loot group '{}' has an invalid drop_chance, using global default", name);
+			YupLog.LOGGER.error("[YUP] Loot group '{}' has an invalid drop_chance, using global default", name);
 			return null;
 		}
 	}

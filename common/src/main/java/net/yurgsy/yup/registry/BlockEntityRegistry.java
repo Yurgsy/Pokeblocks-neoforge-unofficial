@@ -14,7 +14,7 @@ public final class BlockEntityRegistry {
 
 	public static void init() {}
 
-	public static final Supplier<BlockEntityType<PlushBlockEntity>> PLUSH_BLOCK_ENTITY = registerBlockEntity("pokedoll", () -> BlockEntityType.Builder.of(PlushBlockEntity::new, BlockRegistry.PLUSH_BLOCK.get()).build(null));
+	public static final Supplier<BlockEntityType<PlushBlockEntity>> PLUSH_BLOCK_ENTITY = registerBlockEntity("plush", () -> BlockEntityType.Builder.of(PlushBlockEntity::new, BlockRegistry.PLUSH_BLOCK.get()).build(null));
 	public static final Supplier<BlockEntityType<CustomDecorationBlockEntity>> CUSTOM_DECORATION_BLOCK_ENTITY = registerBlockEntity(ModSettings.CUSTOM_DECORATION_ID, () -> BlockEntityType.Builder.of(CustomDecorationBlockEntity::new, BlockRegistry.CUSTOM_DECORATION_BLOCK.get()).build(null));
 
 	private static <T extends BlockEntity> Supplier<BlockEntityType<T>> registerBlockEntity(String id, Supplier<BlockEntityType<T>> blockEntity) {

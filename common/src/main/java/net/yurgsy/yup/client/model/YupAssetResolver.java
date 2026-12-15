@@ -32,13 +32,13 @@ import java.util.function.Predicate;
  *
  * <h2>Conventions</h2>
  * <ul>
- *   <li><b>Pokedolls</b> — {@code geo/block/pokedoll_<name>[__<flags>].geo.json},
- *       {@code textures/block/pokedoll_<name>[__<flags>]_texture.png}, animations likewise. Flags are
+ *   <li><b>Pokedolls</b> — {@code geo/block/plush_<name>[__<flags>].geo.json},
+ *       {@code textures/block/plush_<name>[__<flags>]_texture.png}, animations likewise. Flags are
  *       written alphabetically after a double underscore; see {@link PlushNames}.</li>
  *   <li><b>Every texture</b> accepts both the canonical {@code <base>_texture.png} and the bare
  *       {@code <base>.png} (see {@link #textureFromBase}).</li>
  *   <li><b>Squeak textures</b> — an optional alternate skin shown while a doll is being squeaked:
- *       a {@code squeak} marker after the flags ({@code pokedoll_x__shiny_squeak}, {@code pokedoll_x__squeak}),
+ *       a {@code squeak} marker after the flags ({@code plush_x__shiny_squeak}, {@code plush_x__squeak}),
  *       optionally numbered {@code squeak_1}, {@code squeak_2}, ... to cycle one frame per squeak
  *       (see {@link #plushSqueakTextures}).</li>
  * </ul>
@@ -150,7 +150,7 @@ public final class YupAssetResolver {
 		if (plush == null || plush.isEmpty()) return ModSettings.DEFAULT_PLUSH;
 		if (VALIDATED_PLUSH.contains(plush)) return plush;
 		if (MISSING_PLUSH.contains(plush)) return ModSettings.DEFAULT_PLUSH;
-		if (exists(rm, GEO + "pokedoll_" + plush + ".geo.json") || hasVariantModel(rm, plush)) {
+		if (exists(rm, GEO + "plush_" + plush + ".geo.json") || hasVariantModel(rm, plush)) {
 			VALIDATED_PLUSH.add(plush);
 			return plush;
 		}
@@ -164,7 +164,7 @@ public final class YupAssetResolver {
 		if (data == null) return false;
 		for (Map.Entry<ModelFlag, Boolean> entry : data.modelFlags().entrySet()) {
 			if (!Boolean.TRUE.equals(entry.getValue()) || !entry.getKey().affectsModel()) continue;
-			if (exists(rm, GEO + "pokedoll_" + plush + PlushNames.suffix(Set.of(entry.getKey())) + ".geo.json")) return true;
+			if (exists(rm, GEO + "plush_" + plush + PlushNames.suffix(Set.of(entry.getKey())) + ".geo.json")) return true;
 		}
 		return false;
 	}
@@ -199,15 +199,15 @@ public final class YupAssetResolver {
 		return PlushNames.modelSuffix(activeFlags);
 	}
 
-	/** The variant model {@code pokedoll_<pokemon><modelSuffix>.geo.json} if it exists, else the base model. */
+	/** The variant model {@code plush_<pokemon><modelSuffix>.geo.json} if it exists, else the base model. */
 	public static ResourceLocation plushModel(ResourceManager rm, String plush, String modelSuffix) {
 		String key = plush + "|" + modelSuffix;
 		ResourceLocation cached = RESOLVED_PLUSH_MODELS.get(key);
 		if (cached != null) return cached;
 
-		ResourceLocation base = loc(GEO + "pokedoll_" + plush + ".geo.json");
+		ResourceLocation base = loc(GEO + "plush_" + plush + ".geo.json");
 		if (!modelSuffix.isEmpty()) {
-			String variantPath = GEO + "pokedoll_" + plush + modelSuffix + ".geo.json";
+			String variantPath = GEO + "plush_" + plush + modelSuffix + ".geo.json";
 			try {
 				ResourceLocation result = rm.getResource(loc(variantPath)).isPresent() ? loc(variantPath) : base;
 				RESOLVED_PLUSH_MODELS.put(key, result);
@@ -225,13 +225,13 @@ public final class YupAssetResolver {
 	 * Resolves a pokedoll texture, falling back to the default pokemon texture if nothing matches.
 	 * <p>
 	 * Texture names list the texture flags alphabetically ({@link PlushNames}), e.g.
-	 * {@code pokedoll_snorunt__animated_family_shiny_texture.png}. The most specific match wins: the full
+	 * {@code plush_snorunt__animated_family_shiny_texture.png}. The most specific match wins: the full
 	 * flag set first, then progressively smaller subsets, keeping the higher-sort-order (shape) flags over
 	 * the lower ones (e.g. shiny) when dropping one.
 	 */
 	public static ResourceLocation plushTexture(ResourceManager rm, String plush, Set<ModelFlag> activeFlags) {
 		ResourceLocation found = plushTextureOrNull(rm, plush, activeFlags);
-		return found != null ? found : loc(TEX + "pokedoll_" + ModSettings.DEFAULT_PLUSH + "_texture.png");
+		return found != null ? found : loc(TEX + "plush_" + ModSettings.DEFAULT_PLUSH + "_texture.png");
 	}
 
 	/**
@@ -251,7 +251,7 @@ public final class YupAssetResolver {
 	/** The uncached resolution behind {@link #plushTextureOrNull}: most-specific-first file probing over the flags. */
 	private static ResourceLocation resolvePlushTexture(ResourceManager rm, String plush, Set<ModelFlag> activeFlags) {
 		for (List<ModelFlag> subset : subsetsLargestFirst(new ArrayList<>(PlushNames.textureFlags(activeFlags)))) {
-			ResourceLocation found = textureFromBase(rm, TEX + "pokedoll_" + plush + PlushNames.suffix(subset));
+			ResourceLocation found = textureFromBase(rm, TEX + "plush_" + plush + PlushNames.suffix(subset));
 			if (found != null) return found;
 		}
 		return null;
@@ -266,8 +266,8 @@ public final class YupAssetResolver {
 	 * A squeak texture is the doll's regular texture name with {@code _squeak} appended <em>after</em> the
 	 * flag suffixes, so it is matched with exactly the same order-independent, most-specific-first ladder
 	 * {@link #plushTexture} uses: a shiny zenith doll prefers
-	 * {@code pokedoll_x__shiny_zenith_squeak_texture.png} but happily falls back to a single
-	 * {@code pokedoll_x__squeak_texture.png} shared by every variant. Whichever flag subset matches first
+	 * {@code plush_x__shiny_zenith_squeak_texture.png} but happily falls back to a single
+	 * {@code plush_x__squeak_texture.png} shared by every variant. Whichever flag subset matches first
 	 * supplies the whole sequence — frames are never mixed across variants.
 	 * <p>
 	 * Numbering: if {@code <base>_squeak_1} exists, the frames are that plus every contiguous
@@ -307,8 +307,8 @@ public final class YupAssetResolver {
 	 */
 	public static List<String> resolveSqueakFramePaths(String plush, Set<ModelFlag> activeFlags, Predicate<String> exists) {
 		for (List<ModelFlag> subset : subsetsLargestFirst(new ArrayList<>(PlushNames.textureFlags(activeFlags)))) {
-			// e.g. pokedoll_x__shiny_squeak, or pokedoll_x__squeak for the flagless subset
-			String base = TEX + "pokedoll_" + plush + PlushNames.suffix(subset, PlushNames.SQUEAK);
+			// e.g. plush_x__shiny_squeak, or plush_x__squeak for the flagless subset
+			String base = TEX + "plush_" + plush + PlushNames.suffix(subset, PlushNames.SQUEAK);
 
 			List<String> numbered = new ArrayList<>();
 			for (int frame = 1; frame <= MAX_SQUEAK_FRAMES; frame++) {
@@ -373,11 +373,11 @@ public final class YupAssetResolver {
 
 		ResourceLocation resolved = null;
 		if (type == AnimationResolver.AnimationType.VARIANT) {
-			String variantPath = ANIM + "pokedoll_" + plush + modelSuffix + ".animation.json";
+			String variantPath = ANIM + "plush_" + plush + modelSuffix + ".animation.json";
 			if (exists(rm, variantPath)) resolved = loc(variantPath);
 		}
 		if (resolved == null && (type == AnimationResolver.AnimationType.VARIANT || type == AnimationResolver.AnimationType.BASE)) {
-			String basePath = ANIM + "pokedoll_" + plush + ".animation.json";
+			String basePath = ANIM + "plush_" + plush + ".animation.json";
 			if (exists(rm, basePath)) resolved = loc(basePath);
 		}
 		if (resolved == null) resolved = loc(ANIM + "empty.animation.json");

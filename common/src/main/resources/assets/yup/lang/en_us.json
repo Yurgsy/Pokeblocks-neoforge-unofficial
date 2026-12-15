@@ -1,20 +1,20 @@
 {
-  "block.yup.pokedoll": "Pokedoll",
+  "block.yup.plush": "Plush",
   "block.yup.custom_decoration": "Decoration",
 
-  "item.yup.pokedoll": "Pokedoll",
+  "item.yup.plush": "Plush",
   "item.yup.custom_decoration": "Decoration",
 
-  "itemgroup.yup.regular": "Pokeblocks - Regular",
-  "itemgroup.yup.gigantics": "Pokeblocks - Gigantics",
-  "itemgroup.yup.misc": "Pokeblocks - Misc",
+  "itemgroup.yup.regular": "YUP! - Regular",
+  "itemgroup.yup.gigantics": "YUP! - Gigantics",
+  "itemgroup.yup.misc": "YUP! - Misc",
 
-  "item.yup.compendium": "Doll Compendium",
+  "item.yup.compendium": "Plush Compendium",
 
   "tooltip.yup.incomplete": "⚠ Incomplete Feature",
   "tooltip.yup.incomplete.detail": "Functionality may not be fully working.",
 
-  "tooltip.yup.compendium.doll": "Records every doll you have ever collected.",
+  "tooltip.yup.compendium.plush": "Records every plush you have ever collected.",
 
   "screen.yup.compendium.search": "Search",
   "screen.yup.compendium.page": "Page %s / %s",
@@ -27,11 +27,11 @@
   "screen.yup.compendium.variants": "Variants",
   "screen.yup.compendium.hide_box": "Hide Box",
   "screen.yup.compendium.show_box": "Show Box",
-  "screen.yup.compendium.locked.doll": "You haven't collected this doll yet. Its silhouette hints at who it might be...",
-  "screen.yup.compendium.description.doll": "Not much is known about this doll.",
+  "screen.yup.compendium.locked.plush": "You haven't collected this plush yet. Its silhouette hints at who it might be...",
+  "screen.yup.compendium.description.plush": "Not much is known about this plush.",
 
-  "subtitles.yup.pokedoll_squeak": "Pokedoll squeaks",
+  "subtitles.yup.plush_squeak": "Plush squeaks",
 
-  "jei.yup.throwable_doll": "Keeps the doll's species and variant. Right-click to throw.",
-  "jei.yup.gigantic_doll": "All four dolls must be the same species and variant. Any wool colour works."
+  "jei.yup.throwable_plush": "Keeps the plush's species and variant. Right-click to throw.",
+  "jei.yup.gigantic_plush": "All four plushes must be the same species and variant. Any wool colour works."
 }

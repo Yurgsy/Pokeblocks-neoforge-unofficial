@@ -10,7 +10,7 @@ import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
  * <p>
  * Making the doll equippable in the Curios <b>head</b> slot is entirely data-driven (the item is added
  * to the {@code curios:head} item tag and the head slot is bound to the player via
- * {@code data/yup/curios/entities/pokedolls.json}); the only code Curios needs is the
+ * {@code data/yup/curios/entities/plushes.json}); the only code Curios needs is the
  * client-side renderer registered below. The doll also remains equippable in the vanilla helmet slot,
  * so the feature degrades gracefully to vanilla behaviour when Curios is absent.
  */

@@ -20,20 +20,20 @@ public class PlushInfoCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(
 								Commands.literal("dollinfo")
-										.then(Commands.argument("pokemon", StringArgumentType.word()).suggests(SUGGEST_PLUSH)
+										.then(Commands.argument("plush", StringArgumentType.word()).suggests(SUGGEST_PLUSH)
 												.executes(PlushInfoCMD::execute))
 						));
 	}
 
 	private static int execute(CommandContext<CommandSourceStack> context) {
-		String name = StringArgumentType.getString(context, "pokemon");
+		String name = StringArgumentType.getString(context, "plush");
 		CommandSourceStack source = context.getSource();
 
 		if (!PlushRegistry.isRegistered(name)) {
-			source.sendFailure(Component.literal("Pokemon '" + name + "' is not registered"));
+			source.sendFailure(Component.literal("Plush '" + name + "' is not registered"));
 			return 0;
 		}
 

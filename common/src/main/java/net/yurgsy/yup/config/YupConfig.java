@@ -134,7 +134,7 @@ public class YupConfig {
 		return configBackupBeforeUpdate;
 	}
 
-	/** File names (e.g. {@code "doll_rarity.json"}) that should never be auto-updated. */
+	/** File names (e.g. {@code "plush_rarity.json"}) that should never be auto-updated. */
 	public static Set<String> getFrozenConfigFiles() {
 		return frozenConfigFiles;
 	}
@@ -150,7 +150,7 @@ public class YupConfig {
 	}
 
 	public static void initialize(Path serverDir) {
-		configPath = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
+		configPath = serverDir.resolve("config").resolve("yup").resolve("config.toml");
 
 		try {
 			Files.createDirectories(configPath.getParent());
@@ -239,7 +239,7 @@ public class YupConfig {
 						switch (key) {
 							case "loot_tables" -> i = parseLootTableList(lines, i, value);
 							case "excluded_flags" -> i = parseExcludedFlagsList(lines, i, value);
-							case "excluded_dolls" -> i = parseExcludedPlushesList(lines, i, value);
+							case "excluded_plushes" -> i = parseExcludedPlushesList(lines, i, value);
 							case "drop_chance" -> lootDropChance = parseFloat(value, DEFAULT_LOOT_DROP_CHANCE);
 						}
 					}
@@ -257,7 +257,7 @@ public class YupConfig {
 
 			YupLog.LOGGER.debug("Loaded config: kick_on_decline={}, include_builtin_assets={}, "
 					+ "pack_distribution={}, remote_url_set={}, self_host_address={}, drop_chance={}, "
-					+ "loot_tables={}, loot_table_wildcards={}, excluded_flags={}, excluded_dolls={}, "
+					+ "loot_tables={}, loot_table_wildcards={}, excluded_flags={}, excluded_plushes={}, "
 					+ "config_update_mode={}, config_backup={}, frozen_config_files={}, shown_config_files={}, hidden_config_files={}",
 					kickOnDecline, includeBuiltinAssets, packDistribution.token(), !remotePackUrl.isBlank(),
 					selfHostAddress.isBlank() ? "(auto)" : selfHostAddress, lootDropChance, lootTables, lootTableWildcards.size(),
@@ -278,30 +278,30 @@ public class YupConfig {
 	private static final List<KeyDef> ALL_KEYS = List.of(
 			new KeyDef("config_sync", "auto_update_configs",
 					"""
-					# How Pokeblocks updates its bundled config & override files (doll_rarity.json,
+					# How YUP updates its bundled config & override files (plush_rarity.json,
 					# rarity_weights.json, loot_groups.json, etc.) when the mod itself updates:
 					#   merge     = (default, recommended) pull in new and changed defaults, but KEEP your
 					#               own custom entries and your deletions. Non-destructive.
 					#   overwrite = replace these files with the mod's defaults on startup, DISCARDING your
 					#               edits. A timestamped backup is taken first (see backup_before_update).
 					#   off       = never touch your files automatically; pull updates yourself afterwards
-					#               with "/pokeblocks config sync".""",
+					#               with "/yup config sync".""",
 					"merge"),
 			new KeyDef("config_sync", "backup_before_update",
-					"# Take a timestamped backup (in config/Pokeblocks/.sync/backups/) before a merge or overwrite rewrites a file.",
+					"# Take a timestamped backup (in config/yup/.sync/backups/) before a merge or overwrite rewrites a file.",
 					"true"),
 			new KeyDef("config_sync", "frozen_files",
 					"""
 					# Individual config files to exclude from auto-update (merge or overwrite) while the rest keep updating.
-					# Use this for a file you have heavily customized. Example: ["doll_rarity.json"].
-					# Run "/pokeblocks config status" to preview pending changes, "/pokeblocks config sync" to apply.""",
+					# Use this for a file you have heavily customized. Example: ["plush_rarity.json"].
+					# Run "/yup config status" to preview pending changes, "/yup config sync" to apply.""",
 					"""
 					[
 					]"""),
 			new KeyDef("config_sync", "show_files",
 					"""
 					# Config files that are hidden by default but that you want written into this folder so you
-					# can edit them. To reduce clutter, Pokeblocks keeps niche files tied to hardcoded values out
+					# can edit them. To reduce clutter, YUP keeps niche files tied to hardcoded values out
 					# of the folder by default (e.g. rarity_acquisition_divisors.json, ignored_rarity_flags.json) —
 					# their bundled defaults still apply. List a file here to have it created for editing.
 					# Example: ["rarity_acquisition_divisors.json"].""",
@@ -323,22 +323,22 @@ public class YupConfig {
 					# feature may not be fully working.""",
 					"false"),
 			new KeyDef("resourcepack", "kick_on_decline",
-					"# Whether to kick players who decline the custom Pokeblocks resource pack.",
+					"# Whether to kick players who decline the custom YUP resource pack.",
 					"true"),
 			new KeyDef("resourcepack", "include_builtin_assets",
 					"""
-					# Whether the served pack also bundles the doll/decoration assets that ship inside
-					# the Pokeblocks mod itself, in addition to any admin-added custom assets. With this on
-					# (default), players whose Pokeblocks is OLDER than the server's still see dolls added by a
+					# Whether the served pack also bundles the plush/decoration assets that ship inside
+					# the YUP mod itself, in addition to any admin-added custom assets. With this on
+					# (default), players whose YUP is OLDER than the server's still see plushes added by a
 					# newer mod update - the server supplies the missing models/textures via the pack, so client
-					# updates are optional for releases that only add dolls. (Updates that add new blocks, items
+					# updates are optional for releases that only add plushes. (Updates that add new blocks, items
 					# or features still require a matching client update.) With this off, only admin custom
-					# assets are served, and players need the server's mod version to see newly added dolls.""",
+					# assets are served, and players need the server's mod version to see newly added plushes.""",
 					"true"),
 			new KeyDef("resourcepack", "delta_serving",
 					"""
-					# Whether joining players with a delta-capable Pokeblocks negotiate a SMALL per-player pack
-					# holding only what their install is missing (new dolls, admin custom assets, the server's
+					# Whether joining players with a delta-capable YUP negotiate a SMALL per-player pack
+					# holding only what their install is missing (new plushes, admin custom assets, the server's
 					# rarity/name overrides) instead of downloading the full pack. Players whose game can't
 					# negotiate (older mod versions) automatically get the full pack instead. Only applies when
 					# distribution = self_host; remote_url always advertises the full remote zip.""",
@@ -346,7 +346,7 @@ public class YupConfig {
 			new KeyDef("resourcepack", "distribution",
 					"""
 					# How the custom resource pack is delivered to players:
-					#   self_host  = (default) Pokeblocks serves the pack from a small built-in web server and
+					#   self_host  = (default) YUP serves the pack from a small built-in web server and
 					#                tells clients where to download it. Works out of the box on LAN / singleplayer.
 					#                For a PUBLIC server, also set self_host_address below to an address players
 					#                can actually reach (the auto-detected one is usually a LAN-only IP).
@@ -367,15 +367,15 @@ public class YupConfig {
 			new KeyDef("resourcepack", "remote_sha1",
 					"""
 					# SHA-1 hash of the file at remote_url. Strongly recommended so clients can verify and cache
-					# the download. If left blank, Pokeblocks uses the hash of the pack it built locally — in which
+					# the download. If left blank, YUP uses the hash of the pack it built locally — in which
 					# case you MUST upload that exact built zip to remote_url or clients will reject the download.""",
 					"\"\""),
 			new KeyDef("loot", "drop_chance",
-					"# Chance (0.0 to 1.0) that a Pokedoll appears in a configured loot chest.",
+					"# Chance (0.0 to 1.0) that a Plush appears in a configured loot chest.",
 					"0.33f"),
 			new KeyDef("loot", "loot_tables",
 					"""
-					# Loot tables that Pokeblocks items can be injected into.
+					# Loot tables that YUP items can be injected into.
 					# Use the full namespaced loot table ID (e.g. "minecraft:chests/simple_dungeon").""",
 					"""
 					[
@@ -417,16 +417,16 @@ public class YupConfig {
 			new KeyDef("loot", "excluded_flags",
 					"""
 					# Model flags to exclude from loot table drops.
-					# Dolls with any of these flags will never appear in loot.""",
+					# Plushes with any of these flags will never appear in loot.""",
 					"""
 					[
 					  "gigantic",
 					  "noice"
 					]"""),
-			new KeyDef("loot", "excluded_dolls",
+			new KeyDef("loot", "excluded_plushes",
 					"""
-					# Specific doll IDs to exclude from loot table drops, regardless of their rarity.
-					# Format: "pokemon" to exclude all variants, or "pokemon flag1 flag2" for a specific variant.
+					# Specific plush IDs to exclude from loot table drops, regardless of their rarity.
+					# Format: "id" to exclude all variants, or "id flag1 flag2" for a specific variant.
 					# Example: "placeholder" excludes all placeholder variants; "placeholder shiny" excludes only the shiny one.""",
 					"""
 					[
@@ -657,7 +657,7 @@ public class YupConfig {
 				if (flag != null) {
 					flags.add(flag);
 				} else {
-					YupLog.LOGGER.warn("Unknown flag '{}' in excluded_dolls entry: {}", words[j], cleaned);
+					YupLog.LOGGER.warn("Unknown flag '{}' in excluded_plushes entry: {}", words[j], cleaned);
 				}
 			}
 			excludedLootPlushes.add(PlushRarityOverrides.buildKey(plush, flags));
@@ -734,7 +734,7 @@ public class YupConfig {
 
 	private static void writeDefaults() throws IOException {
 		StringBuilder sb = new StringBuilder();
-		sb.append("# Pokeblocks Configuration\n");
+		sb.append("# YUP! Unlimited Plushies! configuration\n");
 
 		String lastCategory = "";
 		for (KeyDef def : allKeys()) {

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Rename plushie asset files from the old naming scheme to the current one.
+"""Rename plushie asset files from old naming schemes to the current one.
 
 Old:  pokedoll_<id>_<flag>_<flag>[_squeak[_N]][_texture].png   (flags in any order)
-New:  pokedoll_<id>__<flag>_<flag>[_squeak[_N]][_texture].png   (double underscore, flags alphabetical)
+New:  plush_<id>__<flag>_<flag>[_squeak[_N]][_texture].png      (double underscore, flags alphabetical)
 
-The id must not contain a double underscore, so leading/trailing underscores are stripped and runs of
-underscores collapsed (e.g. "__morph" -> "morph"). Mirrors PlushNames.upgradeLegacyFileName in the mod.
+The prefixes pokedoll_ (original mod), yupplush_ and yup_ are renamed to plush_. The id must not
+contain a double underscore, so leading/trailing underscores are stripped and runs of underscores
+collapsed (e.g. "__morph" -> "morph"). Mirrors PlushNames.upgradeLegacyFileName in the mod.
 
 Usage:
   python tools/migrate_plush_names.py <folder> [<folder> ...]           # dry run: print the renames
@@ -21,7 +22,9 @@ import sys
 FLAGS = ["shiny", "family", "animated", "posed", "netherite", "zenith", "noice", "spiky", "eared",
          "male", "female", "phony", "antique"]
 EXTENSIONS = [".geo.json", ".animation.json", "_texture.png", ".png"]
-PREFIX = "pokedoll_"
+PREFIX = "plush_"
+# Longest first, so "yupplush_" isn't read as "yup_" + "plush_...". Matches PlushNames.LEGACY_PREFIXES.
+LEGACY_PREFIXES = ["yupplush_", "pokedoll_", "yup_"]
 SQUEAK = re.compile(r"_(squeak(?:_\d+)?)$")
 
 
@@ -52,15 +55,23 @@ def new_body(body):
     return clean_id(rest) + ("__" + "_".join(tokens) if tokens else "")
 
 
+def strip_prefix(file_name):
+    for prefix in [PREFIX] + LEGACY_PREFIXES:
+        if file_name.startswith(prefix):
+            return file_name[len(prefix):]
+    return None
+
+
 def new_name(file_name):
-    if not file_name.startswith(PREFIX):
+    rest = strip_prefix(file_name)
+    if rest is None:
         return None
-    rest = file_name[len(PREFIX):]
     for ext in EXTENSIONS:
         if rest.endswith(ext):
-            body = new_body(rest[:-len(ext)])
+            old_body = rest[:-len(ext)]
+            body = new_body(old_body)
             if body is None:
-                return None
+                body = old_body
             renamed = PREFIX + body + ext
             return renamed if renamed != file_name else None
     return None

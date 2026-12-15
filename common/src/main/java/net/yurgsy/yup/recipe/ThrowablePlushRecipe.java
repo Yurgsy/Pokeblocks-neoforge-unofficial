@@ -23,8 +23,8 @@ import net.minecraft.world.level.Level;
  * {@link net.yurgsy.yup.entity.custom.ThrownPlushEntity} for what happens on impact).
  * Already-throwable dolls don't match again, so a snowball can't be crafted into nothing.
  *
- * <p>Registered as {@code yup:throwable_doll}; the JSON needs no parameters:
- * <pre>{ "type": "yup:throwable_doll" }</pre>
+ * <p>Registered as {@code yup:throwable_plush}; the JSON needs no parameters:
+ * <pre>{ "type": "yup:throwable_plush" }</pre>
  */
 public class ThrowablePlushRecipe implements CraftingRecipe {
 

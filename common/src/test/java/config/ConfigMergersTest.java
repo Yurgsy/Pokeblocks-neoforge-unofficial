@@ -23,7 +23,7 @@ class ConfigMergersTest {
         return out;
     }
 
-    // ---- string-array (doll_rarity style: key = all but last token) ----
+    // ---- string-array (plush_rarity style: key = all but last token) ----
 
     @Test
     void addsNewDefaultEntries() {

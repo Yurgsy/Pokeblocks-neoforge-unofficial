@@ -14,19 +14,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Optional per-plushie display names, loaded from {@code config/Pokeblocks/pokedoll_names.json}.
+ * Optional per-plushie display names, loaded from {@code config/yup/plush_names.json}.
  * A plushie without an entry uses its translated or auto-generated species name.
  */
 public class PlushNameOverrides {
 
-	private static final String OVERRIDES_FILE = "pokedoll_names.json";
+	private static final String OVERRIDES_FILE = "plush_names.json";
 	private static final Gson GSON = new Gson();
 	private static final Map<String, String> overrides = new HashMap<>();
 	private static Path configPath = null;
 
 	/**
 	 * Loads plushie name overrides from the config file.
-	 * Expected location: config/Pokeblocks/pokedoll_names.json
+	 * Expected location: config/yup/plush_names.json
 	 * Format: JSON array of strings, each "id Display Name" (the display name may contain spaces).
 	 */
 	public static void initialize(Path serverDir) {
@@ -71,7 +71,7 @@ public class PlushNameOverrides {
 				// Split into id + remainder, so display names may contain spaces.
 				String[] parts = trimmed.split("\\s+", 2);
 				if (parts.length < 2) {
-					YupLog.LOGGER.error("Invalid pokedoll_names entry (need at least id + display name): {}", trimmed);
+					YupLog.LOGGER.error("Invalid plush_names entry (need at least id + display name): {}", trimmed);
 					continue;
 				}
 

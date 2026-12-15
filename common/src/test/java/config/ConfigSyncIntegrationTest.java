@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.*;
  */
 class ConfigSyncIntegrationTest {
 
-    private static final String FILE = "doll_rarity.json";
+    private static final String FILE = "plush_rarity.json";
 
     @TempDir
     Path serverDir;
@@ -39,8 +39,8 @@ class ConfigSyncIntegrationTest {
         // Resets YupConfig static state to defaults (auto_update=true, no frozen files)
         // and writes config.toml into the temp server dir.
         YupConfig.initialize(serverDir);
-        live = serverDir.resolve("config").resolve("Pokeblocks").resolve(FILE);
-        baseline = serverDir.resolve("config").resolve("Pokeblocks").resolve(".sync").resolve("baseline").resolve(FILE);
+        live = serverDir.resolve("config").resolve("yup").resolve(FILE);
+        baseline = serverDir.resolve("config").resolve("yup").resolve(".sync").resolve("baseline").resolve(FILE);
     }
 
     // ---- helpers ----
@@ -97,7 +97,7 @@ class ConfigSyncIntegrationTest {
         assertTrue(report.anyChanges());
 
         // 4. A backup of the pre-merge file should have been taken.
-        Path backups = serverDir.resolve("config").resolve("Pokeblocks").resolve(".sync").resolve("backups");
+        Path backups = serverDir.resolve("config").resolve("yup").resolve(".sync").resolve("backups");
         assertTrue(Files.exists(backups) && Files.list(backups).findAny().isPresent(),
                 "a timestamped backup should exist after a merge");
 
@@ -110,13 +110,13 @@ class ConfigSyncIntegrationTest {
     void frozenFileIsNotUpdated() throws Exception {
         ConfigSync.sync(serverDir, false, false);
 
-        // Freeze doll_rarity.json via config.toml, then reload settings.
-        Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
+        // Freeze plush_rarity.json via config.toml, then reload settings.
+        Path toml = serverDir.resolve("config").resolve("yup").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\n"
                 + "auto_update_configs = merge\n"
-                + "frozen_files = [\"doll_rarity.json\"]\n");
+                + "frozen_files = [\"plush_rarity.json\"]\n");
         YupConfig.reload();
-        assertTrue(YupConfig.getFrozenConfigFiles().contains("doll_rarity.json"));
+        assertTrue(YupConfig.getFrozenConfigFiles().contains("plush_rarity.json"));
 
         // Simulate an update that would otherwise add 'gible rare'.
         List<String> older = new ArrayList<>(read(baseline));
@@ -135,7 +135,7 @@ class ConfigSyncIntegrationTest {
     void autoUpdateOffSuppressesAllChanges() throws Exception {
         ConfigSync.sync(serverDir, false, false);
 
-        Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
+        Path toml = serverDir.resolve("config").resolve("yup").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nauto_update_configs = off\n");
         YupConfig.reload();
         assertFalse(YupConfig.isConfigAutoUpdate());
@@ -185,7 +185,7 @@ class ConfigSyncIntegrationTest {
         write(live, mine);
 
         // Switch to overwrite mode and reload settings.
-        Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
+        Path toml = serverDir.resolve("config").resolve("yup").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nauto_update_configs = overwrite\n");
         YupConfig.reload();
 
@@ -195,7 +195,7 @@ class ConfigSyncIntegrationTest {
         assertFalse(read(live).contains("zzcustom mythic"), "overwrite must discard the admin's custom entry");
         assertTrue(report.overwritten.contains(FILE), "overwrite should be reported");
 
-        Path backups = serverDir.resolve("config").resolve("Pokeblocks").resolve(".sync").resolve("backups");
+        Path backups = serverDir.resolve("config").resolve("yup").resolve(".sync").resolve("backups");
         assertTrue(Files.exists(backups) && Files.list(backups).findAny().isPresent(),
                 "overwrite should back up the previous file first");
     }
@@ -203,7 +203,7 @@ class ConfigSyncIntegrationTest {
     @Test
     void hiddenFileIsNotExtractedButDefaultsStillApply() throws Exception {
         // rarity_acquisition_divisors.json is hidden by default (it is tied to a hardcoded value).
-        Path hidden = serverDir.resolve("config").resolve("Pokeblocks").resolve("rarity_acquisition_divisors.json");
+        Path hidden = serverDir.resolve("config").resolve("yup").resolve("rarity_acquisition_divisors.json");
 
         PlushRarityAcquisitionDivisors.initialize(serverDir);
         assertFalse(Files.exists(hidden), "a hidden-by-default file must not be written into the config folder");
@@ -211,7 +211,7 @@ class ConfigSyncIntegrationTest {
                 "the hidden file's bundled default (antique sinistea divisor 100) must still apply");
 
         // Opting it in via show_files extracts it for editing.
-        Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
+        Path toml = serverDir.resolve("config").resolve("yup").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nshow_files = [\"rarity_acquisition_divisors.json\"]\n");
         YupConfig.reload();
         PlushRarityAcquisitionDivisors.initialize(serverDir);

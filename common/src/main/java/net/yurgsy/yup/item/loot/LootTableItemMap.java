@@ -44,7 +44,7 @@ public class LootTableItemMap {
         grouped.put(DEFAULT_GROUP, new ArrayList<>());
 
         // Dolls: the eligible variants, their weights and their group routing all come from
-        // PlushLootCandidates so the yup:random_doll loot function rolls exactly this distribution.
+        // PlushLootCandidates so the yup:random_plush loot function rolls exactly this distribution.
         for (PlushLootCandidates.PlushCandidate candidate : PlushLootCandidates.plushes(excludedFlags)) {
             ItemStack stack = PlushItem.createPlush(candidate.plush(), candidate.flags().toArray(ModelFlag[]::new));
             grouped.computeIfAbsent(candidate.group(), k -> new ArrayList<>()).add(new LootEntry(stack, candidate.weight()));
@@ -53,7 +53,7 @@ public class LootTableItemMap {
         // Add decorative block entries. Rarity and flag-variant enumeration are resolved through
         // DecorativeItem (the single source of truth shared with the creative tab and tooltips), so
         // shiny/gigantic variants always get a rarity (override first, then flag-based fallback)
-        // without needing an explicit doll_rarity.json entry. NBT variants (e.g. head counts) are
+        // without needing an explicit plush_rarity.json entry. NBT variants (e.g. head counts) are
         // intentionally left at their default here so they don't multiply loot weight.
         for (DecorativeRegistry.DecorativeEntry decorative : DecorativeRegistry.ALL_ENTRIES) {
             String id = decorative.definition().id();
@@ -77,7 +77,7 @@ public class LootTableItemMap {
         }
 
         int total = grouped.values().stream().mapToInt(List::size).sum();
-        Yup.LOGGER.info("[Pokeblocks] Built loot entry list: {} variants across {} group(s) {} (excluded flags: {}, excluded dolls: {})",
+        Yup.LOGGER.info("[YUP] Built loot entry list: {} variants across {} group(s) {} (excluded flags: {}, excluded plushes: {})",
                 total, grouped.size(), grouped.keySet(), excludedFlags, YupConfig.getExcludedLootPlushes());
         return grouped;
     }

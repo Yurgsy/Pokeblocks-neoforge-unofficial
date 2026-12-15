@@ -31,7 +31,7 @@ import java.util.Set;
  *
  * <h2>Canonical format</h2>
  * <ul>
- *   <li><b>{@code id}</b> — always the block-entity type's registry id (e.g. {@code yup:pokedoll}).
+ *   <li><b>{@code id}</b> — always the block-entity type's registry id (e.g. {@code yup:plush}).
  *       Vanilla's pick-block path ({@code BlockEntity.saveToItem} → {@code BlockItem.setBlockEntityData})
  *       always rewrites this key from the registered type, so our {@code create*} stacks must carry the
  *       same value or a picked doll won't stack with a given one.</li>
@@ -48,12 +48,12 @@ import java.util.Set;
 public final class YupItemData {
 
 	public static final String KEY_ID = "id";
-	public static final String KEY_PLUSH = "pokemon";
+	public static final String KEY_PLUSH = "plush";
 	public static final String KEY_DECORATION = "decoration";
 
 	private YupItemData() {}
 
-	/** The {@code id} tag value for a block-entity type, e.g. {@code blockEntityId("pokedoll")} → {@code "yup:pokedoll"}. */
+	/** The {@code id} tag value for a block-entity type, e.g. {@code blockEntityId("plush")} → {@code "yup:plush"}. */
 	public static String blockEntityId(String localId) {
 		return Yup.MOD_ID + ":" + localId;
 	}
@@ -153,7 +153,7 @@ public final class YupItemData {
 	 * A pokedoll stack with no {@code BLOCK_ENTITY_DATA} at all silently becomes the
 	 * {@link ModSettings#DEFAULT_PLUSH}. That is deliberate (it keeps old items and lazy {@code /give}s
 	 * working) but it is also the most common mistake in a third-party loot table: a bare
-	 * {@code yup:pokedoll} entry. So the first time the <em>server</em> reads such a stack we log
+	 * {@code yup:plush} entry. So the first time the <em>server</em> reads such a stack we log
 	 * one warning per session pointing at the right tools. Client-side reads (tooltips, rendering) stay
 	 * silent — they would fire on every client for the same stack and are not the pack author's log.
 	 * The logical side is told apart by the server thread: cheap, and needs no level or client class.
@@ -163,9 +163,9 @@ public final class YupItemData {
 		MinecraftServer server = YupServerLifecycle.currentServer();
 		if (server == null || !server.isSameThread()) return;
 		warnedBarePlush = true;
-		YupLog.LOGGER.warn("[Pokeblocks] A pokedoll item with no block_entity_data was read; it falls back to the default doll '{}'. "
-				+ "Loot tables and commands should set the doll explicitly: use minecraft:set_components with block_entity_data "
-				+ "{id:\"yup:pokedoll\",pokemon:\"<name>\"} or the yup:random_doll loot function (see wiki/Loot-and-Datapacks). "
+		YupLog.LOGGER.warn("[YUP] A plush item with no block_entity_data was read; it falls back to the default plush '{}'. "
+				+ "Loot tables and commands should set the plush explicitly: use minecraft:set_components with block_entity_data "
+				+ "{id:\"yup:plush\",plush:\"<name>\"} or the yup:random_plush loot function (see wiki/Loot-and-Datapacks). "
 				+ "This warning is logged once per session.", ModSettings.DEFAULT_PLUSH);
 	}
 

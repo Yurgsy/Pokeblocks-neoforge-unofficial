@@ -14,7 +14,7 @@ import java.util.zip.ZipFile;
 
 /**
  * Shared helper for the mod's per-server JSON config files, which live under
- * {@code <serverDir>/config/Pokeblocks/}.
+ * {@code <serverDir>/config/yup/}.
  * <p>
  * Every config loader needs the same first-run plumbing: resolve the path, create the
  * directory, and copy the default bundled in {@code assets/yup/} if the file does
@@ -25,13 +25,13 @@ public final class YupConfigFiles {
     private YupConfigFiles() {}
 
     /**
-     * Resolves {@code config/Pokeblocks/<fileName>}, creating the parent directory and
+     * Resolves {@code config/yup/<fileName>}, creating the parent directory and
      * copying the bundled default from {@code /assets/yup/<fileName>} when the file
      * does not yet exist. Always returns the resolved path, even if extraction failed (the
      * caller's own "file missing" handling then applies).
      */
     public static Path ensureExtracted(Path serverDir, String fileName) {
-        Path configPath = serverDir.resolve("config").resolve("Pokeblocks").resolve(fileName);
+        Path configPath = serverDir.resolve("config").resolve("yup").resolve(fileName);
 
         try {
             Files.createDirectories(configPath.getParent());

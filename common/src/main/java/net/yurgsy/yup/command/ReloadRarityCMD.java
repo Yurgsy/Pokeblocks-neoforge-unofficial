@@ -13,7 +13,7 @@ import net.minecraft.network.chat.Component;
 public class ReloadRarityCMD {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(Commands.literal("reload_rarity")
 								.requires(src -> src.hasPermission(2))
 								.executes(ReloadRarityCMD::run)
@@ -29,7 +29,7 @@ public class ReloadRarityCMD {
 		// so drop the cached loot map and tooltip weight total to force a rebuild with the new
 		// values (otherwise drop chances and tooltips stay stale until a restart).
 		Yup.invalidateLootMap();
-		ctx.getSource().sendSuccess(() -> Component.literal("Reloaded doll rarity overrides"), true);
+		ctx.getSource().sendSuccess(() -> Component.literal("Reloaded plush rarity overrides"), true);
 		return 1;
 	}
 }

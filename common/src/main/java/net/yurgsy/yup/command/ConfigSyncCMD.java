@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code /pokeblocks config status|sync} — preview or apply a {@link ConfigSync} pass on demand.
+ * {@code /yup config status|sync} — preview or apply a {@link ConfigSync} pass on demand.
  * <p>
  * Both subcommands use {@code force = true} so they work even when {@code auto_update_configs} is
  * off: that is the intended workflow for admins who keep auto-update disabled but occasionally want
@@ -32,7 +32,7 @@ public class ConfigSyncCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(Commands.literal("config")
 								.requires(src -> src.hasPermission(2))
 								.then(Commands.literal("status").executes(ConfigSyncCMD::status))
@@ -54,7 +54,7 @@ public class ConfigSyncCMD {
 		} else {
 			source.sendSuccess(() -> Component.literal(summary("Pending", report)).withStyle(ChatFormatting.AQUA), false);
 			sendDetails(source, report);
-			source.sendSuccess(() -> Component.literal("Run /pokeblocks config sync to apply.").withStyle(ChatFormatting.GRAY), false);
+			source.sendSuccess(() -> Component.literal("Run /yup config sync to apply.").withStyle(ChatFormatting.GRAY), false);
 		}
 		sendSkipped(source, report);
 		return 1;

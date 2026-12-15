@@ -15,7 +15,7 @@ public final class ItemRegistry {
 
 	public static void init() {}
 
-	public static final Supplier<BlockItem> PLUSH_ITEM = registerItem("pokedoll", () -> new PlushItem(BlockRegistry.PLUSH_BLOCK.get(), new Item.Properties()));
+	public static final Supplier<BlockItem> PLUSH_ITEM = registerItem("plush", () -> new PlushItem(BlockRegistry.PLUSH_BLOCK.get(), new Item.Properties()));
 	public static final Supplier<BlockItem> CUSTOM_DECORATION_ITEM = registerItem(ModSettings.CUSTOM_DECORATION_ID, () -> new CustomDecorationItem(BlockRegistry.CUSTOM_DECORATION_BLOCK.get(), new Item.Properties()));
 
 	/** Doll compendium book — browses every doll as a 3D render, silhouetted until collected. */

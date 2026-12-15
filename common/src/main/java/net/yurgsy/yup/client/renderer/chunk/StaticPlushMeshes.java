@@ -119,7 +119,7 @@ public final class StaticPlushMeshes {
 		}
 		if (!reason.isEmpty()) {
 			// Once per variant (the info is cached): tells a pack author why this doll still costs a frame each.
-			YupLog.LOGGER.info("Doll '{}'{} stays on the live renderer: {}", validated,
+			YupLog.LOGGER.info("Plush '{}'{} stays on the live renderer: {}", validated,
 					activeFlags.isEmpty() ? "" : " " + activeFlags, reason);
 		}
 		return new Info(validated, activeFlags, geo, texture, spriteId, pose, reason.isEmpty(), reason);

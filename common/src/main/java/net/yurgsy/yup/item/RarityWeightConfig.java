@@ -132,7 +132,7 @@ public class RarityWeightConfig {
      * Forces recreation of the config file from defaults
      */
     public static void forceRecreate(Path serverDir) {
-        configPath = serverDir.resolve("config").resolve("Pokeblocks").resolve("rarity_weights.json");
+        configPath = serverDir.resolve("config").resolve("yup").resolve("rarity_weights.json");
         
         try {
             Files.createDirectories(configPath.getParent());

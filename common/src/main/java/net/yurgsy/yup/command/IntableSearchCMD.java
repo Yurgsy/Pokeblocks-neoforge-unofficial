@@ -56,7 +56,7 @@ public class IntableSearchCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(
 								Commands.literal("intable")
 										.requires(src -> src.hasPermission(2))
@@ -218,8 +218,8 @@ public class IntableSearchCMD {
 	/**
 	 * Constructs the appropriate Pokeblocks give command for the given loot entry.
 	 * <ul>
-	 *   <li>Pokedolls  → {@code /pokeblocks pokegive @s <pokemon> [flags...]}</li>
-	 *   <li>Decoratives → {@code /pokeblocks decorativegive @s <id> [flags...]}</li>
+	 *   <li>Pokedolls  → {@code /yup give @s <plush> [flags...]}</li>
+	 *   <li>Decoratives → {@code /yup decorativegive @s <id> [flags...]}</li>
 	 * </ul>
 	 */
 	private static String buildGiveCommand(LootTableItemMap.LootEntry entry) {
@@ -232,9 +232,9 @@ public class IntableSearchCMD {
 		CompoundTag tag = blockEntityData.copyTag();
 		String itemId = itemKey.toString();
 
-		if ("yup:pokedoll".equals(itemId)) {
+		if ("yup:plush".equals(itemId)) {
 			PlushVariant variant = PlushVariant.readFrom(tag);
-			StringBuilder cmd = new StringBuilder("/pokeblocks pokegive @s ").append(variant.id());
+			StringBuilder cmd = new StringBuilder("/yup give @s ").append(variant.id());
 			for (ModelFlag flag : variant.flags()) {
 				cmd.append(" ").append(flag.getTagName());
 			}
@@ -247,7 +247,7 @@ public class IntableSearchCMD {
 			String localId = blockEntityId.contains(":")
 					? blockEntityId.substring(blockEntityId.indexOf(':') + 1)
 					: blockEntityId;
-			StringBuilder cmd = new StringBuilder("/pokeblocks decorativegive @s ").append(localId);
+			StringBuilder cmd = new StringBuilder("/yup decorativegive @s ").append(localId);
 			for (ModelFlag flag : ModelFlag.values()) {
 				if (tag.contains(flag.getTagName()) && tag.getBoolean(flag.getTagName())) {
 					cmd.append(" ").append(flag.getTagName());

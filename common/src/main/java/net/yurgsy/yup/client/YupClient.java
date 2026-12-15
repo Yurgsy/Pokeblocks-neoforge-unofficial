@@ -31,7 +31,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.BiConsumer;
 
 public final class YupClient {
-	private static final boolean DEBUG_SKIP_RENDERING = Boolean.getBoolean("pokedoll.debug.skip_rendering");
+	private static final boolean DEBUG_SKIP_RENDERING = Boolean.getBoolean("yup.debug.skip_rendering");
 
 	public static void registerRenderers(BiConsumer<BlockEntityType<? extends BlockEntity>, BlockEntityRendererProvider> blockEntityRenderers) {
 		// Give the geo-derived hitbox pipeline access to resource-pack geo files (server-pushed custom

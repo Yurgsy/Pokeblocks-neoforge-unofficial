@@ -39,7 +39,7 @@ public class PlushGiveCMD {
 
 	private static Set<String> getAvailableFlags(CommandContext<CommandSourceStack> context) {
 		try {
-			String plush = StringArgumentType.getString(context, "pokemon").toLowerCase();
+			String plush = StringArgumentType.getString(context, "plush").toLowerCase();
 			PlushData data = PlushRegistry.getPlushData(plush);
 			if (data == null) return Collections.emptySet();
 
@@ -81,23 +81,23 @@ public class PlushGiveCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks").then(
-						Commands.literal("pokegive")
+				Commands.literal("yup").then(
+						Commands.literal("give")
 								.requires(src -> src.hasPermission(2))
 								.then(Commands.argument("player", EntityArgument.player())
-										// Subcommand: /pokegive <player> random
+										// Subcommand: /yup give <player> random
 										.then(Commands.literal("random")
 												.executes(PlushGiveCMD::executeRandom)
 										)
-										// Subcommand: /pokegive <player> rarity <rarity>
+										// Subcommand: /yup give <player> rarity <rarity>
 										.then(Commands.literal("rarity")
 												.then(Commands.argument("rarity", StringArgumentType.word())
 														.suggests(SUGGEST_RARITY)
 														.executes(PlushGiveCMD::executeRarity)
 												)
 										)
-										// Existing: /pokegive <player> <pokemon> [flags...]
-										.then(Commands.argument("pokemon", StringArgumentType.word())
+										// Existing: /yup give <player> <plush> [flags...]
+										.then(Commands.argument("plush", StringArgumentType.word())
 												.suggests(SUGGEST_PLUSH)
 												.executes(PlushGiveCMD::execute)
 												.then(Commands.argument("flag1", StringArgumentType.word())
@@ -151,7 +151,7 @@ public class PlushGiveCMD {
 			}
 
 			if (candidates.isEmpty()) {
-				source.sendFailure(Component.literal("No dolls are registered"));
+				source.sendFailure(Component.literal("No plushes are registered"));
 				return 0;
 			}
 
@@ -167,13 +167,13 @@ public class PlushGiveCMD {
 			for (ModelFlag f : chosen.flags) flagNames.add(f.getTagName());
 
 			PlushRarity rarity = resolveRarity(chosen.plush, chosen.flags);
-			source.sendSuccess(() -> Component.literal("Gave random pokedoll ("
+			source.sendSuccess(() -> Component.literal("Gave random plush ("
 					+ chosen.plush + (flagNames.isEmpty() ? "" : " [" + String.join(", ", flagNames) + "]")
 					+ ", " + rarity.getDisplayName()
 					+ ") to " + player.getName().getString()), true);
 			return 1;
 		} catch (Exception e) {
-			context.getSource().sendFailure(Component.literal("Failed to give random pokedoll: " + e.getMessage()));
+			context.getSource().sendFailure(Component.literal("Failed to give random plush: " + e.getMessage()));
 			return 0;
 		}
 	}
@@ -193,7 +193,7 @@ public class PlushGiveCMD {
 			}
 
 			if (targetRarity == PlushRarity.NONE) {
-				source.sendFailure(Component.literal("Cannot give a doll with rarity NONE"));
+				source.sendFailure(Component.literal("Cannot give a plush with rarity NONE"));
 				return 0;
 			}
 
@@ -230,7 +230,7 @@ public class PlushGiveCMD {
 			}
 
 			if (candidates.isEmpty()) {
-				source.sendFailure(Component.literal("No dolls found with rarity: " + targetRarity.getDisplayName()));
+				source.sendFailure(Component.literal("No plushes found with rarity: " + targetRarity.getDisplayName()));
 				return 0;
 			}
 
@@ -246,12 +246,12 @@ public class PlushGiveCMD {
 			List<String> flagNames = new ArrayList<>();
 			for (ModelFlag f : chosen.flags) flagNames.add(f.getTagName());
 
-			source.sendSuccess(() -> Component.literal("Gave random " + targetRarity.getDisplayName() + " pokedoll ("
+			source.sendSuccess(() -> Component.literal("Gave random " + targetRarity.getDisplayName() + " plush ("
 					+ chosen.plush + (flagNames.isEmpty() ? "" : " [" + String.join(", ", flagNames) + "]")
 					+ ") to " + player.getName().getString()), true);
 			return 1;
 		} catch (Exception e) {
-			context.getSource().sendFailure(Component.literal("Failed to give random pokedoll: " + e.getMessage()));
+			context.getSource().sendFailure(Component.literal("Failed to give random plush: " + e.getMessage()));
 			return 0;
 		}
 	}
@@ -315,11 +315,11 @@ public class PlushGiveCMD {
 	private static int givePlush(CommandContext<CommandSourceStack> context, Set<ModelFlag> activeFlags) {
 		try {
 			ServerPlayer player = EntityArgument.getPlayer(context, "player");
-			String plush = StringArgumentType.getString(context, "pokemon").toLowerCase();
+			String plush = StringArgumentType.getString(context, "plush").toLowerCase();
 			CommandSourceStack source = context.getSource();
 
 			if (!PlushRegistry.isRegistered(plush)) {
-				source.sendFailure(Component.literal("Pokemon '" + plush + "' is not registered"));
+				source.sendFailure(Component.literal("Plush '" + plush + "' is not registered"));
 				return 0;
 			}
 
@@ -343,11 +343,11 @@ public class PlushGiveCMD {
 			List<String> flagNames = new ArrayList<>();
 			for (ModelFlag f : activeFlags) flagNames.add(f.getTagName());
 
-			source.sendSuccess(() -> Component.literal("Gave " + plush + " pokedoll to " + player.getName().getString()
+			source.sendSuccess(() -> Component.literal("Gave " + plush + " plush to " + player.getName().getString()
 					+ (flagNames.isEmpty() ? "" : " with flags: " + String.join(", ", flagNames))), true);
 			return 1;
 		} catch (Exception e) {
-			context.getSource().sendFailure(Component.literal("Failed to give pokedoll: " + e.getMessage()));
+			context.getSource().sendFailure(Component.literal("Failed to give plush: " + e.getMessage()));
 			return 0;
 		}
 	}

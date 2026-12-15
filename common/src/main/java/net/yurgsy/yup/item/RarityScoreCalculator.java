@@ -120,7 +120,7 @@ public class RarityScoreCalculator {
 
     /**
      * The resolved rarity tier for a {@code (pokemon, flags)} variant — the same resolution the loot
-     * and score pipeline use: an exact {@code doll_rarity.json} override if present, otherwise the
+     * and score pipeline use: an exact {@code plush_rarity.json} override if present, otherwise the
      * highest-tier flag after ignored flags are stripped, otherwise {@link PlushRarity#COMMON}.
      * <p>Thin public accessor for the private {@link #resolveRarity}, so the deterministic rarity
      * resolution can be queried directly (tooltips, the mc-test server-truth provider) without

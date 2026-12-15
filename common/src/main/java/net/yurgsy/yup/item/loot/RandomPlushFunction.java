@@ -18,14 +18,14 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Loot item function {@code yup:random_doll}: turns a bare {@code yup:pokedoll} stack into
+ * Loot item function {@code yup:random_plush}: turns a bare {@code yup:plush} stack into
  * a random doll, written in the canonical {@link YupItemData} form so it stacks with picked,
  * crafted and chest-found dolls. Stacks of any other item pass through untouched.
  * <pre>
- * { "function": "yup:random_doll" }                              // the chest-injection distribution
- * { "function": "yup:random_doll", "rarity": "rare" }
- * { "function": "yup:random_doll", "group": "archaeology:common" }
- * { "function": "yup:random_doll", "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.1 }
+ * { "function": "yup:random_plush" }                              // the chest-injection distribution
+ * { "function": "yup:random_plush", "rarity": "rare" }
+ * { "function": "yup:random_plush", "group": "archaeology:common" }
+ * { "function": "yup:random_plush", "plush": ["applin", "luvdisc"], "shiny_chance": 0.1 }
  * </pre>
  * All parameters are optional; their meaning is documented on {@link PlushLootRolls}. A parameter set
  * that leaves nothing to roll (unknown group, unregistered pokemon, excluded dolls) leaves the stack
@@ -38,7 +38,7 @@ public class RandomPlushFunction extends LootItemConditionalFunction {
 			commonFields(instance).and(instance.group(
 					PlushLootRolls.RARITY_CODEC.optionalFieldOf("rarity").forGetter(f -> f.rarity),
 					Codec.STRING.optionalFieldOf("group").forGetter(f -> f.group),
-					Codec.STRING.listOf().optionalFieldOf("pokemon", List.of()).forGetter(f -> f.plush),
+					Codec.STRING.listOf().optionalFieldOf("plush", List.of()).forGetter(f -> f.plush),
 					Codec.floatRange(0f, 1f).optionalFieldOf("shiny_chance", 0f).forGetter(f -> f.shinyChance)
 			)).apply(instance, RandomPlushFunction::new));
 
@@ -77,7 +77,7 @@ public class RandomPlushFunction extends LootItemConditionalFunction {
 		if (roll.isEmpty()) {
 			if (!warnedEmpty) {
 				warnedEmpty = true;
-				YupLog.LOGGER.warn("[Pokeblocks] yup:random_doll (rarity={}, group={}, pokemon={}) matches no doll that may drop from loot; leaving the stack unchanged",
+				YupLog.LOGGER.warn("[YUP] yup:random_plush (rarity={}, group={}, plush={}) matches no plush that may drop from loot; leaving the stack unchanged",
 						rarity.map(Enum::name).orElse("any"), group.orElse("default"), plush.isEmpty() ? "any" : plush);
 			}
 			return stack;

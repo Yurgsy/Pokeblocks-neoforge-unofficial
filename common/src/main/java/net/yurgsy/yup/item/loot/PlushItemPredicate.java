@@ -15,11 +15,11 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Item sub-predicate {@code yup:doll}: matches pokedoll stacks by what they are, for
+ * Item sub-predicate {@code yup:plush}: matches pokedoll stacks by what they are, for
  * advancement criteria, loot conditions and anything else that takes an {@code ItemPredicate}.
  * <pre>
- * "predicates": { "yup:doll": { "pokemon": ["applin"], "flags": ["shiny"] } }
- * "predicates": { "yup:doll": { "forbidden_flags": ["gigantic"] } }
+ * "predicates": { "yup:plush": { "plush": ["applin"], "flags": ["shiny"] } }
+ * "predicates": { "yup:plush": { "forbidden_flags": ["gigantic"] } }
  * </pre>
  * <ul>
  *   <li>{@code pokemon} — optional name list, matched case-insensitively against the registry keys.</li>
@@ -34,7 +34,7 @@ public record PlushItemPredicate(Optional<List<String>> plush, Set<ModelFlag> fl
 		implements ItemSubPredicate {
 
 	public static final Codec<PlushItemPredicate> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.STRING.listOf().optionalFieldOf("pokemon").forGetter(PlushItemPredicate::plush),
+			Codec.STRING.listOf().optionalFieldOf("plush").forGetter(PlushItemPredicate::plush),
 			PlushLootRolls.FLAG_SET_CODEC.optionalFieldOf("flags", Set.of()).forGetter(PlushItemPredicate::flags),
 			PlushLootRolls.FLAG_SET_CODEC.optionalFieldOf("forbidden_flags", Set.of()).forGetter(PlushItemPredicate::forbiddenFlags)
 	).apply(instance, PlushItemPredicate::new));

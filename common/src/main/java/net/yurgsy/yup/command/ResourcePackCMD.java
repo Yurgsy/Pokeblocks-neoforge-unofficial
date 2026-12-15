@@ -21,19 +21,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * {@code /pokeblocks resourcepack rebuild|saveexample} — admin tools for the custom resource pack.
+ * {@code /yup resourcepack rebuild|saveexample} — admin tools for the custom resource pack.
  * <ul>
- *   <li>{@code rebuild} rebuilds the served pack from {@code config/Pokeblocks/resourcepack/} and
+ *   <li>{@code rebuild} rebuilds the served pack from {@code config/yup/resourcepack/} and
  *       re-pushes it to connected clients.</li>
  *   <li>{@code saveexample} writes a fully-worked example sub-pack (every pack feature, plus a README)
- *       into {@code config/Pokeblocks/resourcepack/example/}.</li>
+ *       into {@code config/yup/resourcepack/example/}.</li>
  * </ul>
  */
 public class ResourcePackCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks").then(
+				Commands.literal("yup").then(
 						Commands.literal("resourcepack")
 								.requires(src -> src.hasPermission(2))
 								.then(Commands.literal("rebuild").executes(ResourcePackCMD::rebuild))
@@ -46,7 +46,7 @@ public class ResourcePackCMD {
 		MinecraftServer server = src.getServer();
 		Path gameDir = server.getServerDirectory();
 
-		Path customDirCandidate = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack").resolve("custom");
+		Path customDirCandidate = gameDir.resolve("config").resolve("yup").resolve("resourcepack").resolve("custom");
 
 		try {
 			src.sendSuccess(() -> Component.literal((Files.exists(customDirCandidate) ? "[FOUND] " : "[MISS]  ") + customDirCandidate), false);
@@ -95,30 +95,30 @@ public class ResourcePackCMD {
 	private static int saveExample(CommandContext<CommandSourceStack> ctx) {
 		CommandSourceStack src = ctx.getSource();
 		Path gameDir = src.getServer().getServerDirectory();
-		Path pack = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack").resolve("example");
+		Path pack = gameDir.resolve("config").resolve("yup").resolve("resourcepack").resolve("example");
 
 		try {
 			int copied = 0;
 			// Dolls — model + base texture + shiny flag-variant texture + animation (typed layout).
-			copied += copyAsset("geo/block/pokedoll_applin.geo.json",              pack.resolve("assets/dolls/models/exampledoll.geo.json"));
-			copied += copyAsset("textures/block/pokedoll_applin_texture.png",       pack.resolve("assets/dolls/textures/exampledoll.png"));
-			copied += copyAsset("textures/block/pokedoll_applin__shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll__shiny.png"));
-			copied += copyAsset("animations/block/pokedoll_applin.animation.json",  pack.resolve("assets/dolls/animations/exampledoll.animation.json"));
+			copied += copyAsset("geo/block/plush_applin.geo.json",              pack.resolve("assets/plushes/models/exampleplush.geo.json"));
+			copied += copyAsset("textures/block/plush_applin_texture.png",       pack.resolve("assets/plushes/textures/exampleplush.png"));
+			copied += copyAsset("textures/block/plush_applin__shiny_texture.png", pack.resolve("assets/plushes/textures/exampleplush__shiny.png"));
+			copied += copyAsset("animations/block/plush_applin.animation.json",  pack.resolve("assets/plushes/animations/exampleplush.animation.json"));
 			// Squeak textures — shown instead of the regular texture while the doll is squeaked, cycling
 			// one numbered frame per squeak. (Frame 2 is the normal skin, so the doll flashes and settles.)
-			copied += copyAsset("textures/block/pokedoll_applin__shiny_texture.png", pack.resolve("assets/dolls/textures/exampledoll__squeak_1.png"));
-			copied += copyAsset("textures/block/pokedoll_applin_texture.png",        pack.resolve("assets/dolls/textures/exampledoll__squeak_2.png"));
+			copied += copyAsset("textures/block/plush_applin__shiny_texture.png", pack.resolve("assets/plushes/textures/exampleplush__squeak_1.png"));
+			copied += copyAsset("textures/block/plush_applin_texture.png",        pack.resolve("assets/plushes/textures/exampleplush__squeak_2.png"));
 			// Decoration (generic data-driven block) — model + texture.
 			copied += copyAsset("geo/block/pokemon_trophy.geo.json",                pack.resolve("assets/decorations/models/exampledeco.geo.json"));
 			copied += copyAsset("textures/block/pokemon_trophy_texture.png",        pack.resolve("assets/decorations/textures/exampledeco.png"));
 
 			// Per-id setting overrides (#49). Each affects only the example ids, except rarity_weights
 			// which is global and is left at its default value here so it has no balance impact.
-			writeText(pack.resolve("yup/config/doll_rarity.json"),                 "[\n  \"exampledoll rare\"\n]\n");
-			writeText(pack.resolve("yup/config/ignored_rarity_flags.json"),        "[\n  \"exampledoll shiny\"\n]\n");
-			writeText(pack.resolve("yup/config/rarity_acquisition_divisors.json"), "[\n  \"exampledoll 2\"\n]\n");
-			writeText(pack.resolve("yup/config/pokedoll_names.json"),              "[\n  \"exampledoll Example Doll\"\n]\n");
-			writeText(pack.resolve("yup/config/pokedoll_descriptions.json"),       "[\n  \"exampledoll A doll from the example pack.\"\n]\n");
+			writeText(pack.resolve("yup/config/plush_rarity.json"),                 "[\n  \"exampleplush rare\"\n]\n");
+			writeText(pack.resolve("yup/config/ignored_rarity_flags.json"),        "[\n  \"exampleplush shiny\"\n]\n");
+			writeText(pack.resolve("yup/config/rarity_acquisition_divisors.json"), "[\n  \"exampleplush 2\"\n]\n");
+			writeText(pack.resolve("yup/config/plush_names.json"),              "[\n  \"exampleplush Example Plush\"\n]\n");
+			writeText(pack.resolve("yup/config/plush_descriptions.json"),       "[\n  \"exampleplush A plush from the example pack.\"\n]\n");
 			writeText(pack.resolve("yup/config/rarity_weights.json"),             "{\n  \"rare\": 150\n}\n");
 
 			writeText(pack.resolve("README.txt"), EXAMPLE_README);
@@ -126,7 +126,7 @@ public class ResourcePackCMD {
 			final int assets = copied;
 			src.sendSuccess(() -> Component.literal("Saved example resource pack to " + pack), false);
 			src.sendSuccess(() -> Component.literal("Wrote " + assets + " asset file(s), 6 override file(s) and a README.txt."), false);
-			src.sendSuccess(() -> Component.literal("Run \"/pokeblocks resourcepack rebuild\" (or rejoin) to load it."), false);
+			src.sendSuccess(() -> Component.literal("Run \"/yup resourcepack rebuild\" (or rejoin) to load it."), false);
 			YupLog.LOGGER.info("Saved example resource pack to {} ({} assets)", pack, assets);
 			return 1;
 		} catch (Exception e) {
@@ -155,42 +155,42 @@ public class ResourcePackCMD {
 	}
 
 	private static final String EXAMPLE_README = """
-			Pokeblocks example resource pack (generated by /pokeblocks resourcepack saveexample)
+			YUP example resource pack (generated by /yup resourcepack saveexample)
 			====================================================================================
-			This sub-pack demonstrates every feature available to Pokeblocks resource packs. It lives
-			in config/Pokeblocks/resourcepack/example/ and is loaded automatically when the custom pack
+			This sub-pack demonstrates every feature available to YUP resource packs. It lives
+			in config/yup/resourcepack/example/ and is loaded automatically when the custom pack
 			is (re)built. Delete this folder to remove it.
 
 			TYPED LAYOUT:  assets/<type>/<kind>/<bare-id>.<ext>
-			  type = dolls | decorations   (an old figurines/ folder is read as dolls/)
+			  type = plushes | decorations   (an old dolls/ or figurines/ folder is read as plushes/)
 			  kind = models | textures | animations
 			File names are the BARE id; the type folder supplies the internal naming on build:
-			  dolls/        ->  pokedoll_<id>
+			  plushes/        ->  plush_<id>
 			  decorations/  ->  <id>_decoration
-			(textures also get a _texture suffix). Dolls list their flags after a double underscore,
+			(textures also get a _texture suffix). Plushes list their flags after a double underscore,
 			in alphabetical order, e.g.
-			  dolls/textures/exampledoll__shiny.png         ->  pokedoll_exampledoll__shiny_texture.png
-			  dolls/models/exampledoll__animated_family.geo.json
-			The old single-underscore form (exampledoll_shiny.png) is still accepted and upgraded.
+			  plushes/textures/exampleplush__shiny.png         ->  plush_exampleplush__shiny_texture.png
+			  plushes/models/exampleplush__animated_family.geo.json
+			The old single-underscore form (exampleplush_shiny.png) is still accepted and upgraded.
 			The older flat layout (assets/models|textures|animations/<full_name>) still works as a
 			fallback, but the typed layout above is preferred.
 
 			WHAT THIS PACK ADDS (all copied from existing assets so they render — replace with your own):
-			  dolls/exampledoll       : a doll with model + texture + shiny texture + animation,
-			                            plus squeak textures (exampledoll__squeak_1/_2) that replace the
-			                            regular texture while the doll is squeaked, one frame per squeak.
+			  plushes/exampleplush       : a plush with model + texture + shiny texture + animation,
+			                            plus squeak textures (exampleplush__squeak_1/_2) that replace the
+			                            regular texture while the plush is squeaked, one frame per squeak.
 			                            Drop the _1/_2 for a single squeak texture used every time; the
-			                            marker goes AFTER any flags (exampledoll__shiny_squeak.png).
+			                            marker goes AFTER any flags (exampleplush__shiny_squeak.png).
 			  decorations/exampledeco : a generic data-driven decoration with model + texture
 
 			PER-ID SETTING OVERRIDES (yup/config/*.json)
 			These are merged into the server's config by id, letting a pack ship the same settings the
 			built-in content uses. Only the listed ids are affected; everything else keeps its default.
-			  doll_rarity.json                  ["exampledoll rare"]            set a doll's rarity
-			  ignored_rarity_flags.json         ["exampledoll shiny"]          ignore a flag for rarity calc
-			  rarity_acquisition_divisors.json  ["exampledoll 2"]              extra rarity divisor
-			  pokedoll_names.json               ["exampledoll Example Doll"]   doll display name
-			  pokedoll_descriptions.json        ["exampledoll A doll from ..."] doll flavor text
+			  plush_rarity.json                  ["exampleplush rare"]            set a plush's rarity
+			  ignored_rarity_flags.json         ["exampleplush shiny"]          ignore a flag for rarity calc
+			  rarity_acquisition_divisors.json  ["exampleplush 2"]              extra rarity divisor
+			  plush_names.json               ["exampleplush Example Plush"]   plush display name
+			  plush_descriptions.json        ["exampleplush A plush from ..."] plush flavor text
 			  rarity_weights.json               { "rare": 150 }                GLOBAL rarity->loot weight
 			                                                                   (150 = default; change to rebalance)
 
@@ -199,8 +199,8 @@ public class ResourcePackCMD {
 			  last pack alphabetically wins. Conflicts are logged on (re)build, naming the file and packs.
 
 			APPLYING / TESTING
-			  - Run /pokeblocks resourcepack rebuild (or rejoin the world) to build + serve the pack.
-			  - exampledoll / exampledeco then appear in the Creative menu and render in-world.
+			  - Run /yup resourcepack rebuild (or rejoin the world) to build + serve the pack.
+			  - exampleplush / exampledeco then appear in the Creative menu and render in-world.
 			  - This is a SERVER-side admin pack. Generating or changing it re-hashes the served pack, so
 			    clients download it once and then reuse their cached copy on reconnect.
 			""";

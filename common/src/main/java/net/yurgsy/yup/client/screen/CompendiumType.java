@@ -89,7 +89,7 @@ public enum CompendiumType {
 
 		@Override
 		public Component lockedText() {
-			return Component.translatable("screen.yup.compendium.locked.doll");
+			return Component.translatable("screen.yup.compendium.locked.plush");
 		}
 
 		@Override
@@ -98,7 +98,7 @@ public enum CompendiumType {
 			String custom = PlushItem.description(id);
 			return custom != null
 					? Component.literal(custom)
-					: Component.translatable("screen.yup.compendium.description.doll");
+					: Component.translatable("screen.yup.compendium.description.plush");
 		}
 	};
 

@@ -14,13 +14,13 @@ artists usually send — a root containing `<dex>_<name>` subfolders of assets:
 ```
 batch.zip
 ├── 0025_pikachu/
-│   ├── pokedoll_pikachu.geo.json
-│   ├── pokedoll_pikachu_texture.png
-│   ├── pokedoll_pikachu__shiny_texture.png
-│   ├── pokedoll_pikachu__posed.geo.json
-│   ├── pokedoll_pikachu__squeak_1_texture.png
-│   ├── pokedoll_pikachu__squeak_2_texture.png
-│   └── pokedoll_pikachu.animation.json
+│   ├── plush_pikachu.geo.json
+│   ├── plush_pikachu_texture.png
+│   ├── plush_pikachu__shiny_texture.png
+│   ├── plush_pikachu__posed.geo.json
+│   ├── plush_pikachu__squeak_1_texture.png
+│   ├── plush_pikachu__squeak_2_texture.png
+│   └── plush_pikachu.animation.json
 └── 0133_eevee/
     └── ...
 ```
@@ -31,7 +31,7 @@ Textures without the `_texture` suffix are auto-renamed to it. See
 
 ### File names
 
-Files are written as `pokedoll_<id>[__<flags>][_<marker>]`:
+Files are written as `plush_<id>[__<flags>][_<marker>]`:
 
 - A **double underscore** separates the id from its flags. Ids may contain single underscores
   (`applin_basket`) but never a double one.
@@ -41,14 +41,14 @@ Files are written as `pokedoll_<id>[__<flags>][_<marker>]`:
   texture flag (the shape flags plus shiny, netherite, male, female). Gigantic is never part of a
   file name.
 - An optional marker comes last: `squeak`, `squeak_N` (textures only) or `state_N`. With no flags
-  the marker still follows `__` (`pokedoll_x__squeak_1_texture.png`).
+  the marker still follows `__` (`plush_x__squeak_1_texture.png`).
 
-Examples: `pokedoll_snorunt__animated_family.geo.json`,
-`pokedoll_snorunt__animated_family_shiny_texture.png`, `pokedoll_eiscue__noice_shiny_texture.png`.
+Examples: `plush_snorunt__animated_family.geo.json`,
+`plush_snorunt__animated_family_shiny_texture.png`, `plush_eiscue__noice_shiny_texture.png`.
 
 Old-style names (single-underscore flag suffixes in any order, e.g.
-`pokedoll_eiscue_noice_shiny_texture.png`) are accepted and renamed on copy; the plan lists every
-rename. A texture-only flag in a geo/animation name (`pokedoll_absol_shiny.geo.json`) is left out
+`plush_eiscue_noice_shiny_texture.png`) are accepted and renamed on copy; the plan lists every
+rename. A texture-only flag in a geo/animation name (`plush_absol_shiny.geo.json`) is left out
 of the new name, with a warning.
 
 The flag list is the one in `ModelFlag.java` (see *Maintenance*); the parsing mirrors
@@ -67,7 +67,7 @@ python tools/doll_uploader.py batch.zip --pr-mode gh       # override config for
 It will:
 1. Classify every model/texture/animation as a plushie asset (anything else is reported as
    unrecognized — e.g. decorative blocks that need Java changes). Old `*_figurine.*` files are
-   reported too: figurines are plushies now, so rename them to the `pokedoll_<id>` scheme first.
+   reported too: figurines are plushies now, so rename them to the `plush_<id>` scheme first.
 2. Validate each doll has a base model + texture (in the batch or already in the repo). When a
    set of variant files has **no flagless base** (e.g. `sinistea` ships only `__antique` and
    `__phony`), it **asks** whether to register them as one base doll with flag variants (the
@@ -80,14 +80,14 @@ It will:
 
 ### Squeak textures
 
-`pokedoll_<id>__[<flags>_]squeak[_<n>][_texture].png` is a **squeak texture** — the skin a doll
+`plush_<id>__[<flags>_]squeak[_<n>][_texture].png` is a **squeak texture** — the skin a doll
 wears for the moment it is squeaked, with numbered files cycling one frame per squeak. The
 uploader places them like any other texture and lists them under *Squeak textures* in the plan,
 but it never derives a doll, a variant or a rarity entry from one: a squeak texture only re-skins
 a variant that already exists.
 
-The marker always comes **after** the flags (`pokedoll_bellibolt__shiny_squeak_1_texture.png`).
-Old-style files often have it right after the name (`pokedoll_bellibolt_squeak_1_shiny_texture.png`);
+The marker always comes **after** the flags (`plush_bellibolt__shiny_squeak_1_texture.png`).
+Old-style files often have it right after the name (`plush_bellibolt_squeak_1_shiny_texture.png`);
 those are accepted, the marker is moved after the flags on copy, and the plan notes the move next
 to that variant's frame list.
 
@@ -138,7 +138,7 @@ tool to match and run `python tools/doll_uploader.py --self-test`.
 ## `migrate_plush_names.py` — rename old-style plushie files
 
 Renames plushie asset files from the old naming scheme to the current one
-(`pokedoll_eiscue_noice_shiny_texture.png` → `pokedoll_eiscue__noice_shiny_texture.png`). Folders
+(`plush_eiscue_noice_shiny_texture.png` → `plush_eiscue__noice_shiny_texture.png`). Folders
 are scanned recursively; files already using the new scheme are left alone. Double underscores
 are stripped from ids (`__morph` → `morph`). It mirrors `PlushNames.upgradeLegacyFileName`.
 

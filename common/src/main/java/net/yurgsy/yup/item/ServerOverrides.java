@@ -92,7 +92,7 @@ public final class ServerOverrides {
 	public static String buildJson() {
 		JsonObject root = new JsonObject();
 		root.addProperty("format", FORMAT);
-		root.add("doll_rarity", toArray(PlushRarityOverrides.exportLines()));
+		root.add("plush_rarity", toArray(PlushRarityOverrides.exportLines()));
 		root.add("rarity_acquisition_divisors", toArray(PlushRarityAcquisitionDivisors.exportLines()));
 		root.add("ignored_rarity_flags", toArray(PlushRarityIgnoredFlags.exportLines()));
 		JsonObject weights = new JsonObject();
@@ -100,8 +100,8 @@ public final class ServerOverrides {
 			weights.addProperty(rarity.name().toLowerCase(), RarityWeightConfig.getLocalWeight(rarity));
 		}
 		root.add("rarity_weights", weights);
-		root.add("pokedoll_names", toArray(PlushNameOverrides.exportLines()));
-		root.add("pokedoll_descriptions", toArray(PlushDescriptionOverrides.exportLines()));
+		root.add("plush_names", toArray(PlushNameOverrides.exportLines()));
+		root.add("plush_descriptions", toArray(PlushDescriptionOverrides.exportLines()));
 		return GSON.toJson(root);
 	}
 
@@ -129,7 +129,7 @@ public final class ServerOverrides {
 			if (root == null) return; // "null"/empty document — leave the current snapshot in place
 
 			Map<String, PlushRarity> plushRarity = new HashMap<>();
-			for (String line : lines(root, "doll_rarity")) parsePlushRarityLine(line, plushRarity);
+			for (String line : lines(root, "plush_rarity")) parsePlushRarityLine(line, plushRarity);
 
 			Map<String, Integer> divisors = new HashMap<>();
 			for (String line : lines(root, "rarity_acquisition_divisors")) parseDivisorLine(line, divisors);
@@ -148,10 +148,10 @@ public final class ServerOverrides {
 			}
 
 			Map<String, String> names = new HashMap<>();
-			for (String line : lines(root, "pokedoll_names")) parseIdValueLine(line, names);
+			for (String line : lines(root, "plush_names")) parseIdValueLine(line, names);
 
 			Map<String, String> descriptions = new HashMap<>();
-			for (String line : lines(root, "pokedoll_descriptions")) parseIdValueLine(line, descriptions);
+			for (String line : lines(root, "plush_descriptions")) parseIdValueLine(line, descriptions);
 
 			remote = new Remote(
 					Collections.unmodifiableMap(plushRarity),

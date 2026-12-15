@@ -28,13 +28,13 @@ public final class PlushRegistry {
 	public static final Map<String, PlushData> ALL_PLUSHES = new ConcurrentHashMap<>();
 
 	static final Pattern MODEL_PATTERN = Pattern.compile(
-			"^pokedoll_(.+)\\.geo\\.json$", Pattern.CASE_INSENSITIVE
+			"^plush_(.+)\\.geo\\.json$", Pattern.CASE_INSENSITIVE
 	);
 	static final Pattern TEXTURE_PATTERN = Pattern.compile(
-			"^pokedoll_(.+)\\.png$", Pattern.CASE_INSENSITIVE
+			"^plush_(.+)\\.png$", Pattern.CASE_INSENSITIVE
 	);
 	static final Pattern ANIMATION_PATTERN = Pattern.compile(
-			"^pokedoll_(.+)\\.animation\\.json$", Pattern.CASE_INSENSITIVE
+			"^plush_(.+)\\.animation\\.json$", Pattern.CASE_INSENSITIVE
 	);
 
 	static {
@@ -75,7 +75,7 @@ public final class PlushRegistry {
 		AnimationScan animScan = parseAnimations(animationFiles);
 
 		// Register animation-only variant flags
-		// If a variant animation exists (e.g. pokedoll_chikorita__posed.animation.json)
+		// If a variant animation exists (e.g. plush_chikorita__posed.animation.json)
 		// but there's no matching geo model, the variant should still be registered
 		// as an available flag — it will use the base geo model at render time.
 		for (var animEntry : animScan.variants().entrySet()) {
@@ -90,16 +90,16 @@ public final class PlushRegistry {
 			Set<ModelFlag> detectedFlags = entry.getValue();
 
 			// A normal doll ships a flagless base model. A variant-only doll (e.g. sinistea, which ships
-			// only pokedoll_sinistea__antique/__phony and no pokedoll_sinistea.geo.json) has none — register
+			// only plush_sinistea__antique/__phony and no plush_sinistea.geo.json) has none — register
 			// it anyway so it loads as a base doll whose flag variants each use their own model. The
 			// flagless combo is naturally excluded downstream (no base texture -> isValidCombination drops
 			// it). Only skip a name with no usable model at all (shouldn't happen: keys come from models).
 			if (!hasBaseModel(modelFiles, name)) {
 				if (!hasAnyVariantModel(modelFiles, name)) {
-					LOGGER.warn("Skipping pokemon '{}': no models found", name);
+					LOGGER.warn("Skipping plush '{}': no models found", name);
 					continue;
 				}
-				LOGGER.info("Pokemon '{}': no flagless base model — registering as a variant-only doll", name);
+				LOGGER.info("Plush '{}': no flagless base model — registering as a variant-only plush", name);
 			}
 
 			Set<Set<ModelFlag>> texCombos = validTexCombos.getOrDefault(name, Collections.emptySet());
@@ -110,7 +110,7 @@ public final class PlushRegistry {
 			ALL_PLUSHES.put(name, buildPlushData(name, detectedFlags, texCombos, animScan, combos, existing));
 		}
 
-		LOGGER.info("{} scan: {} pokemon ({} new)", source, plushFlags.size(), newCount);
+		LOGGER.info("{} scan: {} plushes ({} new)", source, plushFlags.size(), newCount);
 	}
 
 	/** Extracts base pokemon names and their model-level flags from the geo model file names. */
@@ -131,8 +131,8 @@ public final class PlushRegistry {
 
 	/**
 	 * Detects required flag combinations from multi-flag models. If
-	 * {@code pokedoll_snorunt__animated_family.geo.json} exists but neither
-	 * {@code pokedoll_snorunt__family.geo.json} nor {@code pokedoll_snorunt__animated.geo.json} exist,
+	 * {@code plush_snorunt__animated_family.geo.json} exists but neither
+	 * {@code plush_snorunt__family.geo.json} nor {@code plush_snorunt__animated.geo.json} exist,
 	 * then family+animated is a required combination for snorunt.
 	 */
 	private static Map<String, List<Set<ModelFlag>>> detectRequiredCombos(Set<String> modelFiles) {
@@ -191,14 +191,14 @@ public final class PlushRegistry {
 						: EnumSet.copyOf(result.flags());
 				validTexCombos.computeIfAbsent(name, k -> new HashSet<>()).add(texCombo);
 			} else {
-				LOGGER.info("Texture '{}' has no matching model for pokemon: {}", filename, result.name());
+				LOGGER.info("Texture '{}' has no matching model for plush: {}", filename, result.name());
 			}
 		}
 		return validTexCombos;
 	}
 
 	/**
-	 * Whether {@code body} (a pokedoll texture file name minus the {@code pokedoll_} prefix and the
+	 * Whether {@code body} (a pokedoll texture file name minus the {@code plush_} prefix and the
 	 * {@code .png} extension) names a squeak texture, e.g. {@code pikachu__shiny_squeak_2_texture}.
 	 */
 	public static boolean isSqueakTexture(String body) {
@@ -208,8 +208,8 @@ public final class PlushRegistry {
 
 	/**
 	 * Parses animation files into base and variant animation maps.
-	 * Naming: {@code pokedoll_<name>.animation.json} = base animation,
-	 * {@code pokedoll_<name>__<flags>.animation.json} = variant animation (see {@link PlushNames}).
+	 * Naming: {@code plush_<name>.animation.json} = base animation,
+	 * {@code plush_<name>__<flags>.animation.json} = variant animation (see {@link PlushNames}).
 	 */
 	private static AnimationScan parseAnimations(Set<String> animationFiles) {
 		Map<String, Boolean> baseAnimations = new HashMap<>();
@@ -225,10 +225,10 @@ public final class PlushRegistry {
 			String name = result.name().toLowerCase();
 
 			if (result.flags().isEmpty()) {
-				// Base animation (e.g. pokedoll_froslass.animation.json)
+				// Base animation (e.g. plush_froslass.animation.json)
 				baseAnimations.put(name, true);
 			} else {
-				// Variant animation (e.g. pokedoll_calyrex__animated.animation.json)
+				// Variant animation (e.g. plush_calyrex__animated.animation.json)
 				Map<ModelFlag, Boolean> variants = variantAnimations.computeIfAbsent(name, k -> new EnumMap<>(ModelFlag.class));
 				for (ModelFlag flag : result.flags()) {
 					variants.put(flag, true);
@@ -248,7 +248,7 @@ public final class PlushRegistry {
 		});
 	}
 
-	/** Whether a flag-variant geo model (e.g. {@code pokedoll_sinistea__antique.geo.json}) exists for {@code name}. */
+	/** Whether a flag-variant geo model (e.g. {@code plush_sinistea__antique.geo.json}) exists for {@code name}. */
 	private static boolean hasAnyVariantModel(Set<String> modelFiles, String name) {
 		return modelFiles.stream().anyMatch(f -> {
 			Matcher m = MODEL_PATTERN.matcher(f);
@@ -329,7 +329,7 @@ public final class PlushRegistry {
 	}
 
 	/**
-	 * Parses a file body (name minus {@code pokedoll_} and extension) with {@link PlushNames#parse}.
+	 * Parses a file body (name minus {@code plush_} and extension) with {@link PlushNames#parse}.
 	 * Malformed names and names with a marker (squeak frames, {@code state_N} assets) come back with an
 	 * empty name, which every caller skips: markers never define a variant of their own.
 	 */
@@ -355,9 +355,9 @@ public final class PlushRegistry {
 			String body = stripTextureSuffix(m.group(1)).toLowerCase();
 			PlushNames.Parsed parsed = PlushNames.parse(body);
 			if (parsed == null) {
-				LOGGER.warn("Ignoring '{}': not a valid plushie file name (pokedoll_<id>[__<flags>][_texture])", filename);
+				LOGGER.warn("Ignoring '{}': not a valid plushie file name (plush_<id>[__<flags>][_texture])", filename);
 			} else if (!parsed.canonicalBody().equals(body)) {
-				LOGGER.warn("Ignoring '{}': flags must be in alphabetical order (expected pokedoll_{})", filename, parsed.canonicalBody());
+				LOGGER.warn("Ignoring '{}': flags must be in alphabetical order (expected plush_{})", filename, parsed.canonicalBody());
 			}
 		}
 	}

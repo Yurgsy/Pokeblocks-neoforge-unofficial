@@ -28,7 +28,7 @@ final class LootTestSupport {
 	static final String TEST_GROUP = "test_group";
 	/** The doll routed into {@link #TEST_GROUP} (all of its variants). */
 	static final String GROUPED_PLUSH = "chikorita";
-	/** A real doll the test {@code config.toml} keeps out of loot ({@code [loot] excluded_dolls}). */
+	/** A real doll the test {@code config.toml} keeps out of loot ({@code [loot] excluded_plushes}). */
 	static final String EXCLUDED_PLUSH = "luvdisc";
 
 	private static boolean ready;
@@ -42,14 +42,14 @@ final class LootTestSupport {
 		Bootstrap.bootStrap();
 
 		Path serverDir = Files.createTempDirectory("yup-loot-api-test");
-		Path configDir = serverDir.resolve("config").resolve("Pokeblocks");
+		Path configDir = serverDir.resolve("config").resolve("yup");
 		Files.createDirectories(configDir);
 		Files.writeString(configDir.resolve("loot_groups.json"), """
 				{
 				  "groups": {
 				    "%s": {
 				      "loot_tables": ["minecraft:chests/test_only"],
-				      "dolls": ["%s"]
+				      "plushes": ["%s"]
 				    }
 				  }
 				}
@@ -57,7 +57,7 @@ final class LootTestSupport {
 		// Missing keys are filled in with their defaults by initialize (patchMissingKeys).
 		Files.writeString(configDir.resolve("config.toml"), """
 				[loot]
-				excluded_dolls = [
+				excluded_plushes = [
 				  "%s"
 				]
 				""".formatted(EXCLUDED_PLUSH));

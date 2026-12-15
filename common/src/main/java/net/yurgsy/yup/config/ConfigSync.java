@@ -19,13 +19,13 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Keeps the mod's JSON config files in {@code config/Pokeblocks/} current with the defaults
+ * Keeps the mod's JSON config files in {@code config/yup/} current with the defaults
  * bundled in the jar, without discarding server-admin customizations.
  *
  * <p>For each managed file it performs a three-way merge (see {@link ConfigMergers}) between:
  * <ul>
  *   <li>the <b>baseline</b> snapshot of the bundled default from the last sync, stored under
- *       {@code config/Pokeblocks/.sync/baseline/};</li>
+ *       {@code config/yup/.sync/baseline/};</li>
  *   <li>the admin's <b>live</b> file;</li>
  *   <li>the <b>bundled</b> default in the current jar.</li>
  * </ul>
@@ -66,17 +66,17 @@ public final class ConfigSync {
      * vanilla resource-pack asset, not an admin-editable config.
      */
     private static final List<Managed> MANAGED = List.of(
-            new Managed("doll_rarity.json", Strategy.ARRAY_ALL_BUT_LAST, true),
+            new Managed("plush_rarity.json", Strategy.ARRAY_ALL_BUT_LAST, true),
             new Managed("rarity_acquisition_divisors.json", Strategy.ARRAY_ALL_BUT_LAST, false),
-            new Managed("pokedoll_names.json", Strategy.ARRAY_HEAD, true),
-            new Managed("pokedoll_descriptions.json", Strategy.ARRAY_HEAD, true),
+            new Managed("plush_names.json", Strategy.ARRAY_HEAD, true),
+            new Managed("plush_descriptions.json", Strategy.ARRAY_HEAD, true),
             new Managed("ignored_rarity_flags.json", Strategy.ARRAY_WHOLE, false),
             new Managed("rarity_weights.json", Strategy.JSON_OBJECT, true),
             new Managed("loot_groups.json", Strategy.JSON_GROUPS, true)
     );
 
     /**
-     * Whether a config file should be written into {@code config/Pokeblocks/}. Honors the admin's
+     * Whether a config file should be written into {@code config/yup/}. Honors the admin's
      * {@code hide_files}/{@code show_files} overrides first, then the file's default visibility.
      * Unmanaged files are always shown. Hidden files still load their bundled defaults at runtime.
      */
@@ -102,12 +102,12 @@ public final class ConfigSync {
     public static SyncReport sync(Path serverDir, boolean dryRun, boolean force) {
         SyncReport report = new SyncReport(dryRun);
 
-        Path modDir = serverDir.resolve("config").resolve("Pokeblocks");
+        Path modDir = serverDir.resolve("config").resolve("yup");
         Path syncDir = modDir.resolve(SYNC_DIR);
         Path baselineDir = syncDir.resolve(BASELINE_DIR);
 
         ConfigUpdateMode mode = YupConfig.getConfigUpdateMode();
-        // A forced run (the manual /pokeblocks config sync command) pulls updates even when the mode
+        // A forced run (the manual /yup config sync command) pulls updates even when the mode
         // is OFF, so admins who keep auto-update off can still sync on demand: a forced OFF runs once
         // as a (non-destructive) MERGE.
         ConfigUpdateMode effectiveMode = (force && mode == ConfigUpdateMode.OFF) ? ConfigUpdateMode.MERGE : mode;
@@ -121,7 +121,7 @@ public final class ConfigSync {
                         SYNC_DIR, BACKUP_DIR);
             } else if (mode == ConfigUpdateMode.OFF && !force) {
                 YupLog.LOGGER.info("[ConfigSync] auto_update_configs = off: config files are not auto-updated. "
-                        + "Run \"/pokeblocks config sync\" after a mod update to pull new content.");
+                        + "Run \"/yup config sync\" after a mod update to pull new content.");
             }
         }
 
@@ -341,7 +341,7 @@ public final class ConfigSync {
 
         public String render() {
             StringBuilder sb = new StringBuilder();
-            sb.append("Pokeblocks config sync — ")
+            sb.append("YUP config sync — ")
                     .append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()))
                     .append(dryRun ? " (preview)\n" : "\n");
             sb.append("Added ").append(totalAdded()).append(" entr").append(totalAdded() == 1 ? "y" : "ies")

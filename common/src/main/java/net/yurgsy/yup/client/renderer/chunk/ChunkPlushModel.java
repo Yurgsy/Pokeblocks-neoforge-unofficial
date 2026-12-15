@@ -95,7 +95,7 @@ public abstract class ChunkPlushModel implements BakedModel {
 	@Override
 	public TextureAtlasSprite getParticleIcon() {
 		ResourceLocation spriteId = PlushAtlasNaming.spriteId(
-				YupAssetResolver.loc("textures/block/pokedoll_" + ModSettings.DEFAULT_PLUSH + "_texture.png"));
+				YupAssetResolver.loc("textures/block/plush_" + ModSettings.DEFAULT_PLUSH + "_texture.png"));
 		return StaticPlushMeshes.blockSprite(spriteId);
 	}
 

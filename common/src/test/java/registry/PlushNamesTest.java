@@ -9,7 +9,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The {@code pokedoll_<id>__<flags>} file-name scheme: building, parsing and upgrading old names. */
+/** The {@code plush_<id>__<flags>} file-name scheme: building, parsing and upgrading old names. */
 class PlushNamesTest {
 
 	@Test
@@ -69,19 +69,32 @@ class PlushNamesTest {
 
 	@Test
 	void oldNamesUpgradeToTheCurrentScheme() {
-		assertEquals("pokedoll_eiscue__noice_shiny_texture.png",
-				PlushNames.upgradeLegacyFileName("pokedoll_eiscue_noice_shiny_texture.png"));
-		assertEquals("pokedoll_snorunt__animated_family_shiny_texture.png",
-				PlushNames.upgradeLegacyFileName("pokedoll_snorunt_shiny_family_animated_texture.png"));
-		assertEquals("pokedoll_calyrex__animated.animation.json",
-				PlushNames.upgradeLegacyFileName("pokedoll_calyrex_animated.animation.json"));
-		assertEquals("pokedoll_bellibolt__shiny_squeak_1_texture.png",
-				PlushNames.upgradeLegacyFileName("pokedoll_bellibolt_shiny_squeak_1_texture.png"));
-		assertEquals("pokedoll_x__squeak.png", PlushNames.upgradeLegacyFileName("pokedoll_x_squeak.png"));
+		assertEquals("plush_eiscue__noice_shiny_texture.png",
+				PlushNames.upgradeLegacyFileName("plush_eiscue_noice_shiny_texture.png"));
+		assertEquals("plush_snorunt__animated_family_shiny_texture.png",
+				PlushNames.upgradeLegacyFileName("plush_snorunt_shiny_family_animated_texture.png"));
+		assertEquals("plush_calyrex__animated.animation.json",
+				PlushNames.upgradeLegacyFileName("plush_calyrex_animated.animation.json"));
+		assertEquals("plush_bellibolt__shiny_squeak_1_texture.png",
+				PlushNames.upgradeLegacyFileName("plush_bellibolt_shiny_squeak_1_texture.png"));
+		assertEquals("plush_x__squeak.png", PlushNames.upgradeLegacyFileName("plush_x_squeak.png"));
 
 		// Already current, flagless, or not a plushie file: unchanged.
-		assertEquals("pokedoll_x__shiny_texture.png", PlushNames.upgradeLegacyFileName("pokedoll_x__shiny_texture.png"));
-		assertEquals("pokedoll_applin_basket.geo.json", PlushNames.upgradeLegacyFileName("pokedoll_applin_basket.geo.json"));
+		assertEquals("plush_x__shiny_texture.png", PlushNames.upgradeLegacyFileName("plush_x__shiny_texture.png"));
+		assertEquals("plush_applin_basket.geo.json", PlushNames.upgradeLegacyFileName("plush_applin_basket.geo.json"));
 		assertEquals("pokemon_trophy_texture.png", PlushNames.upgradeLegacyFileName("pokemon_trophy_texture.png"));
+	}
+
+	@Test
+	void legacyPrefixesBecomePlush() {
+		assertEquals("plush_x__shiny_texture.png", PlushNames.upgradeLegacyFileName("pokedoll_x__shiny_texture.png"));
+		assertEquals("plush_x__shiny_texture.png", PlushNames.upgradeLegacyFileName("yupplush_x__shiny_texture.png"));
+		assertEquals("plush_x__shiny_texture.png", PlushNames.upgradeLegacyFileName("yup_x__shiny_texture.png"));
+		// Prefix and old flag order are fixed together.
+		assertEquals("plush_eiscue__noice_shiny_texture.png",
+				PlushNames.upgradeLegacyFileName("pokedoll_eiscue_noice_shiny_texture.png"));
+		assertEquals("plush_applin.geo.json", PlushNames.upgradeLegacyFileName("pokedoll_applin.geo.json"));
+		// Not a plushie asset extension: unchanged.
+		assertEquals("plush_names.json", PlushNames.upgradeLegacyFileName("plush_names.json"));
 	}
 }

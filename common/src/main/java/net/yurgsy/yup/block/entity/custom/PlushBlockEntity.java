@@ -182,7 +182,7 @@ public class PlushBlockEntity extends BlockEntity implements GeoBlockEntity, Yup
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "pokedoll_controller", 0, state -> {
+		controllers.add(new AnimationController<>(this, "plush_controller", 0, state -> {
 			String plush = this.variant.id();
 			PlushData data = PlushRegistry.getPlushData(plush);
 			if (data == null) return PlayState.STOP;

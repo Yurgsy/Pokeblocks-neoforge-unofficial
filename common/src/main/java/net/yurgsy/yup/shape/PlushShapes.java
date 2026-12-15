@@ -117,18 +117,18 @@ public final class PlushShapes {
 		// Mirror the renderer's validatedPlush: a pokemon "exists" when its base geo resolves, or —
 		// for a variant-only doll (e.g. sinistea, no flagless base) — when the flag-suffixed variant does.
 		boolean known = plush != null && SAFE_ID.matcher(plush).matches()
-				&& (geometryFor("geo/block/pokedoll_" + plush + ".geo.json", GeoPose.EMPTY, "") != null
+				&& (geometryFor("geo/block/plush_" + plush + ".geo.json", GeoPose.EMPTY, "") != null
 					|| (!suffix.isEmpty()
-						&& geometryFor("geo/block/pokedoll_" + plush + suffix + ".geo.json", GeoPose.EMPTY, "") != null));
+						&& geometryFor("geo/block/plush_" + plush + suffix + ".geo.json", GeoPose.EMPTY, "") != null));
 		String validated = known ? plush : ModSettings.DEFAULT_PLUSH;
 
 		List<String> candidates = new ArrayList<>(3);
 		if (!suffix.isEmpty()) {
-			candidates.add("geo/block/pokedoll_" + validated + suffix + ".geo.json");
+			candidates.add("geo/block/plush_" + validated + suffix + ".geo.json");
 		}
-		candidates.add("geo/block/pokedoll_" + validated + ".geo.json");
+		candidates.add("geo/block/plush_" + validated + ".geo.json");
 		if (!validated.equals(ModSettings.DEFAULT_PLUSH)) {
-			candidates.add("geo/block/pokedoll_" + ModSettings.DEFAULT_PLUSH + ".geo.json");
+			candidates.add("geo/block/plush_" + ModSettings.DEFAULT_PLUSH + ".geo.json");
 		}
 
 		return shape(candidates, plushAnimPath(validated, suffix), yaw, flags.contains(ModelFlag.GIGANTIC));
@@ -163,8 +163,8 @@ public final class PlushShapes {
 	 * be found or parsed. Used by the item renderer to seat worn dolls on the player's head.
 	 * <p>
 	 * Both paths are asset paths below {@code assets/yup/}, exactly as returned by the
-	 * renderer's model class (e.g. {@code geo/block/pokedoll_pikachu.geo.json} and
-	 * {@code animations/block/pokedoll_pikachu.animation.json}); bytes resolve through the same
+	 * renderer's model class (e.g. {@code geo/block/plush_pikachu.geo.json} and
+	 * {@code animations/block/plush_pikachu.animation.json}); bytes resolve through the same
 	 * sources as hitboxes (jar → server pack → client resource manager). {@code animPath} is the
 	 * animation whose static idle pose the model renders in — pass what the renderer resolved
 	 * (the {@code empty.animation.json} fallback poses nothing) or {@code null} for the bind pose.
@@ -224,7 +224,7 @@ public final class PlushShapes {
 	}
 
 	/**
-	 * The static idle pose of one animation asset path (e.g. {@code animations/block/pokedoll_x.animation.json}),
+	 * The static idle pose of one animation asset path (e.g. {@code animations/block/plush_x.animation.json}),
 	 * resolved through the same jar → server pack → client sources as hitboxes and cached; {@link GeoPose#EMPTY}
 	 * when the file is missing or poses nothing. Shared with the chunk-mesh doll path so baked dolls hold
 	 * exactly the pose their hitbox was compiled for.
@@ -240,10 +240,10 @@ public final class PlushShapes {
 	 */
 	private static String plushAnimPath(String plush, String suffix) {
 		if (!suffix.isEmpty()) {
-			String variant = "animations/block/pokedoll_" + plush + suffix + ".animation.json";
+			String variant = "animations/block/plush_" + plush + suffix + ".animation.json";
 			if (POSES.computeIfAbsent(variant, PlushShapes::loadPose).isPresent()) return variant;
 		}
-		String base = "animations/block/pokedoll_" + plush + ".animation.json";
+		String base = "animations/block/plush_" + plush + ".animation.json";
 		return POSES.computeIfAbsent(base, PlushShapes::loadPose).isPresent() ? base : null;
 	}
 
@@ -297,7 +297,7 @@ public final class PlushShapes {
 	}
 
 	/** Asset path prefix of plushie (pokedoll) models; see {@link #excludedBonesFor}. */
-	private static final String PLUSH_GEO_PREFIX = "geo/block/pokedoll_";
+	private static final String PLUSH_GEO_PREFIX = "geo/block/plush_";
 
 	/**
 	 * Bones left out of a geo's hitbox and bounds. Plushie models drop the bones only a sealed plushie
@@ -318,7 +318,7 @@ public final class PlushShapes {
 			return Optional.of(GeoGeometry.parse(bytes, pose, excludedBonesFor(path)));
 		} catch (Exception e) {
 			// Cached as empty, so this logs once per (re)load rather than once per shape query.
-			YupLog.LOGGER.warn("Could not derive a hitbox from '{}' ({}); using the default doll hitbox.",
+			YupLog.LOGGER.warn("Could not derive a hitbox from '{}' ({}); using the default plush hitbox.",
 					path, e.getMessage());
 			return Optional.empty();
 		}

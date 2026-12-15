@@ -59,7 +59,7 @@ public class PlushRarityIgnoredFlags {
             YupLog.LOGGER.info("No ignored_rarity_flags.json found, skipping ignored rarity flags");
         } else {
             applyContent(content);
-            YupLog.LOGGER.info("Loaded ignored rarity flags for {} pokemon and {} blanket flag(s)",
+            YupLog.LOGGER.info("Loaded ignored rarity flags for {} plushes and {} blanket flag(s)",
                     ignoredFlagsMap.size(), globalIgnoredFlags.size());
         }
 

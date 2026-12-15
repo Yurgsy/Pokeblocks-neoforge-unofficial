@@ -14,16 +14,16 @@ import java.util.Set;
  * The single list of {@code (pokemon, flags)} doll variants that may come out of a
  * random source, with the integer weight and loot group each one carries.
  * <p>
- * Both consumers of this list must agree exactly, or a datapack's {@code yup:random_doll}
+ * Both consumers of this list must agree exactly, or a datapack's {@code yup:random_plush}
  * roll would drift from the mod's own chest injection:
  * <ul>
  *   <li>{@link LootTableItemMap} turns every candidate into a weighted {@code ItemStack} entry for
  *       the injected loot pools;</li>
  *   <li>{@link PlushLootRolls} picks one candidate at loot-roll time for the
- *       {@code yup:random_doll} function.</li>
+ *       {@code yup:random_plush} function.</li>
  * </ul>
  * This class therefore owns the filtering (no {@link PlushRarity#NONE} tier, the config's
- * {@code excluded_dolls}, the add-on {@code excludesFromLoot} hook via
+ * {@code excluded_plushes}, the add-on {@code excludesFromLoot} hook via
  * {@link YupConfig#isPlushExcludedFromLoot}) and the weight scaling, and deliberately touches
  * no item or registry object so it stays usable from headless unit tests.
  */
@@ -45,7 +45,7 @@ public final class PlushLootCandidates {
 	/**
 	 * Every doll variant eligible for random sources: all valid flag combinations of every registered
 	 * pokemon, minus variants carrying an excluded flag, variants whose tier resolves to
-	 * {@link PlushRarity#NONE} (the {@code doll_rarity.json} way of saying "never in loot") and variants
+	 * {@link PlushRarity#NONE} (the {@code plush_rarity.json} way of saying "never in loot") and variants
 	 * the config or an add-on excludes. Each candidate is tagged with the {@code loot_groups.json} group
 	 * it is routed to ({@link LootTableItemMap#DEFAULT_GROUP} when none).
 	 *

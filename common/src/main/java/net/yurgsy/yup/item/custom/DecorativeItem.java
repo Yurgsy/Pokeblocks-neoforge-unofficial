@@ -76,7 +76,7 @@ public class DecorativeItem extends BlockItem implements GeoItem {
 	 * Resolves the rarity for a decorative variant. This is the single source of truth used by the
 	 * tooltip, the creative tab and the loot tables, so all three always agree.
 	 * <p>
-	 * An explicit {@code doll_rarity.json} override wins; otherwise the rarity falls back to the
+	 * An explicit {@code plush_rarity.json} override wins; otherwise the rarity falls back to the
 	 * highest rarity-bearing flag (e.g. {@code shiny} → Shiny, {@code gigantic} → Gigantic). A plain
 	 * decorative with no override and no rarity flags has {@link PlushRarity#NONE} (no rarity shown).
 	 */

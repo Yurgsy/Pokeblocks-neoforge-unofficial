@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  *       or {@code <id>_decoration.png} (required)</li>
  *   <li><b>animation</b> — {@code assets/yup/animations/block/<id>_decoration.animation.json} (optional)</li>
  * </ul>
- * The {@code _decoration} marker is deliberately distinct from the pokedoll {@code pokedoll_} prefix,
+ * The {@code _decoration} marker is deliberately distinct from the pokedoll {@code plush_} prefix,
  * so the scanner categorizes unambiguously. An {@code <id>} is registered only when both a model and a texture are present.
  */
 public final class CustomDecorationRegistry {

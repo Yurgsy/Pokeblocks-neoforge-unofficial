@@ -14,15 +14,15 @@ class PlushAtlasNamingTest {
 
 	@Test
 	void textureFileMapsToDirectorySourceSpriteId() {
-		assertEquals(ResourceLocation.fromNamespaceAndPath("yup", "block/pokedoll_snorunt_shiny_texture"),
-				PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "textures/block/pokedoll_snorunt_shiny_texture.png")));
+		assertEquals(ResourceLocation.fromNamespaceAndPath("yup", "block/plush_snorunt_shiny_texture"),
+				PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "textures/block/plush_snorunt_shiny_texture.png")));
 		assertEquals(ResourceLocation.fromNamespaceAndPath("yup", "block/pokemon_trophy"),
 				PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "textures/block/pokemon_trophy.png")));
 	}
 
 	@Test
 	void nonTexturePathsAreNotStitchable() {
-		assertNull(PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "geo/block/pokedoll_x.geo.json")));
+		assertNull(PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "geo/block/plush_x.geo.json")));
 		assertNull(PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "textures/block/x.png.mcmeta")));
 		assertNull(PlushAtlasNaming.spriteId(ResourceLocation.fromNamespaceAndPath("yup", "textures/.png")));
 	}

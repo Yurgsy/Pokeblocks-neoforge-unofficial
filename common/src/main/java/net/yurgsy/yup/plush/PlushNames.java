@@ -15,13 +15,13 @@ import java.util.regex.Pattern;
  * The plushie asset file-name scheme, in one place for the client resolver, the hitbox code (which also
  * runs on the server) and the registry's file scan.
  * <pre>
- *   pokedoll_&lt;id&gt;[__&lt;flag&gt;_&lt;flag&gt;...][_&lt;marker&gt;]
- *   pokedoll_snorunt                       base
- *   pokedoll_snorunt__animated_family      geo/animation: shape flags only
- *   pokedoll_snorunt__animated_family_shiny_texture.png
- *   pokedoll_bellibolt__shiny_squeak_1_texture.png
- *   pokedoll_bellibolt__squeak_texture.png
- *   pokedoll_amongsans1015__state_1        an interactable state (not used yet)
+ *   plush_&lt;id&gt;[__&lt;flag&gt;_&lt;flag&gt;...][_&lt;marker&gt;]
+ *   plush_snorunt                       base
+ *   plush_snorunt__animated_family      geo/animation: shape flags only
+ *   plush_snorunt__animated_family_shiny_texture.png
+ *   plush_bellibolt__shiny_squeak_1_texture.png
+ *   plush_bellibolt__squeak_texture.png
+ *   plush_amongsans1015__state_1        an interactable state (not used yet)
  * </pre>
  * A double underscore separates the id from its flags, so ids may contain single underscores. Flags
  * are written by tag name in alphabetical order; a marker ({@code squeak}, {@code squeak_N},
@@ -31,7 +31,13 @@ import java.util.regex.Pattern;
  */
 public final class PlushNames {
 
-	public static final String PREFIX = "pokedoll_";
+	public static final String PREFIX = "plush_";
+	/**
+	 * Other prefixes accepted in server packs and renamed to {@link #PREFIX} when the pack is built:
+	 * {@code pokedoll_} from the original mod, and the {@code yupplush_}/{@code yup_} alternatives.
+	 * Longest first, so {@code yupplush_} isn't read as {@code yup_} + {@code plush_…}.
+	 */
+	public static final List<String> LEGACY_PREFIXES = List.of("yupplush_", "pokedoll_", "yup_");
 	public static final String SEPARATOR = "__";
 	public static final String SQUEAK = "squeak";
 	public static final String STATE = "state";
@@ -148,14 +154,20 @@ public final class PlushNames {
 	private static final Pattern LEGACY_SQUEAK = Pattern.compile("_(squeak(?:_\\d+)?)$");
 
 	/**
-	 * Upgrades an old-style plushie file name ({@code pokedoll_x_shiny_family_texture.png}, flags as
-	 * single-underscore suffixes in any order) to the current scheme
-	 * ({@code pokedoll_x__family_shiny_texture.png}). Names that already use {@link #SEPARATOR}, and
-	 * names that aren't plushie files, are returned unchanged.
+	 * Upgrades an old-style plushie file name to the current scheme:
+	 * <ul>
+	 *   <li>a {@linkplain #LEGACY_PREFIXES legacy prefix} becomes {@link #PREFIX}
+	 *       ({@code pokedoll_x__shiny_texture.png} → {@code plush_x__shiny_texture.png});</li>
+	 *   <li>flags written as single-underscore suffixes in any order are moved behind {@link #SEPARATOR}
+	 *       in alphabetical order ({@code plush_x_shiny_family_texture.png} →
+	 *       {@code plush_x__family_shiny_texture.png}).</li>
+	 * </ul>
+	 * Names that are already current, and names that aren't plushie files, are returned unchanged.
 	 */
 	public static String upgradeLegacyFileName(String fileName) {
-		if (fileName == null || !fileName.startsWith(PREFIX)) return fileName;
-		String rest = fileName.substring(PREFIX.length());
+		if (fileName == null) return null;
+		String rest = stripPrefix(fileName);
+		if (rest == null) return fileName;
 		String extension = null;
 		for (String ext : EXTENSIONS) {
 			if (rest.endsWith(ext)) {
@@ -165,8 +177,17 @@ public final class PlushNames {
 		}
 		if (extension == null) return fileName;
 		String body = rest.substring(0, rest.length() - extension.length());
-		if (body.contains(SEPARATOR)) return fileName;
-		return PREFIX + legacyToCanonicalBody(body) + extension;
+		if (!body.contains(SEPARATOR)) body = legacyToCanonicalBody(body);
+		return PREFIX + body + extension;
+	}
+
+	/** {@code fileName} without {@link #PREFIX} or a {@linkplain #LEGACY_PREFIXES legacy prefix}, or {@code null}. */
+	private static @Nullable String stripPrefix(String fileName) {
+		if (fileName.startsWith(PREFIX)) return fileName.substring(PREFIX.length());
+		for (String legacy : LEGACY_PREFIXES) {
+			if (fileName.startsWith(legacy)) return fileName.substring(legacy.length());
+		}
+		return null;
 	}
 
 	/**

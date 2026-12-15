@@ -39,7 +39,7 @@ public class PlushesInMemoryPack implements PackResources {
     public PlushesInMemoryPack() {
         this.locationInfo = new PackLocationInfo(
                 PACK_ID,
-                Component.literal("Pokeblocks Generated Resources"),
+                Component.literal("YUP Generated Resources"),
                 PackSource.BUILT_IN,
                 Optional.empty()
         );
@@ -52,7 +52,7 @@ public class PlushesInMemoryPack implements PackResources {
         // Z-fighting is no longer fixed by rewriting geo models here; it's handled at render time by
         // GeoRendererZFightMixin / GeoDepthBias, which nudges near-coplanar cubes apart in depth
         // without touching the .geo.json. This pack therefore serves only the generated resources.
-        System.out.println("[Pokeblocks] Generated " + generated.size() + " resource files");
+        System.out.println("[YUP] Generated " + generated.size() + " resource files");
     }
 
     @Override
@@ -103,7 +103,7 @@ public class PlushesInMemoryPack implements PackResources {
     public <T> T getMetadataSection(MetadataSectionSerializer<T> serializer) {
         if (serializer == PackMetadataSection.TYPE) {
             return (T) new PackMetadataSection(
-                    Component.literal("Pokeblocks auto-generated block models and states"),
+                    Component.literal("YUP auto-generated block models and states"),
                     PACK_FORMAT,
                     Optional.empty()
             );
@@ -125,7 +125,7 @@ public class PlushesInMemoryPack implements PackResources {
         return Pack.readMetaAndCreate(
                 new PackLocationInfo(
                         PACK_ID,
-                        Component.literal("Pokeblocks Generated Resources"),
+                        Component.literal("YUP Generated Resources"),
                         PackSource.BUILT_IN,
                         Optional.empty()
                 ),

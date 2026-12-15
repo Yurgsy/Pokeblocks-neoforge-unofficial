@@ -36,7 +36,7 @@ public final class YupServerLifecycle {
             YupConfig.initialize(serverDir);
 
             Path customDir = serverDir.resolve("config")
-                    .resolve("Pokeblocks")
+                    .resolve("yup")
                     .resolve("resourcepack")
                     .resolve("custom")
                     .resolve("assets");
@@ -51,7 +51,7 @@ public final class YupServerLifecycle {
             ConfigSync.SyncReport syncReport = ConfigSync.sync(serverDir, false, false);
             if (syncReport.anyChanges()) {
                 YupLog.LOGGER.info("[ConfigSync] Applied config updates: +{} new entr{}, ~{} changed. "
-                                + "See config/Pokeblocks/.sync/last_sync_report.txt for details.",
+                                + "See config/yup/.sync/last_sync_report.txt for details.",
                         syncReport.totalAdded(), syncReport.totalAdded() == 1 ? "y" : "ies", syncReport.totalUpdated());
             }
 

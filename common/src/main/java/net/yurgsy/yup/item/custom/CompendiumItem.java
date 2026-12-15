@@ -39,7 +39,7 @@ public class CompendiumItem extends Item implements IncompleteFeatureItem {
 
 	@Override
 	public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-		tooltip.add(Component.translatable("tooltip.yup.compendium.doll")
+		tooltip.add(Component.translatable("tooltip.yup.compendium.plush")
 				.withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC));
 		IncompleteFeatureItem.appendIncompleteTooltip(tooltip);
 	}

@@ -90,7 +90,7 @@ class PlushShapesTest {
 
 	@Test
 	void modelBoundsExposeTheOuterRenderBox() {
-		double[] bounds = PlushShapes.modelBounds("geo/block/pokedoll_bulbasaur.geo.json", null);
+		double[] bounds = PlushShapes.modelBounds("geo/block/plush_bulbasaur.geo.json", null);
 		assertNotNull(bounds, "bundled model must yield outer bounds");
 
 		// Model space: origin at bottom-center, so the footprint straddles zero and has real extent.
@@ -105,17 +105,17 @@ class PlushShapesTest {
 						&& bounds[2] <= hitbox.minZ - 0.5 + 1e-9 && bounds[5] >= hitbox.maxZ - 0.5 - 1e-9,
 				"outer render bounds must contain the strict hitbox");
 
-		assertSame(bounds, PlushShapes.modelBounds("geo/block/pokedoll_bulbasaur.geo.json", null),
+		assertSame(bounds, PlushShapes.modelBounds("geo/block/plush_bulbasaur.geo.json", null),
 				"bounds are cached per path");
-		assertNull(PlushShapes.modelBounds("geo/block/pokedoll_definitely_missing.geo.json", null),
+		assertNull(PlushShapes.modelBounds("geo/block/plush_definitely_missing.geo.json", null),
 				"unresolvable models report null so the renderer falls back");
 	}
 
 	@Test
 	void modelBoundsBakeTheIdlePose() {
-		String geo = "geo/block/pokedoll_chikorita.geo.json";
+		String geo = "geo/block/plush_chikorita.geo.json";
 		double[] bind = PlushShapes.modelBounds(geo, null);
-		double[] posed = PlushShapes.modelBounds(geo, "animations/block/pokedoll_chikorita.animation.json");
+		double[] posed = PlushShapes.modelBounds(geo, "animations/block/plush_chikorita.animation.json");
 		assertNotNull(bind);
 		assertNotNull(posed);
 
@@ -219,7 +219,7 @@ class PlushShapesTest {
 	/** Compiles a bundled plushie model (all bones) at a facing, mirroring PlushShapes' facing→yaw mapping. */
 	private static AABB shapeBounds(String id, Direction facing) {
 		try (var in = PlushShapesTest.class.getResourceAsStream(
-				"/assets/yup/geo/block/pokedoll_" + id + ".geo.json")) {
+				"/assets/yup/geo/block/plush_" + id + ".geo.json")) {
 			assertNotNull(in, "bundled plushie geo should exist");
 			GeoGeometry geometry = GeoGeometry.parse(in.readAllBytes());
 			double yaw = switch (facing) {

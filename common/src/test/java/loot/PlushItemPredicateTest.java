@@ -15,7 +15,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** Match / no-match semantics of the {@code yup:doll} item sub-predicate. */
+/** Match / no-match semantics of the {@code yup:plush} item sub-predicate. */
 class PlushItemPredicateTest {
 
 	private static final Set<ModelFlag> NONE = EnumSet.noneOf(ModelFlag.class);

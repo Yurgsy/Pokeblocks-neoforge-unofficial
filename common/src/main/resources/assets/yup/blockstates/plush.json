@@ -1,5 +1,5 @@
 {
   "variants": {
-    "": { "model": "yup:block/pokedoll" }
+    "": { "model": "yup:block/plush" }
   }
 }

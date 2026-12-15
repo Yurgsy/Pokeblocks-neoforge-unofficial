@@ -1,9 +1,9 @@
 {
-  "pokedoll_squeak": {
-    "subtitle": "subtitles.yup.pokedoll_squeak",
+  "plush_squeak": {
+    "subtitle": "subtitles.yup.plush_squeak",
     "sounds": [
       {
-        "name": "yup:pokedoll_squeak",
+        "name": "yup:plush_squeak",
         "stream": false
       }
     ]

@@ -85,7 +85,7 @@ public final class YupJeiPlugin implements IModPlugin {
 		// handled by JEI directly and must not be re-added here.)
 		ClientLevel level = Minecraft.getInstance().level;
 		if (level == null) {
-			Yup.LOGGER.warn("[JEI] No client level while registering recipes; Pokeblocks recipes will be missing");
+			Yup.LOGGER.warn("[JEI] No client level while registering recipes; YUP recipes will be missing");
 			return;
 		}
 		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
@@ -95,7 +95,7 @@ public final class YupJeiPlugin implements IModPlugin {
 			recipes.add(holder);
 		}
 		registration.addRecipes(RecipeTypes.CRAFTING, recipes);
-		Yup.LOGGER.info("[JEI] Registered {} Pokeblocks crafting recipes", recipes.size());
+		Yup.LOGGER.info("[JEI] Registered {} YUP crafting recipes", recipes.size());
 	}
 
 	@Override

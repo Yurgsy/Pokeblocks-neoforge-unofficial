@@ -7,7 +7,7 @@ import java.util.EnumSet;
 
 /**
  * Shared parsing for the {@code "pokemon flag1 flag2 ..."} doll-variant specs used by the
- * whitespace-delimited rarity config files ({@code doll_rarity.json},
+ * whitespace-delimited rarity config files ({@code plush_rarity.json},
  * {@code ignored_rarity_flags.json}, {@code rarity_acquisition_divisors.json}).
  * <p>
  * Centralizing the flag-token lookup here guarantees every config interprets flag names

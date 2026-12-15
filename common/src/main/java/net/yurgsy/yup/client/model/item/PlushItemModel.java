@@ -38,7 +38,7 @@ public class PlushItemModel extends GeoModel<PlushItem> {
             return super.getBakedModel(location);
         } catch (RuntimeException e) {
             return super.getBakedModel(YupAssetResolver.loc(
-                    "geo/block/pokedoll_" + ModSettings.DEFAULT_PLUSH + ".geo.json"));
+                    "geo/block/plush_" + ModSettings.DEFAULT_PLUSH + ".geo.json"));
         }
     }
 

@@ -74,7 +74,7 @@ public class DecorativeGiveCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks").then(
+				Commands.literal("yup").then(
 						Commands.literal("decorativegive")
 								.requires(src -> src.hasPermission(2))
 								.then(Commands.argument("player", EntityArgument.player())

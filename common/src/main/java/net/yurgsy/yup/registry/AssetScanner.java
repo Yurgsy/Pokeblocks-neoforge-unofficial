@@ -104,7 +104,7 @@ public final class AssetScanner {
 
 	/**
 	 * Wraps raw scan results for the pokedoll registry. Non-pokedoll files (decorations) are passed
-	 * along too; the registry's {@code pokedoll_} file patterns skip them.
+	 * along too; the registry's {@code plush_} file patterns skip them.
 	 */
 	public static SplitAssets split(Set<String> models, Set<String> textures, Set<String> animations) {
 		return new SplitAssets(new TreeSet<>(models), new TreeSet<>(textures), new TreeSet<>(animations));

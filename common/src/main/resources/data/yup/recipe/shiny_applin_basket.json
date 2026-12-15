@@ -8,7 +8,7 @@
   ],
   "key": {
     "P": { "tag": "minecraft:planks" },
-    "A": { "doll": "applin", "flags": ["shiny"] }
+    "A": { "plush": "applin", "flags": ["shiny"] }
   },
   "result": { "decorative": "applin_basket", "flags": ["shiny"] }
 }

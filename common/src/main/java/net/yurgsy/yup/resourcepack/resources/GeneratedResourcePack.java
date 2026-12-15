@@ -38,7 +38,7 @@ public class GeneratedResourcePack {
         String itemModel     = GSON.toJson(itemModelJson());
 
         // Pokedoll – uses the doll-specific display transforms (scale 0.5; gigantic handled by renderer)
-        addBlock(resources, "pokedoll", blockModel, plushItemModel);
+        addBlock(resources, "plush", blockModel, plushItemModel);
 
         // Generic custom-decoration block (single block; specific decoration resolved by NBT id)
         addBlock(resources, ModSettings.CUSTOM_DECORATION_ID, blockModel, itemModel);

@@ -164,7 +164,7 @@ public final class PlushTextureAtlas implements PreparableReloadListener {
 		this.lookups.clear();
 		profiler.pop();
 		profiler.endTick();
-		YupLog.LOGGER.info("Stitched {} doll textures into {} ({} translucent)",
+		YupLog.LOGGER.info("Stitched {} plush textures into {} ({} translucent)",
 				prepared.preparations().regions().size(), ATLAS_LOCATION, prepared.translucent().size());
 	}
 

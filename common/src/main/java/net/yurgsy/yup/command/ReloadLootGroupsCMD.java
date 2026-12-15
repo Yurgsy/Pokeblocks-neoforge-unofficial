@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 public class ReloadLootGroupsCMD {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(Commands.literal("reload_loot_groups")
 								.requires(src -> src.hasPermission(2))
 								.executes(ReloadLootGroupsCMD::run)

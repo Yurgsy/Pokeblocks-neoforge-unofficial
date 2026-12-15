@@ -325,7 +325,7 @@ public final class ResourcePackServer {
 	private static ClientboundResourcePackPushPacket packet(PackPush push) {
 		boolean required = YupConfig.isKickOnDecline();
 		Optional<Component> prompt = required
-				? Optional.of(Component.literal("This server requires the Pokeblocks resource pack to play."))
+				? Optional.of(Component.literal("This server requires the YUP resource pack to play."))
 				: Optional.empty();
 		return new ClientboundResourcePackPushPacket(packUuid(push.sha()), push.url(), push.sha(), required, prompt);
 	}

@@ -40,12 +40,12 @@ class ServerOverridesTest {
 		String json = """
 				{
 				  "format": 1,
-				  "doll_rarity": ["testmon legendary", "othermon shiny rare"],
+				  "plush_rarity": ["testmon legendary", "othermon shiny rare"],
 				  "rarity_acquisition_divisors": ["testmon 4"],
 				  "ignored_rarity_flags": ["noice", "testmon shiny"],
 				  "rarity_weights": {"common": 123, "legendary": 7},
-				  "pokedoll_names": ["somedoll Fancy Doll Name"],
-				  "pokedoll_descriptions": ["somedoll A description with spaces"]
+				  "plush_names": ["somedoll Fancy Doll Name"],
+				  "plush_descriptions": ["somedoll A description with spaces"]
 				}
 				""";
 		ServerOverrides.applyJson(json);
@@ -77,7 +77,7 @@ class ServerOverridesTest {
 
 	@Test
 	void clearRestoresLocalBehavior() {
-		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
+		ServerOverrides.applyJson("{\"format\":1,\"plush_rarity\":[\"testmon legendary\"]}");
 		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 
 		ServerOverrides.clear();
@@ -87,7 +87,7 @@ class ServerOverridesTest {
 
 	@Test
 	void malformedJsonKeepsPreviousState() {
-		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
+		ServerOverrides.applyJson("{\"format\":1,\"plush_rarity\":[\"testmon legendary\"]}");
 		ServerOverrides.applyJson("this is not json {{{");
 		assertNotNull(ServerOverrides.current(), "a malformed document must not wipe the active snapshot");
 		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
@@ -95,10 +95,10 @@ class ServerOverridesTest {
 
 	@Test
 	void oversizedDocumentIsRejectedAndKeepsPreviousState() {
-		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
+		ServerOverrides.applyJson("{\"format\":1,\"plush_rarity\":[\"testmon legendary\"]}");
 		// A hostile server pack could carry an enormous override document; it must be dropped by the
 		// size guard before we allocate a parse tree, leaving the active snapshot intact.
-		String huge = "{\"doll_rarity\":[" + "\"a b\",".repeat(ServerOverrides.MAX_JSON_CHARS / 3) + "\"c d\"]}";
+		String huge = "{\"plush_rarity\":[" + "\"a b\",".repeat(ServerOverrides.MAX_JSON_CHARS / 3) + "\"c d\"]}";
 		assertTrue(huge.length() > ServerOverrides.MAX_JSON_CHARS);
 		ServerOverrides.applyJson(huge);
 		assertNotNull(ServerOverrides.current(), "an oversized document must not wipe the active snapshot");
@@ -107,7 +107,7 @@ class ServerOverridesTest {
 
 	@Test
 	void deeplyNestedDocumentIsContainedAndKeepsPreviousState() {
-		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
+		ServerOverrides.applyJson("{\"format\":1,\"plush_rarity\":[\"testmon legendary\"]}");
 		// Deeply nested JSON makes a recursive-descent parser overflow the stack (a StackOverflowError,
 		// which is NOT an Exception). applyJson must catch it and keep the previous snapshot rather than
 		// letting it escape into the client's resource-reload thread.
@@ -119,7 +119,7 @@ class ServerOverridesTest {
 
 	@Test
 	void nullLiteralDocumentKeepsPreviousState() {
-		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
+		ServerOverrides.applyJson("{\"format\":1,\"plush_rarity\":[\"testmon legendary\"]}");
 		ServerOverrides.applyJson("null"); // parses to a null tree — must be a no-op, not a wipe/NPE
 		assertNotNull(ServerOverrides.current(), "a null document must not wipe the active snapshot");
 		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
@@ -138,7 +138,7 @@ class ServerOverridesTest {
 
 		// Snapshot a couple of LOCAL answers before applying the export as remote.
 		PlushRarity localVenusaur = PlushRarityOverrides.getOverride("venusaur", EnumSet.noneOf(ModelFlag.class));
-		assertNotNull(localVenusaur, "bundled doll_rarity.json is expected to configure venusaur");
+		assertNotNull(localVenusaur, "bundled plush_rarity.json is expected to configure venusaur");
 		int localCommonWeight = RarityWeightConfig.getWeight(PlushRarity.COMMON);
 
 		ServerOverrides.applyJson(ServerOverrides.buildJson());

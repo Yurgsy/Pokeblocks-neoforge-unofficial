@@ -31,7 +31,7 @@ public class CompendiumProgressStore extends SavedData {
 
 	private static final String TAG_PLAYERS = "players";
 	private static final String TAG_UUID = "uuid";
-	private static final String TAG_PLUSHES = "dolls";
+	private static final String TAG_PLUSHES = "plushes";
 	// Old saves may still have a "figurines" list per player; it's ignored on load and dropped on save.
 
 	// Command-storage data-fix semantics: free-form mod NBT with no vanilla structure to migrate.

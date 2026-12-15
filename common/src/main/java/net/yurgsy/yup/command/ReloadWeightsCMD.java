@@ -10,7 +10,7 @@ public class ReloadWeightsCMD {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
-				Commands.literal("pokeblocks")
+				Commands.literal("yup")
 						.then(Commands.literal("reload_weights")
 								.requires(source -> source.hasPermission(2))
 								.executes(ctx -> reloadWeights(ctx.getSource())))

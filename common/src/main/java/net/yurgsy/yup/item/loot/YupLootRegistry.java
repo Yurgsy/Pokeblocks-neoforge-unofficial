@@ -7,7 +7,7 @@ import net.minecraft.world.level.storage.loot.functions.LootItemFunctionType;
 import java.util.function.Supplier;
 
 /**
- * Registers the data-driven loot API — the {@code yup:random_doll} loot function and the {@code yup:doll} item sub-predicate — on every loader through
+ * Registers the data-driven loot API — the {@code yup:random_plush} loot function and the {@code yup:plush} item sub-predicate — on every loader through
  * {@code YupPlatform}, mirroring {@code YupRecipeSerializers}. Called from
  * {@code Yup.doRegistrations()}.
  * <p>
@@ -24,8 +24,8 @@ public final class YupLootRegistry {
 
 	public static void init() {
 		RANDOM_PLUSH = Yup.COMMON_PLATFORM.registerLootFunctionType(
-				"random_doll", () -> new LootItemFunctionType<>(RandomPlushFunction.CODEC));
+				"random_plush", () -> new LootItemFunctionType<>(RandomPlushFunction.CODEC));
 		PLUSH_PREDICATE = Yup.COMMON_PLATFORM.registerItemSubPredicateType(
-				"doll", () -> new ItemSubPredicate.Type<>(PlushItemPredicate.CODEC));
+				"plush", () -> new ItemSubPredicate.Type<>(PlushItemPredicate.CODEC));
 	}
 }

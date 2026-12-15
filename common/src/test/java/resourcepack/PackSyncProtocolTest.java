@@ -34,8 +34,8 @@ class PackSyncProtocolTest {
 
 	private static Map<String, byte[]> sampleEntries() {
 		Map<String, byte[]> entries = new TreeMap<>();
-		entries.put("assets/yup/geo/block/pokedoll_a.geo.json", CustomPackBuilder.sha1(new byte[]{1}));
-		entries.put("assets/yup/textures/block/pokedoll_a_texture.png", CustomPackBuilder.sha1(new byte[]{2}));
+		entries.put("assets/yup/geo/block/plush_a.geo.json", CustomPackBuilder.sha1(new byte[]{1}));
+		entries.put("assets/yup/textures/block/plush_a_texture.png", CustomPackBuilder.sha1(new byte[]{2}));
 		entries.put("assets/yup/server_overrides.json", CustomPackBuilder.sha1(new byte[]{3}));
 		return entries;
 	}
@@ -56,7 +56,7 @@ class PackSyncProtocolTest {
 		// Same content → same fingerprint; changed content → different fingerprint.
 		assertEquals(manifest.fingerprint(), PackManifest.of(sampleEntries()).fingerprint());
 		Map<String, byte[]> mutated = sampleEntries();
-		mutated.put("assets/yup/geo/block/pokedoll_a.geo.json", CustomPackBuilder.sha1(new byte[]{9}));
+		mutated.put("assets/yup/geo/block/plush_a.geo.json", CustomPackBuilder.sha1(new byte[]{9}));
 		assertNotEquals(manifest.fingerprint(), PackManifest.of(mutated).fingerprint());
 	}
 

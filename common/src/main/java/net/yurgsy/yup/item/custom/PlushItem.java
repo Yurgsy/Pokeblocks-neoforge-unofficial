@@ -81,7 +81,7 @@ public class PlushItem extends BlockItem implements GeoItem, Equipable, Projecti
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "pokedoll_item_controller", 0, state -> {
+		controllers.add(new AnimationController<>(this, "plush_item_controller", 0, state -> {
 			ItemStack stack = state.getData(DataTickets.ITEMSTACK);
 			if (stack == null || stack.isEmpty()) return PlayState.STOP;
 
@@ -296,7 +296,7 @@ public class PlushItem extends BlockItem implements GeoItem, Equipable, Projecti
 	}
 
 	/**
-	 * A species' display spelling: a configured name ({@code pokedoll_names.json}), else derived from
+	 * A species' display spelling: a configured name ({@code plush_names.json}), else derived from
 	 * the id ({@code mr_mime} -> "Mr Mime").
 	 */
 	private static String speciesName(String plush) {
@@ -306,7 +306,7 @@ public class PlushItem extends BlockItem implements GeoItem, Equipable, Projecti
 	}
 
 	/**
-	 * The plushie's flavor text ({@code pokedoll_descriptions.json}), or {@code null} when it has none.
+	 * The plushie's flavor text ({@code plush_descriptions.json}), or {@code null} when it has none.
 	 */
 	@org.jetbrains.annotations.Nullable
 	public static String description(String plush) {
@@ -342,7 +342,7 @@ public class PlushItem extends BlockItem implements GeoItem, Equipable, Projecti
 		}
 
 		if (includeSuffix) {
-			sb.append("Pokedoll");
+			sb.append("Plush");
 		}
 		// Collapse any doubled/trailing spaces (e.g. when the suffix is omitted).
 		return sb.toString().trim().replaceAll("\\s+", " ");

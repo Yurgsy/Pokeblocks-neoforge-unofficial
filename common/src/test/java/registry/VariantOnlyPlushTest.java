@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A "variant-only" doll ships flag-variant models but no flagless base model (e.g. sinistea, which
- * has only {@code pokedoll_sinistea__antique.geo.json} + {@code __phony}). It must still register as a
+ * has only {@code plush_sinistea__antique.geo.json} + {@code __phony}). It must still register as a
  * base doll whose flag variants each use their own model — the flagless combo being naturally invalid
  * (no base texture). Exercised without a Minecraft bootstrap: PlushRegistry's file-name registration
  * and PlushData's combo validity are plain java.
@@ -23,7 +23,7 @@ class VariantOnlyPlushTest {
 
 	@Test
 	void phonyModelSuffixMatchesItsOwnModelFile() {
-		// pokedoll_sinistea__phony.geo.json exists, so PHONY must affect the model or its model
+		// plush_sinistea__phony.geo.json exists, so PHONY must affect the model or its model
 		// (and the variant hitbox/animation) can't be resolved.
 		assertTrue(ModelFlag.PHONY.affectsModel());
 		assertTrue(ModelFlag.ANTIQUE.affectsModel());
@@ -34,12 +34,12 @@ class VariantOnlyPlushTest {
 	void variantOnlyPlushRegistersAsBaseWithFlagVariants() {
 		// A synthetic teacup doll with only antique/phony variant files (no flagless base).
 		Set<String> models = Set.of(
-				"pokedoll_teacup__antique.geo.json", "pokedoll_teacup__phony.geo.json");
+				"plush_teacup__antique.geo.json", "plush_teacup__phony.geo.json");
 		Set<String> textures = Set.of(
-				"pokedoll_teacup__antique_texture.png", "pokedoll_teacup__antique_shiny_texture.png",
-				"pokedoll_teacup__phony_texture.png", "pokedoll_teacup__phony_shiny_texture.png");
+				"plush_teacup__antique_texture.png", "plush_teacup__antique_shiny_texture.png",
+				"plush_teacup__phony_texture.png", "plush_teacup__phony_shiny_texture.png");
 		Set<String> anims = Set.of(
-				"pokedoll_teacup__antique.animation.json", "pokedoll_teacup__phony.animation.json");
+				"plush_teacup__antique.animation.json", "plush_teacup__phony.animation.json");
 
 		PlushRegistry.registerFromFileNames(models, textures, anims, "unit-test");
 
@@ -71,7 +71,7 @@ class VariantOnlyPlushTest {
 		// The static classpath scan runs at PlushRegistry load; the bundled sinistea assets ship
 		// only antique/phony models, so it must register as a variant-only base doll named 'sinistea'.
 		assertTrue(PlushRegistry.isRegistered("sinistea"),
-				"bundled sinistea should register despite having no pokedoll_sinistea.geo.json");
+				"bundled sinistea should register despite having no plush_sinistea.geo.json");
 		assertFalse(PlushRegistry.isRegistered("sinistea_antique"),
 				"the antique variant must not be a standalone doll");
 

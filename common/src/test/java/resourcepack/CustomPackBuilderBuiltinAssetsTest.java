@@ -72,7 +72,7 @@ class CustomPackBuilderBuiltinAssetsTest {
 		byte[] override = "{\"custom\":\"override\"}".getBytes(StandardCharsets.UTF_8);
 
 		// Legacy flat layout: custom/assets/models/<fullname> maps to assets/yup/geo/block/<fullname>.
-		Path modelsDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack")
+		Path modelsDir = gameDir.resolve("config").resolve("yup").resolve("resourcepack")
 				.resolve("custom").resolve("assets").resolve("models");
 		Files.createDirectories(modelsDir);
 		Files.write(modelsDir.resolve(builtin.getKey()), override);

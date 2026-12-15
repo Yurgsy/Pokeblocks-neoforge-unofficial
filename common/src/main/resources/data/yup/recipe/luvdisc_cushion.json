@@ -8,7 +8,7 @@
   ],
   "key": {
     "W": { "item": "minecraft:pink_wool" },
-    "L": { "doll": "luvdisc" }
+    "L": { "plush": "luvdisc" }
   },
   "result": { "decorative": "luvdisc_cushion" }
 }

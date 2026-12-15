@@ -4,10 +4,10 @@ import java.util.Set;
 
 public class ModSettings {
 
-	public static final String PLUSH_ID = "pokedoll";
+	public static final String PLUSH_ID = "plush";
 	/**
 	 * The fallback doll: used for stacks/blocks with no species, unknown ids and missing models. Its files
-	 * ({@code pokedoll_placeholder*}) are a copy of the substitute doll for now. Excluded from loot by default.
+	 * ({@code plush_placeholder*}) are a copy of the substitute doll for now. Excluded from loot by default.
 	 */
 	public static final String DEFAULT_PLUSH = "placeholder";
 	public static final float GIGANTIC_SCALE = 2.0f;

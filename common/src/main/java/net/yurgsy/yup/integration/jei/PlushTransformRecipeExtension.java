@@ -39,7 +39,7 @@ final class PlushTransformRecipeExtension<R extends CraftingRecipe> implements I
 
 	static PlushTransformRecipeExtension<ThrowablePlushRecipe> throwable(PlushCatalog catalog) {
 		return new PlushTransformRecipeExtension<>(catalog, () -> List.of(new ItemStack(Items.SNOWBALL)),
-				ThrowablePlushes::makeThrowable, "jei.yup.throwable_doll");
+				ThrowablePlushes::makeThrowable, "jei.yup.throwable_plush");
 	}
 
 	@Override

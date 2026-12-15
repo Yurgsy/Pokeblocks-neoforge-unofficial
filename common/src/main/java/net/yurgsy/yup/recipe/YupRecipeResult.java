@@ -30,7 +30,7 @@ import java.util.Set;
  * <pre>
  *   { "item": "minecraft:stick", "count": 2 }              // a vanilla item
  *   { "decorative": "applin_basket", "flags": ["shiny"] }  // a decoration (e.g. basket / cushion)
- *   { "doll": "applin", "flags": ["shiny"] }               // a pokedoll
+ *   { "plush": "applin", "flags": ["shiny"] }               // a pokedoll
  * </pre>
  * {@code flags} and {@code count} are optional ({@code count} defaults to 1).
  */
@@ -80,7 +80,7 @@ public final class YupRecipeResult {
 	public static final Codec<YupRecipeResult> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.STRING.optionalFieldOf("item").forGetter(result -> result.kind == Kind.ITEM ? Optional.of(result.id) : Optional.empty()),
 			Codec.STRING.optionalFieldOf("decorative").forGetter(result -> result.kind == Kind.DECORATIVE ? Optional.of(result.id) : Optional.empty()),
-			Codec.STRING.optionalFieldOf("doll").forGetter(result -> result.kind == Kind.DOLL ? Optional.of(result.id) : Optional.empty()),
+			Codec.STRING.optionalFieldOf("plush").forGetter(result -> result.kind == Kind.DOLL ? Optional.of(result.id) : Optional.empty()),
 			YupIngredient.FLAG_CODEC.listOf().optionalFieldOf("flags", List.of()).forGetter(result -> new ArrayList<>(result.flags)),
 			Codec.INT.optionalFieldOf("count", 1).forGetter(result -> result.count)
 	).apply(instance, YupRecipeResult::fromFields));
@@ -91,7 +91,7 @@ public final class YupRecipeResult {
 		if (item.isPresent()) return new YupRecipeResult(Kind.ITEM, item.get(), flagSet, count);
 		if (decorative.isPresent()) return new YupRecipeResult(Kind.DECORATIVE, decorative.get(), flagSet, count);
 		if (plushId.isPresent()) return new YupRecipeResult(Kind.DOLL, plushId.get(), flagSet, count);
-		throw new IllegalArgumentException("A Pokeblocks recipe result must specify exactly one of: item, decorative, doll");
+		throw new IllegalArgumentException("A YUP recipe result must specify exactly one of: item, decorative, plush");
 	}
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, YupRecipeResult> STREAM_CODEC =

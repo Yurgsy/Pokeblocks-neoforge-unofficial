@@ -8,7 +8,7 @@ import java.util.TreeSet;
  * Canonical string identity of one doll variant inside compendium progress: the species alone for
  * a flagless doll, else {@code "species flag1 flag2"} with the flag tag-names lower-cased and
  * sorted alphabetically (species ids are single tokens, so the space separation is unambiguous —
- * same convention as {@code doll_rarity.json} entries). Bare species keys double as the no-flag
+ * same convention as {@code plush_rarity.json} entries). Bare species keys double as the no-flag
  * variant, which is also how pre-variant-tracking progress entries read after an upgrade.
  * <p>
  * Plain Java (no Minecraft types) so canonicalisation stays unit-testable.

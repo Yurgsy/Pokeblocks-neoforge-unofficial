@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A squeak texture ({@code pokedoll_<name>__[<flags>_]squeak[_<n>]_texture.png}) replaces a doll's
+ * A squeak texture ({@code plush_<name>__[<flags>_]squeak[_<n>]_texture.png}) replaces a doll's
  * regular texture while it is being squeaked, cycling one numbered frame per squeak. It re-skins a
  * variant that already exists, so it must never register as a doll or a flag variant of its own, and
  * it must be matched with the same most-specific-first flag ladder the regular texture uses.
@@ -37,15 +37,15 @@ class SqueakTextureTest {
 
 	@Test
 	void squeakTexturesDoNotRegisterPlushesOrVariants() {
-		Set<String> models = Set.of("pokedoll_squeaktest.geo.json");
+		Set<String> models = Set.of("plush_squeaktest.geo.json");
 		Set<String> textures = Set.of(
-				"pokedoll_squeaktest_texture.png",
-				"pokedoll_squeaktest__squeak_texture.png",
-				"pokedoll_squeaktest__squeak_1_texture.png",
-				"pokedoll_squeaktest__squeak_2.png",
+				"plush_squeaktest_texture.png",
+				"plush_squeaktest__squeak_texture.png",
+				"plush_squeaktest__squeak_1_texture.png",
+				"plush_squeaktest__squeak_2.png",
 				// A squeak texture for a flag combination that has no regular texture must NOT
 				// make that combination valid — it would offer a variant the game can't render.
-				"pokedoll_squeaktest__zenith_squeak_texture.png");
+				"plush_squeaktest__zenith_squeak_texture.png");
 
 		PlushRegistry.registerFromFileNames(models, textures, Set.of(), "unit-test");
 
@@ -76,52 +76,52 @@ class SqueakTextureTest {
 	@Test
 	void numberedFramesResolveInOrderAndStopAtTheFirstGap() {
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
-				TEX + "pokedoll_pikachu__squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__squeak_2_texture.png",
-				TEX + "pokedoll_pikachu__squeak_3_texture.png",
+				TEX + "plush_pikachu__squeak_1_texture.png",
+				TEX + "plush_pikachu__squeak_2_texture.png",
+				TEX + "plush_pikachu__squeak_3_texture.png",
 				// 4 is missing, so 5 is unreachable — the scan stops at the gap.
-				TEX + "pokedoll_pikachu__squeak_5_texture.png"));
+				TEX + "plush_pikachu__squeak_5_texture.png"));
 
 		assertEquals(List.of(
-				TEX + "pokedoll_pikachu__squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__squeak_2_texture.png",
-				TEX + "pokedoll_pikachu__squeak_3_texture.png"), frames);
+				TEX + "plush_pikachu__squeak_1_texture.png",
+				TEX + "plush_pikachu__squeak_2_texture.png",
+				TEX + "plush_pikachu__squeak_3_texture.png"), frames);
 	}
 
 	@Test
 	void numberedFramesWinOverTheUnnumberedFile() {
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
-				TEX + "pokedoll_pikachu__squeak_texture.png",
-				TEX + "pokedoll_pikachu__squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__squeak_2_texture.png"));
+				TEX + "plush_pikachu__squeak_texture.png",
+				TEX + "plush_pikachu__squeak_1_texture.png",
+				TEX + "plush_pikachu__squeak_2_texture.png"));
 
 		assertEquals(List.of(
-				TEX + "pokedoll_pikachu__squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__squeak_2_texture.png"), frames);
+				TEX + "plush_pikachu__squeak_1_texture.png",
+				TEX + "plush_pikachu__squeak_2_texture.png"), frames);
 	}
 
 	@Test
 	void aLoneUnnumberedFileIsUsedForEverySqueak() {
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
-				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
+				pack(TEX + "plush_pikachu__squeak_texture.png"));
 
-		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);
+		assertEquals(List.of(TEX + "plush_pikachu__squeak_texture.png"), frames);
 	}
 
 	@Test
 	void barePngIsAcceptedLikeEveryOtherTexture() {
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
-				pack(TEX + "pokedoll_pikachu__squeak_1.png", TEX + "pokedoll_pikachu__squeak_2.png"));
+				pack(TEX + "plush_pikachu__squeak_1.png", TEX + "plush_pikachu__squeak_2.png"));
 
 		assertEquals(List.of(
-				TEX + "pokedoll_pikachu__squeak_1.png",
-				TEX + "pokedoll_pikachu__squeak_2.png"), frames);
+				TEX + "plush_pikachu__squeak_1.png",
+				TEX + "plush_pikachu__squeak_2.png"), frames);
 	}
 
 	@Test
 	void noSqueakTextureResolvesToNothing() {
 		assertTrue(YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
-				pack(TEX + "pokedoll_pikachu_texture.png")).isEmpty());
+				pack(TEX + "plush_pikachu_texture.png")).isEmpty());
 	}
 
 	// --- Resolution: flag matching -------------------------------------------
@@ -130,32 +130,32 @@ class SqueakTextureTest {
 	void theMostSpecificFlagMatchWins() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.ZENITH);
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
-				TEX + "pokedoll_pikachu__squeak_texture.png",
-				TEX + "pokedoll_pikachu__shiny_squeak_texture.png",
-				TEX + "pokedoll_pikachu__shiny_zenith_squeak_texture.png"));
+				TEX + "plush_pikachu__squeak_texture.png",
+				TEX + "plush_pikachu__shiny_squeak_texture.png",
+				TEX + "plush_pikachu__shiny_zenith_squeak_texture.png"));
 
-		assertEquals(List.of(TEX + "pokedoll_pikachu__shiny_zenith_squeak_texture.png"), frames);
+		assertEquals(List.of(TEX + "plush_pikachu__shiny_zenith_squeak_texture.png"), frames);
 	}
 
 	@Test
 	void flagsAreMatchedInAlphabeticalOrderOnly() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.NOICE);
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("eiscue", flags,
-				pack(TEX + "pokedoll_eiscue__noice_shiny_squeak_texture.png"));
-		assertEquals(List.of(TEX + "pokedoll_eiscue__noice_shiny_squeak_texture.png"), frames);
+				pack(TEX + "plush_eiscue__noice_shiny_squeak_texture.png"));
+		assertEquals(List.of(TEX + "plush_eiscue__noice_shiny_squeak_texture.png"), frames);
 
 		// Out-of-order names are not canonical and are never probed.
 		assertTrue(YupAssetResolver.resolveSqueakFramePaths("eiscue", flags,
-				pack(TEX + "pokedoll_eiscue__shiny_noice_squeak_texture.png")).isEmpty());
+				pack(TEX + "plush_eiscue__shiny_noice_squeak_texture.png")).isEmpty());
 	}
 
 	@Test
 	void oneSharedSqueakTextureServesEveryVariant() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.ZENITH);
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags,
-				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
+				pack(TEX + "plush_pikachu__squeak_texture.png"));
 
-		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);
+		assertEquals(List.of(TEX + "plush_pikachu__squeak_texture.png"), frames);
 	}
 
 	@Test
@@ -164,15 +164,15 @@ class SqueakTextureTest {
 		// be spliced onto the end of it.
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY);
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
-				TEX + "pokedoll_pikachu__shiny_squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__shiny_squeak_2_texture.png",
-				TEX + "pokedoll_pikachu__squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__squeak_2_texture.png",
-				TEX + "pokedoll_pikachu__squeak_3_texture.png"));
+				TEX + "plush_pikachu__shiny_squeak_1_texture.png",
+				TEX + "plush_pikachu__shiny_squeak_2_texture.png",
+				TEX + "plush_pikachu__squeak_1_texture.png",
+				TEX + "plush_pikachu__squeak_2_texture.png",
+				TEX + "plush_pikachu__squeak_3_texture.png"));
 
 		assertEquals(List.of(
-				TEX + "pokedoll_pikachu__shiny_squeak_1_texture.png",
-				TEX + "pokedoll_pikachu__shiny_squeak_2_texture.png"), frames);
+				TEX + "plush_pikachu__shiny_squeak_1_texture.png",
+				TEX + "plush_pikachu__shiny_squeak_2_texture.png"), frames);
 	}
 
 	@Test
@@ -181,8 +181,8 @@ class SqueakTextureTest {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.GIGANTIC);
 		assertFalse(ModelFlag.GIGANTIC.affectsTexture());
 		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags,
-				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
+				pack(TEX + "plush_pikachu__squeak_texture.png"));
 
-		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);
+		assertEquals(List.of(TEX + "plush_pikachu__squeak_texture.png"), frames);
 	}
 }

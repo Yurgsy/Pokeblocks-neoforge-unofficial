@@ -28,20 +28,20 @@ import java.util.zip.ZipOutputStream;
 
 /**
  * Builds the served custom resource pack from admin sub-packs under
- * {@code config/Pokeblocks/resourcepack/} (folders and {@code .zip} files, plus the {@code custom/}
+ * {@code config/yup/resourcepack/} (folders and {@code .zip} files, plus the {@code custom/}
  * folder which is loaded last so it overrides).
  *
  * <p>Two input layouts are accepted inside a sub-pack's {@code assets/} directory:
  * <ul>
  *   <li><b>Typed (preferred):</b> {@code assets/<type>/<kind>/<id>.<ext>} where {@code <type>} is
- *       {@code dolls} or {@code decorations} and {@code <kind>} is {@code models},
- *       {@code textures} or {@code animations}. File names are the bare id (dolls keep their flags,
+ *       {@code plushes} or {@code decorations} and {@code <kind>} is {@code models},
+ *       {@code textures} or {@code animations}. File names are the bare id (plushes keep their flags,
  *       e.g. {@code orange__shiny.png}; the old {@code orange_shiny.png} form is upgraded automatically);
  *       the type folder supplies the internal naming
- *       ({@code dolls/} → {@code pokedoll_<id>}, {@code decorations/} → {@code <id>_decoration}).
- *       A {@code figurines/} folder from older packs is read as {@code dolls/}.</li>
+ *       ({@code plushes/} → {@code plush_<id>}, {@code decorations/} → {@code <id>_decoration}).
+ *       A {@code dolls/} or {@code figurines/} folder from older packs is read as {@code plushes/}.</li>
  *   <li><b>Flat (legacy):</b> {@code assets/<kind>/<fullname>} where the file name already carries the
- *       marker (e.g. {@code pokedoll_orange.geo.json}). Kept for backwards compatibility.</li>
+ *       marker (e.g. {@code plush_orange.geo.json}). Kept for backwards compatibility.</li>
  * </ul>
  * Both are remapped to the proper pack paths {@code assets/yup/<geo|textures|animations>/block/}.
  */
@@ -50,12 +50,12 @@ public class CustomPackBuilder {
 	private static final String PACK_NAME = "yup_custom_pack.zip";
 
 	/** Type sub-folders in the preferred typed layout; each supplies the internal naming marker. */
-	private static final String[] TYPE_FOLDERS = {"dolls", "figurines", "decorations"};
+	private static final String[] TYPE_FOLDERS = {"plushes", "dolls", "figurines", "decorations"};
 	/** Asset-kind sub-folders (used by both the typed and legacy layouts). */
 	private static final String[] KIND_FOLDERS = {"textures", "models", "animations"};
 
 	public static Path findCustomDir(Path gameDir) {
-		Path customDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack").resolve("custom");
+		Path customDir = gameDir.resolve("config").resolve("yup").resolve("resourcepack").resolve("custom");
 
 		if (Files.exists(customDir)) {
 			try (var walk = Files.walk(customDir)) {
@@ -73,7 +73,7 @@ public class CustomPackBuilder {
 	 * Returns null if there are no custom assets.
 	 */
 	public static PackBuildResult scanFiles(Path gameDir) throws IOException {
-		Path resourcePackDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack");
+		Path resourcePackDir = gameDir.resolve("config").resolve("yup").resolve("resourcepack");
 		Path customDir = findCustomDir(gameDir);
 
 		Set<String> modelFileNames = new TreeSet<>();
@@ -111,7 +111,7 @@ public class CustomPackBuilder {
 	 * Applies the internal naming marker for a typed-layout file. {@code type} is one of
 	 * {@link #TYPE_FOLDERS}, {@code kind} one of {@link #KIND_FOLDERS}, {@code bareName} the admin's
 	 * bare file (e.g. {@code orange.geo.json}). Returns the internal file name
-	 * (e.g. {@code pokedoll_orange.geo.json}, {@code custom_decoration_texture.png}), or {@code null}
+	 * (e.g. {@code plush_orange.geo.json}, {@code custom_decoration_texture.png}), or {@code null}
 	 * if the extension does not match the kind.
 	 */
 	private static String markBareName(String type, String kind, String bareName) {
@@ -131,8 +131,8 @@ public class CustomPackBuilder {
 		}
 
 		String marked = switch (type) {
-			// Figurines are plushies now: an old pack's figurines/ folder loads as dolls/.
-			case "dolls", "figurines" -> "pokedoll_" + base;
+			// Older packs: dolls/ (original mod) and figurines/ (figurines are plushies now) load as plushes/.
+			case "plushes", "dolls", "figurines" -> "plush_" + base;
 			case "decorations" -> base + "_decoration";
 			default -> null;
 		};
@@ -216,7 +216,7 @@ public class CustomPackBuilder {
 	}
 
 	public static PackBuildResult buildResourcePack(Path gameDir, boolean includeBuiltinAssets) throws IOException {
-		Path resourcePackDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack");
+		Path resourcePackDir = gameDir.resolve("config").resolve("yup").resolve("resourcepack");
 		Path customDir = findCustomDir(gameDir);
 
 		Map<String, byte[]> zipEntries = new TreeMap<>();
@@ -323,7 +323,7 @@ public class CustomPackBuilder {
             {
               "pack": {
                 "pack_format": 34,
-                "description": "Pokeblocks Custom Dolls"
+                "description": "YUP Custom Plushes"
               }
             }
             """.getBytes());
@@ -386,8 +386,8 @@ public class CustomPackBuilder {
 	 * Maps a file from the simplified structure (assets/<textures,models,animations>/filename)
 	 * to the proper resource pack path (assets/yup/<textures|geo|animations>/block/filename).
 	 *
-	 * Old-style plushie names ({@code pokedoll_x_shiny_texture.png}) are upgraded to the current
-	 * {@code pokedoll_x__shiny_texture.png} scheme here, so packs made for the original mod keep working.
+	 * Old-style plushie names ({@code plush_x_shiny_texture.png}) are upgraded to the current
+	 * {@code plush_x__shiny_texture.png} scheme here, so packs made for the original mod keep working.
 	 *
 	 * @return the remapped path, or null if the file doesn't belong to a recognized folder
 	 */
@@ -601,19 +601,19 @@ public class CustomPackBuilder {
 	}
 
 	/** A cheap fingerprint of the custom-pack inputs (sorted relative path + size + mtime of every file
-	 *  under config/Pokeblocks/resourcepack/, plus whether built-in assets are bundled), so the zip is
+	 *  under config/yup/resourcepack/, plus whether built-in assets are bundled), so the zip is
 	 *  only rebuilt when something actually changed. Built-in assets themselves aren't fingerprinted:
 	 *  they live in the mod jar, which cannot change without a JVM restart — and the in-memory cache
 	 *  this fingerprint guards doesn't survive a restart anyway.
 	 *  Returns "" when the directory does not exist and built-ins are off. */
 	public static String computeInputFingerprint(Path gameDir, boolean includeBuiltinAssets) {
-		Path resourcePackDir = gameDir.resolve("config").resolve("Pokeblocks").resolve("resourcepack");
+		Path resourcePackDir = gameDir.resolve("config").resolve("yup").resolve("resourcepack");
 		if (!Files.exists(resourcePackDir) && !includeBuiltinAssets) return "";
 
 		Set<String> lines = new TreeSet<>();
 		lines.add("include_builtin_assets|" + includeBuiltinAssets);
 		// The served pack embeds the server's effective display overrides; config edits to them
-		// (doll_rarity.json etc.) must re-hash the pack so clients re-download the new values.
+		// (plush_rarity.json etc.) must re-hash the pack so clients re-download the new values.
 		lines.add("server_overrides|" + ServerOverrides.buildJson());
 		try (var walk = Files.exists(resourcePackDir) ? Files.walk(resourcePackDir) : Stream.<Path>empty()) {
 			for (Path p : (Iterable<Path>) walk.filter(Files::isRegularFile)::iterator) {

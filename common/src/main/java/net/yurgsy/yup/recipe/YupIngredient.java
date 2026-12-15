@@ -22,7 +22,7 @@ import java.util.Set;
  * A crafting ingredient that can match either a vanilla item/tag (via {@link Ingredient})
  * or a specific Pokeblocks doll variant.
  * <p>
- * Dolls are not distinct registered items — every doll is the single {@code yup:pokedoll}
+ * Dolls are not distinct registered items — every doll is the single {@code yup:plush}
  * item with its species and variant stored in data components. A plain vanilla ingredient therefore
  * cannot tell an "Applin Doll" apart from a "Shiny Applin Doll". This class adds a {@code doll}
  * matcher that compares the species and the exact flag set stored on the stack.
@@ -31,8 +31,8 @@ import java.util.Set;
  * <pre>
  *   { "item": "minecraft:pink_wool" }      // a specific item
  *   { "tag": "minecraft:planks" }          // any item in a tag
- *   { "doll": "applin" }                   // an Applin doll with no flags
- *   { "doll": "applin", "flags": ["shiny"] } // a Shiny Applin doll
+ *   { "plush": "applin" }                   // an Applin doll with no flags
+ *   { "plush": "applin", "flags": ["shiny"] } // a Shiny Applin doll
  * </pre>
  */
 public final class YupIngredient {
@@ -43,7 +43,7 @@ public final class YupIngredient {
 				ModelFlag flag = ModelFlag.fromTagName(name);
 				return flag != null
 						? DataResult.success(flag)
-						: DataResult.error(() -> "Unknown doll flag '" + name + "'. Valid flags: " + ModelFlag.allTagNames());
+						: DataResult.error(() -> "Unknown plush flag '" + name + "'. Valid flags: " + ModelFlag.allTagNames());
 			},
 			ModelFlag::getTagName
 	);
@@ -99,7 +99,7 @@ public final class YupIngredient {
 	// --- Codecs ---
 
 	private static final Codec<YupIngredient> PLUSH_CODEC = RecordCodecBuilder.create(instance -> instance.group(
-			Codec.STRING.fieldOf("doll").forGetter(ingredient -> ingredient.plushId),
+			Codec.STRING.fieldOf("plush").forGetter(ingredient -> ingredient.plushId),
 			FLAG_CODEC.listOf().optionalFieldOf("flags", List.of()).forGetter(ingredient -> new ArrayList<>(ingredient.plushFlags))
 	).apply(instance, (plush, flags) -> {
 		Set<ModelFlag> set = EnumSet.noneOf(ModelFlag.class);

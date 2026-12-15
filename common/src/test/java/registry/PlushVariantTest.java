@@ -19,7 +19,7 @@ class PlushVariantTest {
 		CompoundTag tag = new CompoundTag();
 		PlushVariant.of("applin", ModelFlag.SHINY, ModelFlag.GIGANTIC).writeTo(tag);
 
-		assertEquals("applin", tag.getString("pokemon"));
+		assertEquals("applin", tag.getString("plush"));
 		assertTrue(tag.getBoolean("shiny"));
 		assertTrue(tag.getBoolean("gigantic"));
 		assertFalse(tag.contains("posed"), "false flags are not written");
@@ -37,7 +37,7 @@ class PlushVariantTest {
 	void readingAFullTagClearsFlagsItDoesNotSet() {
 		// A client update must not leave a removed flag set: absent and false both read as cleared.
 		CompoundTag tag = new CompoundTag();
-		tag.putString("pokemon", "applin");
+		tag.putString("plush", "applin");
 		tag.putBoolean("shiny", false);
 		PlushVariant read = PlushVariant.readFrom(tag);
 		assertEquals(Set.of(), read.flags());
@@ -46,7 +46,7 @@ class PlushVariantTest {
 	@Test
 	void oldSavesThatListFalseFlagsReadTheSame() {
 		CompoundTag tag = new CompoundTag();
-		tag.putString("pokemon", "eiscue");
+		tag.putString("plush", "eiscue");
 		for (ModelFlag flag : ModelFlag.values()) tag.putBoolean(flag.getTagName(), flag == ModelFlag.NOICE);
 		assertEquals(PlushVariant.of("eiscue", ModelFlag.NOICE), PlushVariant.readFrom(tag));
 	}

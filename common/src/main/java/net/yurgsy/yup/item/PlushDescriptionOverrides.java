@@ -14,21 +14,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Optional per-plushie flavor text, loaded from {@code config/Pokeblocks/pokedoll_descriptions.json}.
+ * Optional per-plushie flavor text, loaded from {@code config/yup/plush_descriptions.json}.
  * <p>
  * Mirrors {@link PlushNameOverrides}: the file is a JSON array of {@code "id description text..."} strings,
  * split on the first whitespace so the description may contain spaces. Shown in the tooltip and the compendium.
  */
 public class PlushDescriptionOverrides {
 
-	private static final String OVERRIDES_FILE = "pokedoll_descriptions.json";
+	private static final String OVERRIDES_FILE = "plush_descriptions.json";
 	private static final Gson GSON = new Gson();
 	private static final Map<String, String> overrides = new HashMap<>();
 	private static Path configPath = null;
 
 	/**
 	 * Loads plushie description overrides from the config file.
-	 * Expected location: config/Pokeblocks/pokedoll_descriptions.json
+	 * Expected location: config/yup/plush_descriptions.json
 	 * Format: JSON array of strings, each "id Description text" (the description may contain spaces).
 	 */
 	public static void initialize(Path serverDir) {
@@ -73,7 +73,7 @@ public class PlushDescriptionOverrides {
 				// Split into id + remainder, so descriptions may contain spaces.
 				String[] parts = trimmed.split("\\s+", 2);
 				if (parts.length < 2) {
-					YupLog.LOGGER.error("Invalid pokedoll_descriptions entry (need at least id + description): {}", trimmed);
+					YupLog.LOGGER.error("Invalid plush_descriptions entry (need at least id + description): {}", trimmed);
 					continue;
 				}
 

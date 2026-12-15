@@ -12,7 +12,7 @@ import java.util.Properties;
 
 /**
  * Client-only settings: things one player decides for their own machine, unlike {@code YupConfig},
- * which the server owns and syncs. Lives in {@code config/Pokeblocks/client.properties}, is created with
+ * which the server owns and syncs. Lives in {@code config/yup/client.properties}, is created with
  * defaults on first run and re-read on every resource reload (F3+T), so a change takes effect without a
  * restart.
  */
@@ -21,7 +21,7 @@ public final class YupClientConfig {
 	private YupClientConfig() {}
 
 	private static final String FILE_NAME = "client.properties";
-	private static final String KEY_CHUNK_MESH_PLUSHES = "chunk_mesh_dolls";
+	private static final String KEY_CHUNK_MESH_PLUSHES = "chunk_mesh_plushes";
 
 	private static volatile boolean chunkMeshPlushes = true;
 
@@ -41,7 +41,7 @@ public final class YupClientConfig {
 
 	/** (Re)reads the file, writing the defaults first if it doesn't exist. Never throws. */
 	public static void reload() {
-		Path path = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("Pokeblocks").resolve(FILE_NAME);
+		Path path = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("yup").resolve(FILE_NAME);
 		Properties properties = new Properties();
 		try {
 			if (Files.exists(path)) {
@@ -52,9 +52,9 @@ public final class YupClientConfig {
 				Files.createDirectories(path.getParent());
 				properties.setProperty(KEY_CHUNK_MESH_PLUSHES, "true");
 				try (OutputStream out = Files.newOutputStream(path)) {
-					properties.store(out, "Pokeblocks client-side settings (this machine only; re-read on F3+T).\n"
-							+ KEY_CHUNK_MESH_PLUSHES + ": bake still dolls into the chunk mesh instead of rendering each one\n"
-							+ "every frame. Set to false to force the old per-doll renderer for every doll.");
+					properties.store(out, "YUP client-side settings (this machine only; re-read on F3+T).\n"
+							+ KEY_CHUNK_MESH_PLUSHES + ": bake still plushes into the chunk mesh instead of rendering each one\n"
+							+ "every frame. Set to false to force the old per-plush renderer for every plush.");
 				}
 			}
 		} catch (IOException e) {

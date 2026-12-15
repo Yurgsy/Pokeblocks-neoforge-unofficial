@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * How {@link ConfigSync} reconciles the mod's bundled default config/override files with the
- * admin's files in {@code config/Pokeblocks/} when the mod updates. Selected by the top-level
+ * admin's files in {@code config/yup/} when the mod updates. Selected by the top-level
  * {@code auto_update_configs} setting in {@code config.toml}.
  */
 public enum ConfigUpdateMode {

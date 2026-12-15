@@ -33,8 +33,8 @@ versionRange = "${geckolib_version_range}"
 ordering = "NONE"
 side = "BOTH"
 
-# Optional: when Curios is present, pokedolls become equippable in a Curios "head" accessory slot.
-# Absent → the mod runs unchanged and dolls still wear in the vanilla helmet slot.
+# Optional: when Curios is present, plushes become equippable in a Curios "head" accessory slot.
+# Absent → the mod runs unchanged and plushes still wear in the vanilla helmet slot.
 [[dependencies.${mod_id}]]
 modId = "curios"
 type = "optional"
@@ -42,8 +42,8 @@ versionRange = "[9.5,)"
 ordering = "AFTER"
 side = "BOTH"
 
-# Optional: when JEI is present, the Pokeblocks JEI plugin (found by @JeiPlugin annotation scanning) lists
-# every doll variant and renders the mod's custom crafting recipes. Absent → nothing changes.
+# Optional: when JEI is present, the YUP JEI plugin (found by @JeiPlugin annotation scanning) lists
+# every plush variant and renders the mod's custom crafting recipes. Absent → nothing changes.
 [[dependencies.${mod_id}]]
 modId = "jei"
 type = "optional"

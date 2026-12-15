@@ -23,7 +23,7 @@ import java.util.function.ToIntFunction;
 import java.util.stream.Collectors;
 
 /**
- * The selection logic behind the {@code yup:random_doll} loot function, kept apart from the
+ * The selection logic behind the {@code yup:random_plush} loot function, kept apart from the
  * {@code LootItemFunction} wrapper so it can be unit-tested without a bootstrapped item registry.
  *
  * <h2>Filter semantics</h2>
@@ -50,7 +50,7 @@ public final class PlushLootRolls {
 				for (PlushRarity rarity : PlushRarity.values()) {
 					if (rarity.name().equalsIgnoreCase(name)) return DataResult.success(rarity);
 				}
-				return DataResult.error(() -> "Unknown doll rarity '" + name + "'. Valid rarities: "
+				return DataResult.error(() -> "Unknown plush rarity '" + name + "'. Valid rarities: "
 						+ Arrays.stream(PlushRarity.values()).map(r -> r.name().toLowerCase(Locale.ROOT)).collect(Collectors.joining(", ")));
 			},
 			rarity -> rarity.name().toLowerCase(Locale.ROOT));

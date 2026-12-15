@@ -27,7 +27,7 @@ import java.util.Set;
 public record PlushVariant(String id, Set<ModelFlag> flags) {
 
 	/** NBT key of the id (historical name). */
-	public static final String KEY_ID = "pokemon";
+	public static final String KEY_ID = "plush";
 
 	/** The fallback plushie with no flags. */
 	public static final PlushVariant DEFAULT = new PlushVariant(null, Set.of());

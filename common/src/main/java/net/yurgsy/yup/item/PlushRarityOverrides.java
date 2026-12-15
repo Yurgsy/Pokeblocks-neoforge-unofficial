@@ -17,11 +17,11 @@ public class PlushRarityOverrides {
     private static final Gson GSON = new Gson();
 
     /**
-     * Copies the default doll_rarity.json from assets to config if it doesn't exist,
+     * Copies the default plush_rarity.json from assets to config if it doesn't exist,
      * then loads from config. Call during server startup.
      */
     public static void initialize(Path serverDir) {
-        configPath = YupConfigFiles.ensureExtracted(serverDir, "doll_rarity.json");
+        configPath = YupConfigFiles.ensureExtracted(serverDir, "plush_rarity.json");
         reload();
     }
 
@@ -31,9 +31,9 @@ public class PlushRarityOverrides {
     public static void reload() {
         overrides.clear();
 
-        String content = YupConfigFiles.readConfigContent(configPath, "doll_rarity.json");
+        String content = YupConfigFiles.readConfigContent(configPath, "plush_rarity.json");
         if (content == null) {
-            YupLog.LOGGER.info("No doll_rarity.json found, skipping rarity overrides");
+            YupLog.LOGGER.info("No plush_rarity.json found, skipping rarity overrides");
         } else {
             applyContent(content);
             YupLog.LOGGER.info("Loaded {} rarity override(s)", overrides.size());
@@ -41,12 +41,12 @@ public class PlushRarityOverrides {
 
         // Resource packs may contribute override entries; later packs win by key.
         List<String> packOverrides = YupConfigFiles.collectPackOverrides(
-                configPath == null ? null : configPath.getParent(), "doll_rarity.json");
+                configPath == null ? null : configPath.getParent(), "plush_rarity.json");
         for (String override : packOverrides) {
             applyContent(override);
         }
         if (!packOverrides.isEmpty()) {
-            YupLog.LOGGER.debug("Applied {} pack override(s) for {}", packOverrides.size(), "doll_rarity.json");
+            YupLog.LOGGER.debug("Applied {} pack override(s) for {}", packOverrides.size(), "plush_rarity.json");
         }
     }
 
@@ -61,7 +61,7 @@ public class PlushRarityOverrides {
 
                 String[] parts = trimmed.split("\\s+");
                 if (parts.length < 2) {
-                    YupLog.LOGGER.error("Invalid doll_rarity entry (need at least pokemon + rarity): {}", trimmed);
+                    YupLog.LOGGER.error("Invalid plush_rarity entry (need at least id + rarity): {}", trimmed);
                     continue;
                 }
 
@@ -72,7 +72,7 @@ public class PlushRarityOverrides {
                 try {
                     rarity = PlushRarity.valueOf(rarityStr);
                 } catch (IllegalArgumentException e) {
-                    YupLog.LOGGER.error("Invalid rarity '{}' in doll_rarity entry: {}", parts[parts.length - 1], trimmed);
+                    YupLog.LOGGER.error("Invalid rarity '{}' in plush_rarity entry: {}", parts[parts.length - 1], trimmed);
                     continue;
                 }
 
@@ -83,7 +83,7 @@ public class PlushRarityOverrides {
                 overrides.put(key, rarity);
             }
         } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to load doll_rarity.json", e);
+            YupLog.LOGGER.error("Failed to load plush_rarity.json", e);
         }
     }
 

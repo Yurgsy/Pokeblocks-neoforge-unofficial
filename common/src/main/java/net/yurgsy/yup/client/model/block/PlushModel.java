@@ -18,7 +18,7 @@ public class PlushModel extends DefaultedBlockGeoModel<PlushBlockEntity> {
 	public PlushModel() {
 		super(ResourceLocation.fromNamespaceAndPath(
 				Yup.MOD_ID,
-				"pokedoll_" + ModSettings.DEFAULT_PLUSH
+				"plush_" + ModSettings.DEFAULT_PLUSH
 		));
 	}
 
@@ -40,7 +40,7 @@ public class PlushModel extends DefaultedBlockGeoModel<PlushBlockEntity> {
 			return super.getBakedModel(location);
 		} catch (RuntimeException e) {
 			return super.getBakedModel(YupAssetResolver.loc(
-					"geo/block/pokedoll_" + ModSettings.DEFAULT_PLUSH + ".geo.json"));
+					"geo/block/plush_" + ModSettings.DEFAULT_PLUSH + ".geo.json"));
 		}
 	}
 

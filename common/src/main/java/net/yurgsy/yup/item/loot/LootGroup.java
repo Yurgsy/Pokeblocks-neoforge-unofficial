@@ -46,7 +46,7 @@ public record LootGroup(String name,
 
 	/**
 	 * Returns true if the given doll variant is assigned to this group. Mirrors the
-	 * matching semantics of {@code excluded_dolls}: a bare pokemon name matches every
+	 * matching semantics of {@code excluded_plushes}: a bare pokemon name matches every
 	 * variant, a keyed entry matches only that exact flag combination.
 	 */
 	public boolean containsPlush(String plush, Set<ModelFlag> flags) {

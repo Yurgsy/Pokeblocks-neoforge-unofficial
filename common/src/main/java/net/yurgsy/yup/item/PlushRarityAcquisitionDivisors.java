@@ -77,7 +77,7 @@ public class PlushRarityAcquisitionDivisors {
                 String[] parts = trimmed.split("\\s+");
                 if (parts.length < 2) {
                     YupLog.LOGGER.error("Invalid rarity_acquisition_divisors entry "
-                            + "(need at least pokemon + divisor): {}", trimmed);
+                            + "(need at least id + divisor): {}", trimmed);
                     continue;
                 }
 

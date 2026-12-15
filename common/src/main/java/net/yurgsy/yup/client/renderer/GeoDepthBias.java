@@ -62,13 +62,13 @@ public final class GeoDepthBias {
      * Eye-space depth nudge (in blocks) per depth rank. Big enough to clear depth-buffer precision at
      * the range these models are viewed (the Blastoise shell flickers out to ~6 blocks), small enough
      * that the perspective shift it induces on a biased cube is sub-pixel. Ranks are tiny (0–2), so the
-     * total nudge stays negligible. Tunable with {@code -Dpokeblocks.zfightbias=<blocks>}.
+     * total nudge stays negligible. Tunable with {@code -Dyup.zfightbias=<blocks>}.
      */
-    static final float EPSILON = readFloat("pokeblocks.zfightbias", 0.002f);
+    static final float EPSILON = readFloat("yup.zfightbias", 0.002f);
 
-    /** {@code -Dpokeblocks.zfightfix=false} disables the render-time fix entirely. */
+    /** {@code -Dyup.zfightfix=false} disables the render-time fix entirely. */
     private static final boolean ENABLED =
-            !"false".equalsIgnoreCase(System.getProperty("pokeblocks.zfightfix", "true"));
+            !"false".equalsIgnoreCase(System.getProperty("yup.zfightfix", "true"));
 
     /** Faces within this many blocks are treated as coplanar. (0.02 model units / 16.) */
     private static final double EPS_PLANE = 0.02 / 16.0;
