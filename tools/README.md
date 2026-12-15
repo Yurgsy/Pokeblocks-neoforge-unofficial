@@ -1,9 +1,9 @@
-# Pokeblocks Dev Tools
+# YUP Dev Tools
 
 ## `doll_uploader.py` — batch asset uploader
 
-Drop in a received zip of new plushies (dolls) and this tool sorts the assets into the correct
-source directories under their current file names, edits `doll_rarity.json` for them, and
+Drop in a received zip of new plushes and this tool sorts the assets into the correct
+source directories under their current file names, edits `plush_rarity.json` for them, and
 prepares a PR (or stages files for a manual upload).
 
 ### Input layout
@@ -65,25 +65,25 @@ python tools/doll_uploader.py batch.zip --pr-mode gh       # override config for
 ```
 
 It will:
-1. Classify every model/texture/animation as a plushie asset (anything else is reported as
+1. Classify every model/texture/animation as a plush asset (anything else is reported as
    unrecognized — e.g. decorative blocks that need Java changes). Old `*_figurine.*` files are
-   reported too: figurines are plushies now, so rename them to the `plush_<id>` scheme first.
-2. Validate each doll has a base model + texture (in the batch or already in the repo). When a
+   reported too: figurines are plushes now, so rename them to the `plush_<id>` scheme first.
+2. Validate each plush has a base model + texture (in the batch or already in the repo). When a
    set of variant files has **no flagless base** (e.g. `sinistea` ships only `__antique` and
-   `__phony`), it **asks** whether to register them as one base doll with flag variants (the
+   `__phony`), it **asks** whether to register them as one base plush with flag variants (the
    usual answer, when each variant has its own model) or to skip and handle it manually.
-3. **Prompt** for the rarity of each new doll and each non-auto variant. Shiny and gigantic
+3. **Prompt** for the rarity of each new plush and each non-auto variant. Shiny and gigantic
    variants are skipped — they resolve automatically and need no entry.
    Squeak textures and `state_N` files are skipped too — they never form a variant of their own.
-4. Print a full plan; on confirmation, copy files and append entries to `doll_rarity.json`.
+4. Print a full plan; on confirmation, copy files and append entries to `plush_rarity.json`.
 5. Run the configured PR step.
 
 ### Squeak textures
 
-`plush_<id>__[<flags>_]squeak[_<n>][_texture].png` is a **squeak texture** — the skin a doll
+`plush_<id>__[<flags>_]squeak[_<n>][_texture].png` is a **squeak texture** — the skin a plush
 wears for the moment it is squeaked, with numbered files cycling one frame per squeak. The
 uploader places them like any other texture and lists them under *Squeak textures* in the plan,
-but it never derives a doll, a variant or a rarity entry from one: a squeak texture only re-skins
+but it never derives a plush, a variant or a rarity entry from one: a squeak texture only re-skins
 a variant that already exists.
 
 The marker always comes **after** the flags (`plush_bellibolt__shiny_squeak_1_texture.png`).
@@ -125,7 +125,7 @@ CLI flags `--pr-mode` and `--branch` override the config for a single run.
 
 ### Maintenance
 
-The flag table is **read live at startup** from `common/.../pokemon/ModelFlag.java`, so adding a
+The flag table is **read live at startup** from `common/.../plush/ModelFlag.java`, so adding a
 flag to that enum is picked up automatically — no edit to the tool needed. A flag with a model
 suffix counts as a shape flag (it appears in geo/animation names). The startup line and
 `--self-test` print which source was used (`ModelFlag.java` vs the baked-in fallback that kicks
@@ -135,12 +135,13 @@ The name parsing mirrors `PlushNames.parse` (current names) and
 `PlushNames.legacyToCanonicalBody` (old names). **If you change that logic in Java**, update the
 tool to match and run `python tools/doll_uploader.py --self-test`.
 
-## `migrate_plush_names.py` — rename old-style plushie files
+## `migrate_plush_names.py` — rename old-style plush files
 
-Renames plushie asset files from the old naming scheme to the current one
-(`plush_eiscue_noice_shiny_texture.png` → `plush_eiscue__noice_shiny_texture.png`). Folders
-are scanned recursively; files already using the new scheme are left alone. Double underscores
-are stripped from ids (`__morph` → `morph`). It mirrors `PlushNames.upgradeLegacyFileName`.
+Renames plush asset files from the old naming scheme to the current one
+(`pokedoll_eiscue_noice_shiny_texture.png` → `plush_eiscue__noice_shiny_texture.png`). The
+older prefixes `pokedoll_`, `yupplush_` and `yup_` become `plush_`. Folders are scanned
+recursively; files already using the new scheme are left alone. Double underscores are stripped
+from ids (`__morph` → `morph`). It mirrors `PlushNames.upgradeLegacyFileName`.
 
 ```bash
 python tools/migrate_plush_names.py <folder> [<folder> ...]           # dry run: print the renames
@@ -150,6 +151,17 @@ python tools/migrate_plush_names.py <folder> [<folder> ...] --apply   # rename t
 It refuses to rename anything if two files would map to the same name or a target already
 exists. The mod also upgrades old names in server packs on its own; this tool is for renaming the
 files themselves.
+
+## `bump_version.py` — set the release version
+
+Sets `version=` in `gradle.properties` and turns the `## [Unreleased]` section of `CHANGELOG.md`
+into the new release. See [docs/RELEASING.md](../docs/RELEASING.md) for the release steps.
+
+```bash
+python tools/bump_version.py patch|minor|major   # bump the current version
+python tools/bump_version.py 0.1.0               # set an exact version
+python tools/bump_version.py patch --dry-run     # print the changes, write nothing
+```
 
 ## Archived tools
 

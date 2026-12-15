@@ -55,7 +55,7 @@ mc-test-report/
 
 # personal tools
 auxiliary_tools/
-.claude
+docs/
 graphify-out
 
 # Local add-ons (see gradle/addons.gradle): each one is its own repository

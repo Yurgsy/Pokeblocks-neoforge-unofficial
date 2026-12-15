@@ -14,7 +14,11 @@ Developer test tools, removed from the production jar.
 - `java/client/compat/RenderProbe.java`: render-call counters the benchmark read.
 - `tools/`: the two Python scripts that drove them.
 
-To restore: move the Java files back under `common/src/main/java/dev/mrshawn/pokeblocks/` (same
+Archived code still uses the original names (`dev.mrshawn.pokeblocks`, `Pokeblocks*`, `Pokedoll*`,
+`Doll*`, `pokeblocks:` ids). Restoring any of it means applying the step-4 rename first (see
+`docs/FORK_CLEANUP.md`): package `net.yurgsy.yup`, `Yup*`/`Plush*` classes, `yup:` ids.
+
+To restore: move the Java files back under `common/src/main/java/net/yurgsy/yup/` (same
 subpaths), call `DollWallBenchmark.tick(mc)` and `ItemCenteringCheck.tick(mc)` from `ClientTickMixin`,
 and add the `RenderProbe` counters back to the block and item renderers (see git history).
 
@@ -77,6 +81,15 @@ The pose library itself stayed in the mod and is still unit-tested: `block/Figur
   (see `docs/AI_ASSET_REPLACEMENT.md`). It was written to run from `tools/`; check its output paths
   before running it from here.
 
+## `docs/`
+
+Documents about the original Pokeblocks mod, kept for reference. They use the old names and paths
+and describe features that were removed.
+
+- `CHANGELOG-pokeblocks.md`: the original mod's changelog (2.0.0). YUP's is `CHANGELOG.md`.
+- `PROJECT_REVIEW.md`, `UPDATE_ASSUMPTIONS.md`, `GECKOLIB_TO_VANILLA_REPORT.md`,
+  `UPCOMING_UPDATE_TODO.md`: reviews and plans written for the original mod's 2.0.0 update.
+
 ## `compendium/`
 
 The crafting recipes for the two compendium books, removed while the compendium is disabled (its
@@ -84,6 +97,6 @@ art is AI-generated). The items, screens and progress tracking are still in the 
 flagged `IncompleteFeatureItem`, so they only show in the creative tab with
 `[creative] show_incomplete_items = true`.
 
-To restore: move `recipe/*.json` back to `common/src/main/resources/data/pokeblocks/recipe/`, drop
+To restore: move `recipe/*.json` back to `common/src/main/resources/data/yup/recipe/`, drop
 `implements IncompleteFeatureItem` and the incomplete tooltip line from `CompendiumItem` and
 `FigurineCompendiumItem`.

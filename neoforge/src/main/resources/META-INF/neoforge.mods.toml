@@ -10,6 +10,7 @@ modId = "${mod_id}"
 version = "${version}"
 displayName = "${mod_name}"
 authors = "${mod_author}"
+credits = "${mod_original_author}. Contributors: ${mod_contributors}. Model artists: ${mod_artists}."
 description = '''${description}'''
 
 [[dependencies.${mod_id}]]

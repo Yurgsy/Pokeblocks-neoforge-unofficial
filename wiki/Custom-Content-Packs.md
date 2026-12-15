@@ -1,8 +1,8 @@
 # Custom Content & Admin Override Packs
 
-This page is for **server admins** and **pack makers** who want to add their own dolls
-and decorations to Pokeblocks, or override the rarity/name/description settings of
-existing content — all without touching the mod jar.
+This page is for **server admins** and **pack makers** who want to add their own plushes
+and decorations to YUP, or override the rarity/name/description settings of
+existing content, all without touching the mod jar.
 
 Everything here is server-side. The admin drops sub-packs into a config folder, runs one
 command, and the mod merges them into a single resource pack that is served to connected
@@ -18,7 +18,7 @@ See also: [Configuration](Configuration) · [Resource Packs](Resource-Packs) · 
 All custom content and override packs live as **sub-packs** under:
 
 ```
-<serverDir>/config/Pokeblocks/resourcepack/
+<serverDir>/config/yup/resourcepack/
 ```
 
 Everything directly under that folder is treated as a sub-pack:
@@ -29,23 +29,23 @@ Everything directly under that folder is treated as a sub-pack:
   other sub-pack.
 
 ```
-config/Pokeblocks/resourcepack/
+config/yup/resourcepack/
   mypack/           <- a folder sub-pack
   another_pack.zip  <- a zip sub-pack
   custom/           <- always wins over the rest
 ```
 
-When you run `/pokeblocks resourcepack rebuild`, the mod scans this folder, merges all
-sub-packs, and writes the served pack `pokeblocks_custom_pack.zip` into the server game
+When you run `/yup resourcepack rebuild`, the mod scans this folder, merges all
+sub-packs, and writes the served pack `yup_custom_pack.zip` into the server game
 directory. The served zip gets a generated `pack.mcmeta` (`pack_format` 34,
-description "Pokeblocks Custom Dolls") and, if `custom/pack.png` exists, that file as the
+description "YUP Custom Plushes") and, if `custom/pack.png` exists, that file as the
 pack icon.
 
 > [!NOTE]
 > The built pack is **cached** and only rebuilt when the input files change (the mod
-> fingerprints every file under `config/Pokeblocks/resourcepack/` by relative
+> fingerprints every file under `config/yup/resourcepack/` by relative
 > path + size + mtime). After editing or adding packs, run
-> `/pokeblocks resourcepack rebuild` (or have players rejoin) to pick up the changes.
+> `/yup resourcepack rebuild` (or have players rejoin) to pick up the changes.
 
 ---
 
@@ -59,13 +59,13 @@ Asset files go under the sub-pack's `assets/` directory. Two layouts are accepte
 assets/<type>/<kind>/<bare-id>.<ext>
 ```
 
-- `type` = `dolls` | `decorations` (an old `figurines/` folder is read as `dolls/`)
+- `type` = `plushes` | `decorations` (old `dolls/` and `figurines/` folders are read as `plushes/`)
 - `kind` = `models` | `textures` | `animations`
-- the file name is the **bare id** (for dolls, plus any flags and marker, see
-  [Doll file names](#doll-file-names)); the `type` folder supplies the internal naming marker
+- the file name is the **bare id** (for plushes, plus any flags and marker, see
+  [Plush file names](#plush-file-names)); the `type` folder supplies the internal naming marker
   on build.
 
-Per-kind extensions are enforced — a file whose extension doesn't match its `kind` folder
+Per-kind extensions are enforced. A file whose extension doesn't match its `kind` folder
 is **ignored**:
 
 | kind         | required extension   |
@@ -77,24 +77,24 @@ is **ignored**:
 Example pack tree:
 
 ```
-config/Pokeblocks/resourcepack/mypack/
+config/yup/resourcepack/mypack/
   assets/
-    dolls/
-      models/      exampledoll.geo.json         -> pokedoll_exampledoll.geo.json
-      textures/    exampledoll.png              -> pokedoll_exampledoll_texture.png
-                   exampledoll__shiny.png       -> pokedoll_exampledoll__shiny_texture.png
-      animations/  exampledoll.animation.json   -> pokedoll_exampledoll.animation.json
+    plushes/
+      models/      exampleplush.geo.json         -> plush_exampleplush.geo.json
+      textures/    exampleplush.png              -> plush_exampleplush_texture.png
+                   exampleplush__shiny.png       -> plush_exampleplush__shiny_texture.png
+      animations/  exampleplush.animation.json   -> plush_exampleplush.animation.json
     decorations/
       models/      exampledeco.geo.json         -> exampledeco_decoration.geo.json
       textures/    exampledeco.png              -> exampledeco_decoration_texture.png
       animations/  exampledeco.animation.json   -> exampledeco_decoration.animation.json (optional)
-  pokeblocks/
+  yup/
     config/
-      doll_rarity.json
+      plush_rarity.json
       ignored_rarity_flags.json
       rarity_acquisition_divisors.json
-      pokedoll_names.json
-      pokedoll_descriptions.json
+      plush_names.json
+      plush_descriptions.json
       rarity_weights.json
 ```
 
@@ -104,25 +104,25 @@ The `type` folder supplies the naming marker:
 
 | type            | marker applied to bare id  |
 |-----------------|----------------------------|
-| `dolls/`        | `pokedoll_<id>`            |
+| `plushes/`      | `plush_<id>`               |
 | `decorations/`  | `<id>_decoration`          |
 
 Textures additionally get a `_texture` suffix on the marked name:
 
 ```
-dolls/textures/exampledoll.png        -> pokedoll_exampledoll_texture.png
+plushes/textures/exampleplush.png     -> plush_exampleplush_texture.png
 decorations/textures/exampledeco.png  -> exampledeco_decoration_texture.png
 ```
 
-A texture bare name tolerates an already-present `_texture` suffix — both `orange.png` and
+A texture bare name tolerates an already-present `_texture` suffix: both `orange.png` and
 `orange_texture.png` resolve to the same internal name.
 
-#### Doll file names
+#### Plush file names
 
-The full internal name of a doll (plushie) asset is:
+The full internal name of a plush asset is:
 
 ```
-pokedoll_<id>[__<flags>][_<marker>]
+plush_<id>[__<flags>][_<marker>]
 ```
 
 - A **double underscore** separates the id from its flags. Ids may contain single underscores
@@ -137,59 +137,61 @@ pokedoll_<id>[__<flags>][_<marker>]
 - An optional **marker** comes last: `squeak` / `squeak_N` for squeak textures (see below), or
   `state_N`, reserved for interactable states (not used yet).
 
-In the typed layout you write the same name without the `pokedoll_` prefix and `_texture` suffix:
+In the typed layout you write the same name without the `plush_` prefix and `_texture` suffix:
 
 ```
-dolls/models/snorunt__animated_family.geo.json   -> pokedoll_snorunt__animated_family.geo.json
-dolls/textures/snorunt__animated_family_shiny.png
-                                                 -> pokedoll_snorunt__animated_family_shiny_texture.png
-dolls/textures/eiscue__noice_shiny.png           -> pokedoll_eiscue__noice_shiny_texture.png
-dolls/textures/bellibolt__shiny_squeak_1.png     -> pokedoll_bellibolt__shiny_squeak_1_texture.png
+plushes/models/snorunt__animated_family.geo.json   -> plush_snorunt__animated_family.geo.json
+plushes/textures/snorunt__animated_family_shiny.png
+                                                   -> plush_snorunt__animated_family_shiny_texture.png
+plushes/textures/eiscue__noice_shiny.png           -> plush_eiscue__noice_shiny_texture.png
+plushes/textures/bellibolt__shiny_squeak_1.png     -> plush_bellibolt__shiny_squeak_1_texture.png
 ```
 
-When a doll has no texture for its exact flag combination, it falls back to a texture with fewer
+When a plush has no texture for its exact flag combination, it falls back to a texture with fewer
 flags, keeping shape flags in preference to `shiny`.
 
 > [!NOTE]
-> **Old names still work.** Files using the old single-underscore form (`exampledoll_shiny.png`,
-> `pokedoll_x_shiny_texture.png`, flags in any order) are accepted and upgraded to the current
-> names automatically when the server builds the pack. To rename the files on disk, run
+> **Old names still work in server packs.** Files using the old single-underscore form
+> (`exampleplush_shiny.png`, `pokedoll_x_shiny_texture.png`, flags in any order) and the
+> `pokedoll_`, `yupplush_` or `yup_` prefixes are accepted and upgraded to the current `plush_`
+> names automatically when the server builds the pack. Client-only resource packs get no such
+> upgrade and must use the `plush_` names. To rename the files on disk, run
 > `tools/migrate_plush_names.py <folder>` from the mod repository: it prints the planned renames
 > (dry run) by default, and renames the files when you add `--apply`.
 
 #### Squeak textures
 
-A doll can ship an optional **squeak texture** that replaces its regular one for the moment the
-doll is squeaked (right-clicked). The marker is `squeak`, and it goes **after** any flags, so it
+A plush can ship an optional **squeak texture** that replaces its regular one for the moment the
+plush is squeaked (right-clicked). The marker is `squeak`, and it goes **after** any flags, so it
 attaches to one specific variant. With no flags, it still follows the double underscore:
 
 ```
-dolls/textures/orange__squeak.png        -> pokedoll_orange__squeak_texture.png
-dolls/textures/orange__shiny_squeak.png  -> pokedoll_orange__shiny_squeak_texture.png
+plushes/textures/orange__squeak.png        -> plush_orange__squeak_texture.png
+plushes/textures/orange__shiny_squeak.png  -> plush_orange__shiny_squeak_texture.png
 ```
 
 Add a number to supply several and they are shown **in order, one per squeak**, looping back to
 the first after the last:
 
 ```
-dolls/textures/orange__squeak_1.png  <- shown on the 1st squeak
-dolls/textures/orange__squeak_2.png  <- 2nd
-dolls/textures/orange__squeak_3.png  <- 3rd, then back to squeak_1
+plushes/textures/orange__squeak_1.png  <- shown on the 1st squeak
+plushes/textures/orange__squeak_2.png  <- 2nd
+plushes/textures/orange__squeak_3.png  <- 3rd, then back to squeak_1
 ```
 
 Notes:
 
-- Numbers must run from `1` upwards with no gaps — the game stops looking at the first missing
+- Numbers must run from `1` upwards with no gaps. The game stops looking at the first missing
   number, so `squeak_1` + `squeak_3` gives you a one-frame sequence.
 - If numbered files exist, an unnumbered `squeak` file for the same variant is ignored.
 - Squeak textures are matched with the same flag rules as regular textures: the most specific
-  match wins, and a doll falls back to a less specific one. So a single `orange__squeak.png`
+  match wins, and a plush falls back to a less specific one. So a single `orange__squeak.png`
   covers *every* variant of `orange`, while `orange__shiny_squeak.png` overrides it for the
   shiny one only. Frames are never mixed between variants.
-- A squeak texture is a re-skin of a variant that must already exist. It never creates a doll,
-  a variant or a rarity entry of its own — a `_squeak` file for a flag combination that has no
-  regular texture simply does nothing.
-- Every doll keeps working without one; dolls with no squeak texture just squish as before.
+- A squeak texture is a re-skin of a variant that must already exist. It never creates a plush,
+  a variant or a rarity entry of its own. A `_squeak` file for a flag combination that has no
+  regular texture does nothing.
+- Every plush keeps working without one; plushes with no squeak texture just squish as before.
 
 ### Flat / legacy layout (fallback)
 
@@ -197,25 +199,25 @@ Notes:
 assets/<kind>/<full_name>
 ```
 
-Here the file name already carries the `pokedoll_` / `_decoration` marker;
+Here the file name already carries the `plush_` / `_decoration` marker;
 there is no `type` folder.
 
 ```
 assets/
-  models/      pokedoll_orange.geo.json
-  textures/    pokedoll_orange_texture.png
-               pokedoll_orange__shiny_texture.png
+  models/      plush_orange.geo.json
+  textures/    plush_orange_texture.png
+               plush_orange__shiny_texture.png
                exampledeco_decoration_texture.png
-  animations/  pokedoll_orange.animation.json
+  animations/  plush_orange.animation.json
 ```
 
 Both layouts are remapped to the same final pack paths:
 
-| kind       | final pack path                              |
-|------------|----------------------------------------------|
-| textures   | `assets/pokeblocks/textures/block/<name>`    |
-| models     | `assets/pokeblocks/geo/block/<name>`         |
-| animations | `assets/pokeblocks/animations/block/<name>`  |
+| kind       | final pack path                       |
+|------------|---------------------------------------|
+| textures   | `assets/yup/textures/block/<name>`    |
+| models     | `assets/yup/geo/block/<name>`         |
+| animations | `assets/yup/animations/block/<name>`  |
 
 > [!NOTE]
 > Inside a `.zip` sub-pack, entry paths are split on `/`: a 4-part path is read as the
@@ -227,19 +229,19 @@ Both layouts are remapped to the same final pack paths:
 
 ## Adding a brand-new decoration
 
-Decorations are **fully data-driven** — there is no registration list. Drop the asset files
+Decorations are **fully data-driven**: there is no registration list. Drop the asset files
 and the decoration is discovered by filename scan. All decorations share one generic
 block/item (`CustomDecorationBlock` / `CustomDecorationItem`); the specific decoration is a
 string id stored on the block entity and resolved by id at render time. The block has
 `FACING` + `WATERLOGGED` states, a wool break sound, and 0.4 hardness. Its hitbox is a
 **single box derived automatically from the decoration's `.geo.json`** (rotated to the placed
-facing, sized so it never sticks out past the rendered model on any axis; see `DollShapes`),
+facing, sized so it never sticks out past the rendered model on any axis; see `PlushShapes`),
 falling back to a centered `Block.box(4,0,4,12,12,12)` when the model can't be resolved.
 
 > [!NOTE]
-> The same applies to pokedolls — and if a doll ships an `animation.json` whose
+> The same applies to plushes. If a plush ships an `animation.json` whose
 > `animation.idle` is a **static pose** (constant bone rotations/positions/scales, the way most
-> bundled dolls sit, crouch or tuck their limbs), that pose is baked into the hitbox too, so the
+> bundled plushes sit, crouch or tuck their limbs), that pose is baked into the hitbox too, so the
 > box matches the posed silhouette rather than the model's authored bind pose. Bones hidden with
 > `scale: 0` are excluded. Time-varying channels (keyframe timelines, molang expressions) are
 > ignored for hitbox purposes and evaluate at the bind pose.
@@ -248,7 +250,7 @@ A new decoration `<id>` is registered only when **both a model and a texture are
 
 ```
 assets/decorations/models/trophy.geo.json        (required)
-assets/decorations/textures/trophy.png            (required — or trophy_texture.png)
+assets/decorations/textures/trophy.png            (required, or trophy_texture.png)
 assets/decorations/animations/trophy.animation.json   (optional)
 ```
 
@@ -263,91 +265,92 @@ generic decoration block/item then render it, and it appears in the creative tab
 If a placed decoration has no id or its assets are missing, rendering falls back to the
 built-in `missing` decoration (the decoration set is seeded with `missing` so the creative
 tab always has at least one entry). The placeholder ships in the jar at
-`assets/pokeblocks/geo/block/missing_decoration.geo.json` and
+`assets/yup/geo/block/missing_decoration.geo.json` and
 `textures/block/missing_decoration_texture.png`.
 
-Dolls are discovered the same way — by a filename scan for `pokedoll_` assets. No
+Plushes are discovered the same way, by a filename scan for `plush_` assets. No
 registration list is needed; just drop the assets.
 
 ---
 
 ## Per-id setting overrides
 
-A pack can override Pokeblocks **settings** (rarity, names, descriptions, etc.) via a separate file
-tree inside the sub-pack — **not** under `assets/`, and **not** bundled into the served zip.
+A pack can override YUP **settings** (rarity, names, descriptions, etc.) via a separate file
+tree inside the sub-pack. It is **not** under `assets/`, and **not** bundled into the served zip.
 These files are read server-side at config load:
 
 ```
-<pack>/pokeblocks/config/<fileName>
+<pack>/yup/config/<fileName>
 ```
 
-(For zip sub-packs, the zip entry `pokeblocks/config/<fileName>`.)
+(For zip sub-packs, the zip entry `yup/config/<fileName>`.)
 
 The mod enumerates the same sub-packs as the asset builder (top-level folders + `.zip`,
 sorted alphabetically, `custom/` last) and applies each pack's overrides **on top of** the
-admin's live `config/Pokeblocks/<file>` (or the bundled default if the admin file is
-absent). Merge is **additive / last-wins by key** — later packs and `custom/` win.
+admin's live `config/yup/<file>` (or the bundled default if the admin file is
+absent). Merge is **additive / last-wins by key**: later packs and `custom/` win.
 
 ### Supported files
 
 | file                              | what it overrides                          |
 |-----------------------------------|--------------------------------------------|
-| `doll_rarity.json`                | a doll's rarity (per id)                    |
+| `plush_rarity.json`               | a plush's rarity (per id)                   |
 | `ignored_rarity_flags.json`       | flags ignored for rarity calc (per id)      |
 | `rarity_acquisition_divisors.json`| extra rarity divisor (per id)               |
-| `pokedoll_names.json`             | doll display name (per id)                  |
-| `pokedoll_descriptions.json`      | doll description, shown in the tooltip and compendium (per id) |
+| `plush_names.json`                | plush display name (per id)                 |
+| `plush_descriptions.json`         | plush description, shown in the tooltip (per id) |
 | `rarity_weights.json`             | **global** rarity name -> loot weight       |
 
 All six files support pack overrides, and `saveexample` writes an example of each.
-`pokedoll_names.json` and `pokedoll_descriptions.json` replace the old `figurine_names.json` and
-`figurine_descriptions.json` (same format, keyed by the doll id).
+Only these names are read. Override files from packs made for the original mod
+(`pokeblocks/config/doll_rarity.json`, `pokedoll_names.json`, `figurine_names.json` and so on)
+must be moved to `yup/config/` and renamed.
 
 ### Examples
 
 The string-array files are merged by key (`<id> <value>`), pack wins:
 
-`pokeblocks/config/doll_rarity.json`
+`yup/config/plush_rarity.json`
 ```json
 [
-  "exampledoll rare"
+  "exampleplush rare"
 ]
 ```
 
-`pokeblocks/config/ignored_rarity_flags.json`
+`yup/config/ignored_rarity_flags.json`
 ```json
 [
-  "exampledoll shiny"
+  "exampleplush shiny"
 ]
 ```
 
-`pokeblocks/config/rarity_acquisition_divisors.json`
+`yup/config/rarity_acquisition_divisors.json`
 ```json
 [
-  "exampledoll 2"
+  "exampleplush 2"
 ]
 ```
 
-`pokeblocks/config/pokedoll_names.json`
+`yup/config/plush_names.json`
 ```json
 [
-  "exampledoll Example Doll"
+  "exampleplush Example Plush"
 ]
 ```
 
-`pokeblocks/config/pokedoll_descriptions.json`
+`yup/config/plush_descriptions.json`
 ```json
 [
-  "exampledoll A doll from the example pack."
+  "exampleplush A plush from the example pack."
 ]
 ```
 
 `rarity_weights.json` is a **flat JSON object** that is **global** (rarity name -> loot
 weight), not per-id. Only the rarity keys you actually specify are replaced; unspecified
 rarities keep the base/default value. The example below uses the **default** `rare` weight
-(150), so it has no balance impact — change the number to rebalance:
+(150), so it has no balance impact. Change the number to rebalance:
 
-`pokeblocks/config/rarity_weights.json`
+`yup/config/rarity_weights.json`
 ```json
 {
   "rare": 150
@@ -362,8 +365,8 @@ rarities keep the base/default value. The example below uses the **default** `ra
 - The `custom/` folder is loaded **after** all of them, so it always wins.
 
 ```
-config/Pokeblocks/resourcepack/custom/assets/dolls/textures/exampledoll.png
-# overrides exampledoll from any other sub-pack
+config/yup/resourcepack/custom/assets/plushes/textures/exampleplush.png
+# overrides exampleplush from any other sub-pack
 ```
 
 > [!NOTE]
@@ -376,41 +379,41 @@ config/Pokeblocks/resourcepack/custom/assets/dolls/textures/exampledoll.png
 
 ## Commands
 
-Commands live under `/pokeblocks resourcepack` and require **permission level 2 (op)**.
+Commands live under `/yup resourcepack` and require **permission level 2 (op)**.
 See [Commands](Commands) for the full list.
 
 ```
-# Write a fully-worked example sub-pack + README into config/Pokeblocks/resourcepack/example/
-/pokeblocks resourcepack saveexample
+# Write a fully-worked example sub-pack + README into config/yup/resourcepack/example/
+/yup resourcepack saveexample
 
 # After editing or adding packs: rebuild the served zip, re-hash it, resolve
 # self_host vs remote_url distribution, and re-push to connected players
-/pokeblocks resourcepack rebuild
+/yup resourcepack rebuild
 ```
 
 ### `saveexample`
 
 Writes a complete, working example sub-pack into
-`config/Pokeblocks/resourcepack/example/`. The asset files are **copied from existing
-bundled assets** so the example renders out of the box — replace them with your own.
+`config/yup/resourcepack/example/`. The asset files are **copied from existing
+bundled assets** so the example renders out of the box. Replace them with your own.
 
 It writes:
 
 - typed-layout assets:
-  - `dolls/` — `models/exampledoll.geo.json`, `textures/exampledoll.png`,
-    `textures/exampledoll__shiny.png`, `animations/exampledoll.animation.json`,
-    `textures/exampledoll__squeak_1.png` / `exampledoll__squeak_2.png` (optional squeak textures)
-  - `decorations/` — `models/exampledeco.geo.json`, `textures/exampledeco.png`
-- six per-id override files under `pokeblocks/config/` (`doll_rarity`,
-  `ignored_rarity_flags`, `rarity_acquisition_divisors`, `pokedoll_names`,
-  `pokedoll_descriptions`, `rarity_weights`)
+  - `plushes/`: `models/exampleplush.geo.json`, `textures/exampleplush.png`,
+    `textures/exampleplush__shiny.png`, `animations/exampleplush.animation.json`,
+    `textures/exampleplush__squeak_1.png` / `exampleplush__squeak_2.png` (optional squeak textures)
+  - `decorations/`: `models/exampledeco.geo.json`, `textures/exampledeco.png`
+- six per-id override files under `yup/config/` (`plush_rarity`,
+  `ignored_rarity_flags`, `rarity_acquisition_divisors`, `plush_names`,
+  `plush_descriptions`, `rarity_weights`)
 - a `README.txt`
 
-After running it, run `/pokeblocks resourcepack rebuild` (or rejoin) to load the example.
+After running it, run `/yup resourcepack rebuild` (or rejoin) to load the example.
 
 ### `rebuild`
 
-Rebuilds the served pack from `config/Pokeblocks/resourcepack/`, re-hashes it, resolves the
+Rebuilds the served pack from `config/yup/resourcepack/`, re-hashes it, resolves the
 configured distribution (`self_host` vs `remote_url`), and re-pushes the pack to connected
 players. See [Resource Packs](Resource-Packs) for how the pack is distributed.
 
@@ -422,31 +425,31 @@ players. See [Resource Packs](Resource-Packs) for how the pack is distributed.
 
 ## Where to look in code
 
-- `common/.../resourcepack/CustomPackBuilder.java` — sub-pack discovery, typed/flat
+- `common/.../resourcepack/CustomPackBuilder.java`: sub-pack discovery, typed/flat
   layout, bare-id marking (`markBareName`), path remapping (`remapToPackPath`), conflict
   handling (`addEntry`), zip build, and input fingerprinting.
-- `common/.../resourcepack/CustomPackManager.java` — early `registerCustomAssets` and
+- `common/.../resourcepack/CustomPackManager.java`: early `registerCustomAssets` and
   `buildAndCache` (cache reuse by fingerprint + SHA-1).
-- `common/.../config/PokeblocksConfigFiles.java` — `PACK_CONFIG_PREFIX`,
+- `common/.../config/YupConfigFiles.java`: `PACK_CONFIG_PREFIX`,
   `readConfigContent`, `collectPackOverrides` (per-id override enumeration + load order).
-- `common/.../item/DollRarityOverrides.java` — string-array override merge semantics.
-- `common/.../item/RarityWeightConfig.java` — `applyOverride` (only specified keys replaced).
-- `common/.../pokemon/PlushNames.java` — the doll file-name scheme (`__` flags, alphabetical
-  order, markers) and the old-name upgrade.
-- `common/.../registry/AssetScanner.java`, `common/.../registry/PokemonRegistry.java` — doll
+- `common/.../item/PlushRarityOverrides.java`: string-array override merge semantics.
+- `common/.../item/RarityWeightConfig.java`: `applyOverride` (only specified keys replaced).
+- `common/.../plush/PlushNames.java`: the plush file-name scheme (`__` flags, alphabetical
+  order, markers), the accepted legacy prefixes and the old-name upgrade.
+- `common/.../registry/AssetScanner.java`, `common/.../registry/PlushRegistry.java`: plush
   discovery by filename scan.
-- `tools/migrate_plush_names.py` — renames old-style doll files on disk (dry run unless
+- `tools/migrate_plush_names.py`: renames old-style plush files on disk (dry run unless
   `--apply`).
-- `common/.../registry/CustomDecorationRegistry.java` — model/texture patterns, `missing`
+- `common/.../registry/CustomDecorationRegistry.java`: model/texture patterns, `missing`
   seed, model + texture both required.
-- `common/.../block/custom/CustomDecorationBlock.java` — generic data-driven decoration
+- `common/.../block/custom/CustomDecorationBlock.java`: generic data-driven decoration
   block (FACING/WATERLOGGED, shape).
-- `common/.../client/model/block/CustomDecorationModel.java` — id-resolved geo/texture/anim
+- `common/.../client/model/block/CustomDecorationModel.java`: id-resolved geo/texture/anim
   with `missing` fallback.
-- `common/.../client/model/PokeblocksAssetResolver.java` — decoration asset resolution and
+- `common/.../client/model/YupAssetResolver.java`: decoration asset resolution and
   the missing-texture fallback.
-- `common/.../constants/ModSettings.java` — `DEFAULT_DECORATION = "missing"`.
-- `common/.../command/ResourcePackCMD.java` — command registration/permission, `rebuild`,
+- `common/.../constants/ModSettings.java`: `DEFAULT_DECORATION = "missing"`.
+- `common/.../command/ResourcePackCMD.java`: command registration/permission, `rebuild`,
   `saveExample`, and the example README.
-- `common/src/main/resources/assets/pokeblocks/geo/block/missing_decoration.geo.json` +
-  `textures/block/missing_decoration_texture.png` — bundled placeholder.
+- `common/src/main/resources/assets/yup/geo/block/missing_decoration.geo.json` +
+  `textures/block/missing_decoration_texture.png`: bundled placeholder.

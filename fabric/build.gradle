@@ -6,10 +6,10 @@ plugins {
 }
 
 base {
-    archivesName = "pokeblocks-fabric"
+    archivesName = "yup-fabric"
 }
 
-// Jars are named pokeblocks-<loader>-<version>-<minecraft_version>[-classifier].jar
+// Jars are named yup-<loader>-<version>-<minecraft_version>[-classifier].jar
 tasks.withType(AbstractArchiveTask).configureEach {
     archiveVersion = "${version}-${minecraft_version}"
 }

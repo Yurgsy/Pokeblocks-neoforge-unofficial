@@ -7,6 +7,11 @@
     "authors": [
         "${mod_author}"
     ],
+    "contributors": [
+        "${mod_original_author}",
+        "${mod_contributors}",
+        "Model artists: ${mod_artists}"
+    ],
     "license": "${license}",
     "environment": "*",
     "entrypoints": {
