@@ -1,6 +1,6 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.shape.GeoGeometry;
+import net.yurgsy.yup.shape.GeoGeometry;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;

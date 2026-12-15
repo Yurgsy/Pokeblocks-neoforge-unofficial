@@ -1,14 +1,14 @@
 package item;
 
-import dev.mrshawn.pokeblocks.item.DollRarity;
-import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
-import dev.mrshawn.pokeblocks.item.DollRarityIgnoredFlags;
-import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
-import dev.mrshawn.pokeblocks.item.PokedollDescriptionOverrides;
-import dev.mrshawn.pokeblocks.item.PokedollNameOverrides;
-import dev.mrshawn.pokeblocks.item.RarityWeightConfig;
-import dev.mrshawn.pokeblocks.item.ServerOverrides;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import net.yurgsy.yup.item.PlushRarity;
+import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
+import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
+import net.yurgsy.yup.item.PlushRarityOverrides;
+import net.yurgsy.yup.item.PlushDescriptionOverrides;
+import net.yurgsy.yup.item.PlushNameOverrides;
+import net.yurgsy.yup.item.RarityWeightConfig;
+import net.yurgsy.yup.item.ServerOverrides;
+import net.yurgsy.yup.plush.ModelFlag;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -51,38 +51,38 @@ class ServerOverridesTest {
 		ServerOverrides.applyJson(json);
 		assertNotNull(ServerOverrides.current());
 
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
-		assertEquals(DollRarity.RARE, DollRarityOverrides.getOverride("othermon", EnumSet.of(ModelFlag.SHINY)));
-		assertNull(DollRarityOverrides.getOverride("unlisted", EnumSet.noneOf(ModelFlag.class)),
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.RARE, PlushRarityOverrides.getOverride("othermon", EnumSet.of(ModelFlag.SHINY)));
+		assertNull(PlushRarityOverrides.getOverride("unlisted", EnumSet.noneOf(ModelFlag.class)),
 				"a key absent on the server must resolve as absent, whatever local files say");
 
-		assertEquals(4, DollRarityAcquisitionDivisors.getAcquisitionDivisor("testmon", EnumSet.noneOf(ModelFlag.class)));
-		assertEquals(1, DollRarityAcquisitionDivisors.getAcquisitionDivisor("othermon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(4, PlushRarityAcquisitionDivisors.getAcquisitionDivisor("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(1, PlushRarityAcquisitionDivisors.getAcquisitionDivisor("othermon", EnumSet.noneOf(ModelFlag.class)));
 
-		Set<ModelFlag> ignored = DollRarityIgnoredFlags.getIgnoredFlags("testmon");
+		Set<ModelFlag> ignored = PlushRarityIgnoredFlags.getIgnoredFlags("testmon");
 		assertTrue(ignored.contains(ModelFlag.NOICE), "blanket rule applies to every pokemon");
 		assertTrue(ignored.contains(ModelFlag.SHINY), "pokemon-specific rule applies");
-		assertEquals(Set.of(ModelFlag.NOICE), DollRarityIgnoredFlags.getIgnoredFlags("othermon"));
+		assertEquals(Set.of(ModelFlag.NOICE), PlushRarityIgnoredFlags.getIgnoredFlags("othermon"));
 
-		assertEquals(123, RarityWeightConfig.getWeight(DollRarity.COMMON));
-		assertEquals(123, DollRarity.COMMON.getWeight(), "DollRarity.getWeight must honor the snapshot even uninitialized");
-		assertEquals(7, DollRarity.LEGENDARY.getWeight());
-		assertEquals(DollRarity.EPIC.getDefaultWeight(), DollRarity.EPIC.getWeight(),
+		assertEquals(123, RarityWeightConfig.getWeight(PlushRarity.COMMON));
+		assertEquals(123, PlushRarity.COMMON.getWeight(), "DollRarity.getWeight must honor the snapshot even uninitialized");
+		assertEquals(7, PlushRarity.LEGENDARY.getWeight());
+		assertEquals(PlushRarity.EPIC.getDefaultWeight(), PlushRarity.EPIC.getWeight(),
 				"weights absent from the snapshot fall back to defaults");
 
-		assertEquals("Fancy Doll Name", PokedollNameOverrides.getOverride("somedoll"));
-		assertEquals("A description with spaces", PokedollDescriptionOverrides.getOverride("somedoll"));
-		assertNull(PokedollNameOverrides.getOverride("otherdoll"));
+		assertEquals("Fancy Doll Name", PlushNameOverrides.getOverride("somedoll"));
+		assertEquals("A description with spaces", PlushDescriptionOverrides.getOverride("somedoll"));
+		assertNull(PlushNameOverrides.getOverride("otherdoll"));
 	}
 
 	@Test
 	void clearRestoresLocalBehavior() {
 		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 
 		ServerOverrides.clear();
 		assertNull(ServerOverrides.current());
-		assertNull(DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertNull(PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 	}
 
 	@Test
@@ -90,7 +90,7 @@ class ServerOverridesTest {
 		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
 		ServerOverrides.applyJson("this is not json {{{");
 		assertNotNull(ServerOverrides.current(), "a malformed document must not wipe the active snapshot");
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 	}
 
 	@Test
@@ -102,7 +102,7 @@ class ServerOverridesTest {
 		assertTrue(huge.length() > ServerOverrides.MAX_JSON_CHARS);
 		ServerOverrides.applyJson(huge);
 		assertNotNull(ServerOverrides.current(), "an oversized document must not wipe the active snapshot");
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 	}
 
 	@Test
@@ -114,7 +114,7 @@ class ServerOverridesTest {
 		String nested = "[".repeat(50_000) + "]".repeat(50_000);
 		assertDoesNotThrow(() -> ServerOverrides.applyJson(nested));
 		assertNotNull(ServerOverrides.current(), "a pathological document must not wipe the active snapshot");
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 	}
 
 	@Test
@@ -122,31 +122,31 @@ class ServerOverridesTest {
 		ServerOverrides.applyJson("{\"format\":1,\"doll_rarity\":[\"testmon legendary\"]}");
 		ServerOverrides.applyJson("null"); // parses to a null tree — must be a no-op, not a wipe/NPE
 		assertNotNull(ServerOverrides.current(), "a null document must not wipe the active snapshot");
-		assertEquals(DollRarity.LEGENDARY, DollRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
+		assertEquals(PlushRarity.LEGENDARY, PlushRarityOverrides.getOverride("testmon", EnumSet.noneOf(ModelFlag.class)));
 	}
 
 	@Test
 	void exportRoundtripsThroughApply() {
 		// Load the real bundled defaults into the holders (extracted into a throwaway server dir),
 		// export them the way the pack builder does, then parse the export like a client would.
-		DollRarityOverrides.initialize(serverDir);
-		DollRarityIgnoredFlags.initialize(serverDir);
-		DollRarityAcquisitionDivisors.initialize(serverDir);
-		PokedollNameOverrides.initialize(serverDir);
-		PokedollDescriptionOverrides.initialize(serverDir);
+		PlushRarityOverrides.initialize(serverDir);
+		PlushRarityIgnoredFlags.initialize(serverDir);
+		PlushRarityAcquisitionDivisors.initialize(serverDir);
+		PlushNameOverrides.initialize(serverDir);
+		PlushDescriptionOverrides.initialize(serverDir);
 		RarityWeightConfig.initialize(serverDir);
 
 		// Snapshot a couple of LOCAL answers before applying the export as remote.
-		DollRarity localVenusaur = DollRarityOverrides.getOverride("venusaur", EnumSet.noneOf(ModelFlag.class));
+		PlushRarity localVenusaur = PlushRarityOverrides.getOverride("venusaur", EnumSet.noneOf(ModelFlag.class));
 		assertNotNull(localVenusaur, "bundled doll_rarity.json is expected to configure venusaur");
-		int localCommonWeight = RarityWeightConfig.getWeight(DollRarity.COMMON);
+		int localCommonWeight = RarityWeightConfig.getWeight(PlushRarity.COMMON);
 
 		ServerOverrides.applyJson(ServerOverrides.buildJson());
 		assertNotNull(ServerOverrides.current());
 
-		assertEquals(localVenusaur, DollRarityOverrides.getOverride("venusaur", EnumSet.noneOf(ModelFlag.class)),
+		assertEquals(localVenusaur, PlushRarityOverrides.getOverride("venusaur", EnumSet.noneOf(ModelFlag.class)),
 				"export → parse must preserve rarity override entries");
-		assertEquals(localCommonWeight, RarityWeightConfig.getWeight(DollRarity.COMMON),
+		assertEquals(localCommonWeight, RarityWeightConfig.getWeight(PlushRarity.COMMON),
 				"export → parse must preserve rarity weights");
 	}
 }

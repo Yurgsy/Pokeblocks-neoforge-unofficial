@@ -1,6 +1,6 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.client.model.entity.FigureCubeClassifier;
+import net.yurgsy.yup.client.model.entity.FigureCubeClassifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

@@ -1,0 +1,24 @@
+package net.yurgsy.yup.mixin;
+
+import net.yurgsy.yup.resourcepack.sync.ServerPackSync;
+import net.minecraft.server.MinecraftServer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.function.BooleanSupplier;
+
+/**
+ * The mod's per-server-tick work: expires delta-pack handshakes whose client never answered the
+ * manifest, falling those players back to the full-pack push (see {@link ServerPackSync#tickTimeouts}).
+ * The pending map is almost always empty, making this a single map-size check per tick.
+ */
+@Mixin(MinecraftServer.class)
+public abstract class ServerTickMixin {
+
+	@Inject(method = "tickChildren", at = @At("TAIL"))
+	private void yup$serverTick(BooleanSupplier hasTimeLeft, CallbackInfo ci) {
+		ServerPackSync.tickTimeouts((MinecraftServer) (Object) this);
+	}
+}

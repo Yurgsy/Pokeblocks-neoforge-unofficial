@@ -2,10 +2,10 @@ package config;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonParser;
-import dev.mrshawn.pokeblocks.config.ConfigSync;
-import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
-import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import net.yurgsy.yup.config.ConfigSync;
+import net.yurgsy.yup.config.YupConfig;
+import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
+import net.yurgsy.yup.plush.ModelFlag;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -36,9 +36,9 @@ class ConfigSyncIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        // Resets PokeblocksConfig static state to defaults (auto_update=true, no frozen files)
+        // Resets YupConfig static state to defaults (auto_update=true, no frozen files)
         // and writes config.toml into the temp server dir.
-        PokeblocksConfig.initialize(serverDir);
+        YupConfig.initialize(serverDir);
         live = serverDir.resolve("config").resolve("Pokeblocks").resolve(FILE);
         baseline = serverDir.resolve("config").resolve("Pokeblocks").resolve(".sync").resolve("baseline").resolve(FILE);
     }
@@ -115,8 +115,8 @@ class ConfigSyncIntegrationTest {
         Files.writeString(toml, "[config_sync]\n"
                 + "auto_update_configs = merge\n"
                 + "frozen_files = [\"doll_rarity.json\"]\n");
-        PokeblocksConfig.reload();
-        assertTrue(PokeblocksConfig.getFrozenConfigFiles().contains("doll_rarity.json"));
+        YupConfig.reload();
+        assertTrue(YupConfig.getFrozenConfigFiles().contains("doll_rarity.json"));
 
         // Simulate an update that would otherwise add 'gible rare'.
         List<String> older = new ArrayList<>(read(baseline));
@@ -137,8 +137,8 @@ class ConfigSyncIntegrationTest {
 
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nauto_update_configs = off\n");
-        PokeblocksConfig.reload();
-        assertFalse(PokeblocksConfig.isConfigAutoUpdate());
+        YupConfig.reload();
+        assertFalse(YupConfig.isConfigAutoUpdate());
 
         List<String> older = new ArrayList<>(read(baseline));
         older.remove("gible rare");
@@ -187,7 +187,7 @@ class ConfigSyncIntegrationTest {
         // Switch to overwrite mode and reload settings.
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nauto_update_configs = overwrite\n");
-        PokeblocksConfig.reload();
+        YupConfig.reload();
 
         ConfigSync.SyncReport report = ConfigSync.sync(serverDir, false, false);
 
@@ -205,16 +205,16 @@ class ConfigSyncIntegrationTest {
         // rarity_acquisition_divisors.json is hidden by default (it is tied to a hardcoded value).
         Path hidden = serverDir.resolve("config").resolve("Pokeblocks").resolve("rarity_acquisition_divisors.json");
 
-        DollRarityAcquisitionDivisors.initialize(serverDir);
+        PlushRarityAcquisitionDivisors.initialize(serverDir);
         assertFalse(Files.exists(hidden), "a hidden-by-default file must not be written into the config folder");
-        assertEquals(100, DollRarityAcquisitionDivisors.getAcquisitionDivisor("sinistea", Set.of(ModelFlag.ANTIQUE)),
+        assertEquals(100, PlushRarityAcquisitionDivisors.getAcquisitionDivisor("sinistea", Set.of(ModelFlag.ANTIQUE)),
                 "the hidden file's bundled default (antique sinistea divisor 100) must still apply");
 
         // Opting it in via show_files extracts it for editing.
         Path toml = serverDir.resolve("config").resolve("Pokeblocks").resolve("config.toml");
         Files.writeString(toml, "[config_sync]\nshow_files = [\"rarity_acquisition_divisors.json\"]\n");
-        PokeblocksConfig.reload();
-        DollRarityAcquisitionDivisors.initialize(serverDir);
+        YupConfig.reload();
+        PlushRarityAcquisitionDivisors.initialize(serverDir);
         assertTrue(Files.exists(hidden), "show_files opt-in should extract the previously hidden file");
     }
 }

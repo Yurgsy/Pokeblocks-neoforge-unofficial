@@ -1,7 +1,7 @@
 package integration;
 
-import dev.mrshawn.pokeblocks.integration.jei.JeiVariantKeys;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import net.yurgsy.yup.integration.jei.JeiVariantKeys;
+import net.yurgsy.yup.plush.ModelFlag;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -19,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 class JeiVariantKeysTest {
 
 	@Test
-	void dollKeyIsIndependentOfFlagOrderAndCase() {
+	void plushKeyIsIndependentOfFlagOrderAndCase() {
 		Set<ModelFlag> shinyThenGigantic = new LinkedHashSet<>();
 		shinyThenGigantic.add(ModelFlag.SHINY);
 		shinyThenGigantic.add(ModelFlag.GIGANTIC);
@@ -27,16 +27,16 @@ class JeiVariantKeysTest {
 		giganticThenShiny.add(ModelFlag.GIGANTIC);
 		giganticThenShiny.add(ModelFlag.SHINY);
 
-		assertEquals(JeiVariantKeys.doll("applin", shinyThenGigantic), JeiVariantKeys.doll("Applin", giganticThenShiny));
-		assertEquals("applin|gigantic|shiny", JeiVariantKeys.doll("applin", shinyThenGigantic));
+		assertEquals(JeiVariantKeys.plush("applin", shinyThenGigantic), JeiVariantKeys.plush("Applin", giganticThenShiny));
+		assertEquals("applin|gigantic|shiny", JeiVariantKeys.plush("applin", shinyThenGigantic));
 	}
 
 	@Test
-	void dollVariantsAreDistinctEntries() {
-		String base = JeiVariantKeys.doll("applin", EnumSet.noneOf(ModelFlag.class));
-		String shiny = JeiVariantKeys.doll("applin", EnumSet.of(ModelFlag.SHINY));
-		String gigantic = JeiVariantKeys.doll("applin", EnumSet.of(ModelFlag.GIGANTIC));
-		String otherSpecies = JeiVariantKeys.doll("luvdisc", EnumSet.noneOf(ModelFlag.class));
+	void plushVariantsAreDistinctEntries() {
+		String base = JeiVariantKeys.plush("applin", EnumSet.noneOf(ModelFlag.class));
+		String shiny = JeiVariantKeys.plush("applin", EnumSet.of(ModelFlag.SHINY));
+		String gigantic = JeiVariantKeys.plush("applin", EnumSet.of(ModelFlag.GIGANTIC));
+		String otherSpecies = JeiVariantKeys.plush("luvdisc", EnumSet.noneOf(ModelFlag.class));
 
 		assertEquals("applin", base);
 		assertNotEquals(base, shiny);

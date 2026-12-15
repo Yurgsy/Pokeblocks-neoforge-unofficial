@@ -1,0 +1,137 @@
+package net.yurgsy.yup.client;
+
+import net.yurgsy.yup.Yup;
+import net.yurgsy.yup.YupLog;
+import net.yurgsy.yup.block.entity.custom.PlushBlockEntity;
+import net.yurgsy.yup.client.model.YupAssetResolver;
+import net.yurgsy.yup.client.renderer.GeoDepthBias;
+import net.yurgsy.yup.client.renderer.block.BakedBoneMesh;
+import net.yurgsy.yup.client.renderer.chunk.PlushRenderModes;
+import net.yurgsy.yup.client.renderer.chunk.StaticPlushMeshes;
+import net.yurgsy.yup.client.renderer.block.CullAwareGeoBlockRenderer;
+import net.yurgsy.yup.item.ServerOverrides;
+import net.yurgsy.yup.utils.ColorFactory;
+import net.yurgsy.yup.client.renderer.block.CustomDecorationBlockRenderer;
+import net.yurgsy.yup.client.renderer.block.DecorativeBlockRenderer;
+import net.yurgsy.yup.client.renderer.block.PlushBlockRenderer;
+import net.yurgsy.yup.registry.*;
+import net.yurgsy.yup.shape.PlushShapes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+
+import java.nio.charset.StandardCharsets;
+import java.util.function.BiConsumer;
+
+public final class YupClient {
+	private static final boolean DEBUG_SKIP_RENDERING = Boolean.getBoolean("pokedoll.debug.skip_rendering");
+
+	public static void registerRenderers(BiConsumer<BlockEntityType<? extends BlockEntity>, BlockEntityRendererProvider> blockEntityRenderers) {
+		// Give the geo-derived hitbox pipeline access to resource-pack geo files (server-pushed custom
+		// packs and local overrides). Evaluated lazily per lookup, so it's safe to install this early.
+		PlushShapes.setClientResourceLookup(path -> {
+			try {
+				var resource = Minecraft.getInstance().getResourceManager()
+						.getResource(YupAssetResolver.loc(path));
+				if (resource.isEmpty()) return null;
+				try (var in = resource.get().open()) {
+					return in.readAllBytes();
+				}
+			} catch (Exception e) {
+				return null;
+			}
+		});
+
+		// Chunk-mesh dolls: the block entity asks these to decide (and announce) whether it is drawn by the
+		// chunk mesh or by its block-entity renderer. Installed before any client level exists.
+		PlushBlockEntity.setClientRenderHooks(PlushRenderModes::track, PlushRenderModes::untrack,
+				PlushRenderModes::evaluate, PlushRenderModes::remesh);
+
+		if (DEBUG_SKIP_RENDERING) return;
+		blockEntityRenderers.accept(BlockEntityRegistry.PLUSH_BLOCK_ENTITY.get(), context -> new PlushBlockRenderer());
+		blockEntityRenderers.accept(BlockEntityRegistry.CUSTOM_DECORATION_BLOCK_ENTITY.get(), context -> new CustomDecorationBlockRenderer());
+
+		for (DecorativeRegistry.DecorativeEntry entry : DecorativeRegistry.ALL_ENTRIES) {
+			blockEntityRenderers.accept(entry.blockEntityType().get(),
+					context -> new DecorativeBlockRenderer(entry.definition()));
+		}
+	}
+
+	public static void registerEntityRenderers(BiConsumer<EntityType<?>, EntityRendererProvider> entityRenderers) {
+		entityRenderers.accept(EntityRegistry.SEAT_ENTITY.get(), ctx -> new EntityRenderer<>(ctx) {
+			@Override
+			public ResourceLocation getTextureLocation(Entity entity) {
+				return null;
+			}
+		});
+		// Vanilla snowball-style renderer: draws the entity's synched item stack, which routes through
+		// the pokedoll's GeckoLib item renderer — so the actual 3D doll model tumbles through the air.
+		entityRenderers.accept(EntityRegistry.THROWN_PLUSH_ENTITY.get(), ThrownItemRenderer::new);
+	}
+
+	/**
+	 * Clears the client asset-resolution caches and (re-)scans the client {@link net.minecraft.server.packs.resources.ResourceManager}
+	 * for pokedoll and custom-decoration assets, registering any newly discovered ids.
+	 * <p>
+	 * Invoked from each loader's client resource-reload listener, so it fires on the INITIAL client resource
+	 * load and again whenever resource packs change (including when a server-pushed pack is applied) — making
+	 * pack-added pokemon and decorations appear without a client restart. Caches are cleared first so
+	 * newly-added ids re-validate; the scans add to sets and are therefore safe to re-run.
+	 */
+	public static void reloadYupAssets() {
+		YupAssetResolver.clearPlushCache();
+		YupAssetResolver.clearDecorationCache();
+		// Geo-derived hitboxes: recompute from the new resources (a doll queried before the server
+		// pack applied would otherwise keep its fallback box).
+		PlushShapes.clearCaches();
+		// GeckoLib re-bakes its models on reload, so the per-bone meshes baked from the old ones are dead;
+		// culling boxes may have been derived from fallback shapes before the geo was available.
+		BakedBoneMesh.clearCache();
+		GeoDepthBias.clearCache();
+		CullAwareGeoBlockRenderer.invalidateRenderBoxes();
+		// Baked chunk-mesh dolls point at the old models and atlas regions; the client config may have changed too.
+		YupClientConfig.reload();
+		StaticPlushMeshes.clear();
+		// Texture-derived color samples (particle tints) can go stale when a resource pack
+		// swaps textures under the same id.
+		ColorFactory.clearCaches();
+		PlushRegistry.scanAndRegisterFromResources();
+		CustomDecorationRegistry.scanAndRegisterFromResources();
+		applyServerOverrides();
+		// With the registries and caches fresh, re-decide every placed doll's render path right away.
+		PlushRenderModes.onResourceReload();
+	}
+
+	/**
+	 * Applies (or clears) the server-effective display overrides that ride inside the served pack
+	 * (see {@link ServerOverrides#PACK_PATH}). Present while a server pack is applied → tooltips and
+	 * compendium data resolve from the SERVER's rarity/name configuration; the pack's removal on
+	 * disconnect triggers another reload, the entry disappears, and local values take over again.
+	 */
+	private static void applyServerOverrides() {
+		try {
+			var resource = Minecraft.getInstance().getResourceManager()
+					.getResource(ResourceLocation.fromNamespaceAndPath(Yup.MOD_ID, "server_overrides.json"));
+			if (resource.isEmpty()) {
+				ServerOverrides.clear();
+				return;
+			}
+			try (var in = resource.get().open()) {
+				// Bounded read: this file comes from the (possibly hostile) server pack, so cap the
+				// allocation here. One byte over the limit is enough for applyJson to detect and reject.
+				byte[] bytes = in.readNBytes(ServerOverrides.MAX_JSON_CHARS + 1);
+				ServerOverrides.applyJson(new String(bytes, StandardCharsets.UTF_8));
+			}
+		} catch (Exception e) {
+			YupLog.LOGGER.error("Failed to apply server display overrides from the resource pack", e);
+			ServerOverrides.clear();
+		}
+	}
+}

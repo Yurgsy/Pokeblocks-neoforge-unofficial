@@ -3,7 +3,7 @@ package render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import dev.mrshawn.pokeblocks.client.renderer.block.BakedBoneMesh;
+import net.yurgsy.yup.client.renderer.block.BakedBoneMesh;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix3f;

@@ -1,8 +1,8 @@
 package resourcepack;
 
-import dev.mrshawn.pokeblocks.registry.AssetScanner;
-import dev.mrshawn.pokeblocks.resourcepack.CustomPackBuilder;
-import dev.mrshawn.pokeblocks.resourcepack.PackBuildResult;
+import net.yurgsy.yup.registry.AssetScanner;
+import net.yurgsy.yup.resourcepack.CustomPackBuilder;
+import net.yurgsy.yup.resourcepack.PackBuildResult;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

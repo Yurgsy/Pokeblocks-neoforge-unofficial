@@ -2,9 +2,9 @@ package shape;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.mrshawn.pokeblocks.shape.Affine3;
-import dev.mrshawn.pokeblocks.shape.GeoGeometry;
-import dev.mrshawn.pokeblocks.shape.GeoPose;
+import net.yurgsy.yup.shape.Affine3;
+import net.yurgsy.yup.shape.GeoGeometry;
+import net.yurgsy.yup.shape.GeoPose;
 import org.joml.Quaternionf;
 import org.joml.Vector4f;
 import org.junit.jupiter.api.Test;

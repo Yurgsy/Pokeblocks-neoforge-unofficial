@@ -1,0 +1,122 @@
+package net.yurgsy.yup.integration.jei;
+
+import net.yurgsy.yup.Yup;
+import net.yurgsy.yup.recipe.GiganticPlushRecipe;
+import net.yurgsy.yup.recipe.HiddenFromRecipeViewers;
+import net.yurgsy.yup.recipe.YupShapedRecipe;
+import net.yurgsy.yup.recipe.ThrowablePlushRecipe;
+import net.yurgsy.yup.registry.DecorativeRegistry;
+import net.yurgsy.yup.registry.ItemRegistry;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.constants.RecipeTypes;
+import mezz.jei.api.recipe.category.extensions.vanilla.crafting.IExtendableCraftingRecipeCategory;
+import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.registration.ISubtypeRegistration;
+import mezz.jei.api.registration.IVanillaCategoryExtensionRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * JEI (Just Enough Items) integration. Optional: this class only ever loads when JEI is installed —
+ * Forge/NeoForge discover it by scanning for {@link JeiPlugin}, Fabric through the
+ * {@code jei_mod_plugin} entrypoint in {@code fabric.mod.json}.
+ *
+ * <p>It does two things:
+ * <ol>
+ *   <li><b>Every doll variant becomes its own JEI entry.</b> All dolls share one registered item
+ *       (species + variant flags live in components), so without a subtype interpreter JEI would
+ *       collapse the whole collection into a single "Pokedoll". {@link YupSubtypes} keys each
+ *       stack by its canonical variant. The entries themselves come from the creative tabs, which JEI
+ *       reads on its own — {@code ItemGroupRegistry} is the single definition of "every valid variant".</li>
+ *   <li><b>Every Pokeblocks crafting recipe is viewable.</b> The mod's recipe classes don't expose
+ *       vanilla {@code Ingredient}s (doll ingredients can't be expressed that way), so JEI's built-in
+ *       crafting support skips them. Each class gets an {@code ICraftingCategoryExtension} that lays the
+ *       recipe out in the vanilla crafting category; the dynamic "any doll → transformed doll" recipes
+ *       show every valid input doll with its exact output, cycling in lock-step.</li>
+ * </ol>
+ * Recipes marked {@link HiddenFromRecipeViewers} stay out of JEI entirely, even ones its vanilla
+ * plugin would list by itself.
+ */
+@JeiPlugin
+public final class YupJeiPlugin implements IModPlugin {
+
+	public static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Yup.MOD_ID, "jei");
+
+	@Override
+	public ResourceLocation getPluginUid() {
+		return UID;
+	}
+
+	@Override
+	public void registerItemSubtypes(ISubtypeRegistration registration) {
+		registration.registerSubtypeInterpreter(ItemRegistry.PLUSH_ITEM.get(), YupSubtypes.PLUSH);
+		registration.registerSubtypeInterpreter(ItemRegistry.CUSTOM_DECORATION_ITEM.get(), YupSubtypes.CUSTOM_DECORATION);
+		// One registered item per decoration; the flag variants (shiny, gigantic, …) are components.
+		for (DecorativeRegistry.DecorativeEntry entry : DecorativeRegistry.ALL_ENTRIES) {
+			registration.registerSubtypeInterpreter(entry.item().get(), YupSubtypes.DECORATIVE);
+		}
+	}
+
+	@Override
+	public void registerVanillaCategoryExtensions(IVanillaCategoryExtensionRegistration registration) {
+		IExtendableCraftingRecipeCategory crafting = registration.getCraftingCategory();
+		// One catalog per JEI (re)start so a resource reload that adds dolls is picked up, while the
+		// enumeration is shared by every dynamic recipe instead of being rebuilt per recipe.
+		PlushCatalog catalog = new PlushCatalog();
+		crafting.addExtension(YupShapedRecipe.class, new YupShapedRecipeExtension());
+		crafting.addExtension(GiganticPlushRecipe.class, new GiganticPlushRecipeExtension(catalog));
+		crafting.addExtension(ThrowablePlushRecipe.class, PlushTransformRecipeExtension.throwable(catalog));
+	}
+
+	@Override
+	public void registerRecipes(IRecipeRegistration registration) {
+		// JEI's vanilla plugin validates crafting recipes by their vanilla getIngredients() list, which
+		// is empty for all of ours, so it never adds them. Feed them in ourselves; the extensions
+		// registered above take over rendering. (Vanilla-typed recipes such as the compendium books are
+		// handled by JEI directly and must not be re-added here.)
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) {
+			Yup.LOGGER.warn("[JEI] No client level while registering recipes; Pokeblocks recipes will be missing");
+			return;
+		}
+		List<RecipeHolder<CraftingRecipe>> recipes = new ArrayList<>();
+		for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+			CraftingRecipe recipe = holder.value();
+			if (!isYupRecipe(recipe) || recipe instanceof HiddenFromRecipeViewers) continue;
+			recipes.add(holder);
+		}
+		registration.addRecipes(RecipeTypes.CRAFTING, recipes);
+		Yup.LOGGER.info("[JEI] Registered {} Pokeblocks crafting recipes", recipes.size());
+	}
+
+	@Override
+	public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+		// JEI's vanilla plugin adds any crafting recipe with ordinary ingredients on its own; only
+		// hiding them once the runtime exists keeps the ones meant to be discovered in game out.
+		ClientLevel level = Minecraft.getInstance().level;
+		if (level == null) return;
+		List<RecipeHolder<CraftingRecipe>> hidden = new ArrayList<>();
+		for (RecipeHolder<CraftingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+			if (holder.value() instanceof HiddenFromRecipeViewers) hidden.add(holder);
+		}
+		if (!hidden.isEmpty()) {
+			jeiRuntime.getRecipeManager().hideRecipes(RecipeTypes.CRAFTING, hidden);
+		}
+	}
+
+	/** True for the recipe classes this plugin renders (see {@link #registerVanillaCategoryExtensions}). */
+	static boolean isYupRecipe(CraftingRecipe recipe) {
+		return recipe instanceof YupShapedRecipe
+				|| recipe instanceof GiganticPlushRecipe
+				|| recipe instanceof ThrowablePlushRecipe;
+	}
+}

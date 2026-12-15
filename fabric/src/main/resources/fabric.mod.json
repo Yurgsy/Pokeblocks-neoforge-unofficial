@@ -11,13 +11,13 @@
     "environment": "*",
     "entrypoints": {
         "main": [
-          "dev.mrshawn.pokeblocks.PokeblocksFabric"
+          "net.yurgsy.yup.YupFabric"
         ],
         "client": [
-          "dev.mrshawn.pokeblocks.PokeblocksFabricClient"
+          "net.yurgsy.yup.YupFabricClient"
         ],
         "jei_mod_plugin": [
-          "dev.mrshawn.pokeblocks.integration.jei.PokeblocksJeiPlugin"
+          "net.yurgsy.yup.integration.jei.YupJeiPlugin"
         ]
     },
     "mixins": [

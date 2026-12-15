@@ -1,7 +1,7 @@
 package registry;
 
-import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
-import dev.mrshawn.pokeblocks.constants.ModSettings;
+import net.yurgsy.yup.client.model.YupAssetResolver;
+import net.yurgsy.yup.constants.ModSettings;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.resources.Resource;
@@ -63,28 +63,28 @@ class MissingModelCacheTest {
 	@Test
 	void missingDecorationIsProbedOncePerReload() {
 		EmptyCountingResourceManager rm = new EmptyCountingResourceManager();
-		PokeblocksAssetResolver.clearDecorationCache();
+		YupAssetResolver.clearDecorationCache();
 
-		PokeblocksAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
-		PokeblocksAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
+		YupAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
+		YupAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
 		assertEquals(1, rm.probes);
 
-		PokeblocksAssetResolver.clearDecorationCache();
-		PokeblocksAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
+		YupAssetResolver.clearDecorationCache();
+		YupAssetResolver.validatedDecoration(rm, "ghost_decoration_a");
 		assertEquals(2, rm.probes);
 	}
 
 	@Test
-	void missingPokemonIsProbedOncePerReload() {
+	void missingPlushIsProbedOncePerReload() {
 		EmptyCountingResourceManager rm = new EmptyCountingResourceManager();
-		PokeblocksAssetResolver.clearPokemonCache();
+		YupAssetResolver.clearPlushCache();
 
-		assertEquals(ModSettings.DEFAULT_POKEMON, PokeblocksAssetResolver.validatedPokemon(rm, "ghost_pokemon_a"));
-		assertEquals(ModSettings.DEFAULT_POKEMON, PokeblocksAssetResolver.validatedPokemon(rm, "ghost_pokemon_a"));
+		assertEquals(ModSettings.DEFAULT_PLUSH, YupAssetResolver.validatedPlush(rm, "ghost_pokemon_a"));
+		assertEquals(ModSettings.DEFAULT_PLUSH, YupAssetResolver.validatedPlush(rm, "ghost_pokemon_a"));
 		assertEquals(1, rm.probes, "an unregistered pokemon has no variant models to probe either");
 
-		PokeblocksAssetResolver.clearPokemonCache();
-		PokeblocksAssetResolver.validatedPokemon(rm, "ghost_pokemon_a");
+		YupAssetResolver.clearPlushCache();
+		YupAssetResolver.validatedPlush(rm, "ghost_pokemon_a");
 		assertEquals(2, rm.probes);
 	}
 }

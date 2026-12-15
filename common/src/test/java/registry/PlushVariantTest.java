@@ -1,8 +1,8 @@
 package registry;
 
-import dev.mrshawn.pokeblocks.constants.ModSettings;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PlushVariant;
+import net.yurgsy.yup.constants.ModSettings;
+import net.yurgsy.yup.plush.ModelFlag;
+import net.yurgsy.yup.plush.PlushVariant;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -52,9 +52,9 @@ class PlushVariantTest {
 	}
 
 	@Test
-	void blankOrMissingIdIsTheDefaultDoll() {
-		assertEquals(ModSettings.DEFAULT_POKEMON, new PlushVariant("", Set.of()).id());
-		assertEquals(ModSettings.DEFAULT_POKEMON, PlushVariant.readFrom(new CompoundTag()).id());
+	void blankOrMissingIdIsTheDefaultPlush() {
+		assertEquals(ModSettings.DEFAULT_PLUSH, new PlushVariant("", Set.of()).id());
+		assertEquals(ModSettings.DEFAULT_PLUSH, PlushVariant.readFrom(new CompoundTag()).id());
 	}
 
 	@Test

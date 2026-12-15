@@ -1,9 +1,9 @@
 package compendium;
 
-import dev.mrshawn.pokeblocks.compendium.CompendiumKind;
-import dev.mrshawn.pokeblocks.compendium.CompendiumProgress;
-import dev.mrshawn.pokeblocks.compendium.CompendiumProgressStore;
-import dev.mrshawn.pokeblocks.compendium.CompendiumVariantKey;
+import net.yurgsy.yup.compendium.CompendiumKind;
+import net.yurgsy.yup.compendium.CompendiumProgress;
+import net.yurgsy.yup.compendium.CompendiumProgressStore;
+import net.yurgsy.yup.compendium.CompendiumVariantKey;
 import net.minecraft.nbt.CompoundTag;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +28,7 @@ class CompendiumProgressTest {
 
 		CompendiumProgress decoded = CompendiumProgress.decode(progress.encode());
 
-		assertEquals(progress.dolls(), decoded.dolls());
+		assertEquals(progress.plushes(), decoded.plushes());
 	}
 
 	@Test
@@ -36,7 +36,7 @@ class CompendiumProgressTest {
 		assertEquals(CompendiumProgress.EMPTY, CompendiumProgress.decode(CompendiumProgress.EMPTY.encode()));
 
 		CompendiumProgress unicode = new CompendiumProgress(Set.of("flabébé", "nidoran♀"));
-		assertEquals(unicode.dolls(), CompendiumProgress.decode(unicode.encode()).dolls());
+		assertEquals(unicode.plushes(), CompendiumProgress.decode(unicode.encode()).plushes());
 	}
 
 	@Test
@@ -93,8 +93,8 @@ class CompendiumProgressTest {
 		CompendiumProgressStore.saveInto(tag, players);
 		CompendiumProgressStore loaded = CompendiumProgressStore.loadFrom(tag);
 
-		assertEquals(Set.of("pikachu", "eiscue"), loaded.snapshot(alice).dolls());
-		assertEquals(Set.of("luvdisc"), loaded.snapshot(bob).dolls());
+		assertEquals(Set.of("pikachu", "eiscue"), loaded.snapshot(alice).plushes());
+		assertEquals(Set.of("luvdisc"), loaded.snapshot(bob).plushes());
 		assertEquals(CompendiumProgress.EMPTY, loaded.snapshot(UUID.randomUUID()));
 	}
 
@@ -130,7 +130,7 @@ class CompendiumProgressTest {
 		assertTrue(store.record(player, CompendiumKind.DOLL, "combee female"));
 		assertTrue(store.record(player, CompendiumKind.DOLL, "combee male"));
 		assertFalse(store.record(player, CompendiumKind.DOLL, "combee female"));
-		assertEquals(Set.of("combee female", "combee male"), store.snapshot(player).dolls());
+		assertEquals(Set.of("combee female", "combee male"), store.snapshot(player).plushes());
 	}
 
 	@Test
@@ -145,6 +145,6 @@ class CompendiumProgressTest {
 		assertFalse(store.record(player, CompendiumKind.DOLL, "pikachu"));
 		assertFalse(store.record(player, CompendiumKind.DOLL, "PIKACHU"));
 
-		assertEquals(Set.of("pikachu"), store.snapshot(player).dolls());
+		assertEquals(Set.of("pikachu"), store.snapshot(player).plushes());
 	}
 }

@@ -1,15 +1,19 @@
-# Plushies Unlimited (Pokeblocks Lite)
+# YUP! Unlimited Plushies
 
-Adds plushies to the game.
-Forked from MrShawns pokeblocks mod, aims to reduce AI assets to zero and then expand beyond Pokemon.
+Want plushies, you're in the right place.
+
+A mod splitting off of MrShawns wonderful work on PokeBlocks, we aim to support your plushie needs with plenty of plushies and an easy time of adding more to your game!
 
 1.21.1 mod for NeoForge and Fabric.
 
 ## Features
 
-* **3D Animated Models**: Over 100 plushies.
-* **Variants**: Includes Shiny, posed, animated, and gigantic versions.
-* **Multiloader Support**: Compatible with NeoForge and Fabric.
+pet them
+
+squish them
+
+sacrifice them to gamble for more! (wip)
+
 
 ## Configuration
 
@@ -52,12 +56,11 @@ fail until the host is back.
 ## Credits and License
 
 * **Original Author**: Shawn11564 (MrShawn)
-* **Author**: I'd still say it's Shawn11564 until meaningful additions are added
-* **Contributors**: KaptainWutax, Yurgsy
+* **Author**: Yurgsy
+* **Contributors**: KaptainWutax, Yurgsy, Claude ig? (I kept some backend code MrShawn made with Claude)
 * **License**: [CC BY-NC-SA 4.0](LICENSE). This covers the code and all assets. You may share and
   adapt them for non-commercial purposes if you credit the authors and release your changes under
   the same license.
 
 Pokémon and all related names, designs and trademarks belong to Nintendo, Game Freak, Creatures Inc.
-and The Pokémon Company. They are not covered by this license. Pokeblocks is an unofficial fan
-project and is not affiliated with or endorsed by them.
+and The Pokémon Company. They are not covered by this license. YUP! Unlimited Plushies is an unofficial fan project and is not affiliated with or endorsed by them.

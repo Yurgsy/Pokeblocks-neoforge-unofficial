@@ -1,9 +1,9 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.shape.Affine3;
-import dev.mrshawn.pokeblocks.shape.GeoGeometry;
-import dev.mrshawn.pokeblocks.shape.GeoPose;
-import dev.mrshawn.pokeblocks.shape.GeoShapeCompiler;
+import net.yurgsy.yup.shape.Affine3;
+import net.yurgsy.yup.shape.GeoGeometry;
+import net.yurgsy.yup.shape.GeoPose;
+import net.yurgsy.yup.shape.GeoShapeCompiler;
 import org.junit.jupiter.api.Test;
 
 import java.net.URL;

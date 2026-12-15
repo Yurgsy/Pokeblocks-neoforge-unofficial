@@ -1,14 +1,14 @@
 package item;
 
-import dev.mrshawn.pokeblocks.config.PokeblocksConfig;
-import dev.mrshawn.pokeblocks.item.DollRarity;
-import dev.mrshawn.pokeblocks.item.DollRarityAcquisitionDivisors;
-import dev.mrshawn.pokeblocks.item.DollRarityIgnoredFlags;
-import dev.mrshawn.pokeblocks.item.DollRarityOverrides;
-import dev.mrshawn.pokeblocks.item.RarityScoreCalculator;
-import dev.mrshawn.pokeblocks.item.RarityScoreCalculator.DollVariant;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
+import net.yurgsy.yup.config.YupConfig;
+import net.yurgsy.yup.item.PlushRarity;
+import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
+import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
+import net.yurgsy.yup.item.PlushRarityOverrides;
+import net.yurgsy.yup.item.RarityScoreCalculator;
+import net.yurgsy.yup.item.RarityScoreCalculator.ScoredVariant;
+import net.yurgsy.yup.plush.ModelFlag;
+import net.yurgsy.yup.registry.PlushRegistry;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -64,19 +64,19 @@ public class LootRaritySimulationTest {
 
 	// ── State ────────────────────────────────────────────────────────────
 
-	private static List<DollVariant> variants;
+	private static List<ScoredVariant> variants;
 	private static double totalWeight;
 
 	@BeforeAll
 	static void setUp() throws Exception {
 		Path tempDir = Files.createTempDirectory("pokeblocks-test");
-		DollRarityOverrides.initialize(tempDir);
-		DollRarityIgnoredFlags.initialize(tempDir);
-		DollRarityAcquisitionDivisors.initialize(tempDir);
-		PokeblocksConfig.reload();
-		Set<ModelFlag> excluded = PokeblocksConfig.getExcludedLootFlags();
+		PlushRarityOverrides.initialize(tempDir);
+		PlushRarityIgnoredFlags.initialize(tempDir);
+		PlushRarityAcquisitionDivisors.initialize(tempDir);
+		YupConfig.reload();
+		Set<ModelFlag> excluded = YupConfig.getExcludedLootFlags();
 		variants = RarityScoreCalculator.computeAllVariants(excluded);
-		totalWeight = variants.stream().mapToDouble(DollVariant::weight).sum();
+		totalWeight = variants.stream().mapToDouble(ScoredVariant::weight).sum();
 
 		assertFalse(variants.isEmpty(), "No variants found — is the registry initialized?");
 		assertTrue(totalWeight > 0, "Total weight must be positive");
@@ -112,7 +112,7 @@ public class LootRaritySimulationTest {
 		int failed = 0;
 		int skippedTooRare = 0;
 
-		Map<DollRarity, List<Double>> deviationsByRarity = new EnumMap<>(DollRarity.class);
+		Map<PlushRarity, List<Double>> deviationsByRarity = new EnumMap<>(PlushRarity.class);
 
 		StringBuilder report = new StringBuilder();
 		report.append(String.format("%-30s %-12s %-10s %-10s %-10s %-8s%n",
@@ -120,7 +120,7 @@ public class LootRaritySimulationTest {
 		report.append("-".repeat(85)).append("\n");
 
 		for (int i = 0; i < variants.size(); i++) {
-			DollVariant v = variants.get(i);
+			ScoredVariant v = variants.get(i);
 			double expectedPct = (v.weight() / totalWeight) * 100.0;
 			double observedPct = ((double) counts[i] / TOTAL_ROLLS) * 100.0;
 
@@ -139,7 +139,7 @@ public class LootRaritySimulationTest {
 			if (pass) passed++;
 			else failed++;
 
-			String variantName = v.pokemon() + (v.flags().isEmpty() ? "" : " " + v.flags());
+			String variantName = v.plush() + (v.flags().isEmpty() ? "" : " " + v.flags());
 			String status = pass ? "PASS" : "FAIL";
 
 			deviationsByRarity.computeIfAbsent(v.rarity(), k -> new ArrayList<>()).add(deviation);
@@ -160,7 +160,7 @@ public class LootRaritySimulationTest {
 				"Rarity", "Count", "Avg Deviation", "Max Deviation"));
 		report.append("-".repeat(55)).append("\n");
 
-		for (DollRarity rarity : DollRarity.values()) {
+		for (PlushRarity rarity : PlushRarity.values()) {
 			List<Double> devs = deviationsByRarity.get(rarity);
 			if (devs == null || devs.isEmpty()) continue;
 
@@ -202,30 +202,30 @@ public class LootRaritySimulationTest {
 
 	@Test
 	void verifyNoZeroWeightVariants() {
-		for (DollVariant v : variants) {
+		for (ScoredVariant v : variants) {
 			assertTrue(v.weight() > 0,
-					"Variant " + v.pokemon() + " " + v.flags() + " has zero weight");
+					"Variant " + v.plush() + " " + v.flags() + " has zero weight");
 		}
 	}
 
 	@Test
 	void verifyRarityOrdering() {
-		Map<DollRarity, DoubleSummaryStatistics> statsByRarity = new EnumMap<>(DollRarity.class);
+		Map<PlushRarity, DoubleSummaryStatistics> statsByRarity = new EnumMap<>(PlushRarity.class);
 
-		for (DollVariant v : variants) {
+		for (ScoredVariant v : variants) {
 			statsByRarity.computeIfAbsent(v.rarity(), k -> new DoubleSummaryStatistics())
 					.accept(v.weight());
 		}
 
-		DollRarity[] orderedTiers = {
-				DollRarity.COMMON, DollRarity.UNCOMMON, DollRarity.RARE,
-				DollRarity.EPIC, DollRarity.LEGENDARY, DollRarity.SHINY
+		PlushRarity[] orderedTiers = {
+				PlushRarity.COMMON, PlushRarity.UNCOMMON, PlushRarity.RARE,
+				PlushRarity.EPIC, PlushRarity.LEGENDARY, PlushRarity.SHINY
 		};
 
 		Double prevAvg = null;
-		DollRarity prevRarity = null;
+		PlushRarity prevRarity = null;
 
-		for (DollRarity tier : orderedTiers) {
+		for (PlushRarity tier : orderedTiers) {
 			DoubleSummaryStatistics stats = statsByRarity.get(tier);
 			if (stats == null || stats.getCount() == 0) continue;
 
@@ -243,14 +243,14 @@ public class LootRaritySimulationTest {
 
 	@Test
 	void verifyAllRegisteredVariantsAreCovered() {
-		List<DollVariant> allVariants = RarityScoreCalculator.computeAllVariants(EnumSet.noneOf(ModelFlag.class));
+		List<ScoredVariant> allVariants = RarityScoreCalculator.computeAllVariants(EnumSet.noneOf(ModelFlag.class));
 
-		Set<ModelFlag> excluded = PokeblocksConfig.getExcludedLootFlags();
+		Set<ModelFlag> excluded = YupConfig.getExcludedLootFlags();
 
-		List<DollVariant> expectedInSim = new ArrayList<>();
-		List<DollVariant> expectedExcluded = new ArrayList<>();
+		List<ScoredVariant> expectedInSim = new ArrayList<>();
+		List<ScoredVariant> expectedExcluded = new ArrayList<>();
 
-		for (DollVariant v : allVariants) {
+		for (ScoredVariant v : allVariants) {
 			boolean hasExcludedFlag = v.flags().stream().anyMatch(excluded::contains);
 			if (hasExcludedFlag) {
 				expectedExcluded.add(v);
@@ -264,19 +264,19 @@ public class LootRaritySimulationTest {
 						+ expectedInSim.size() + " (total " + allVariants.size()
 						+ " minus " + expectedExcluded.size() + " excluded)");
 
-		Set<String> registeredPokemon = PokemonRegistry.ALL_POKEMON.keySet();
-		Set<String> simulatedPokemon = new HashSet<>();
-		for (DollVariant v : variants) {
-			simulatedPokemon.add(v.pokemon());
+		Set<String> registeredPlush = PlushRegistry.ALL_PLUSHES.keySet();
+		Set<String> simulatedPlush = new HashSet<>();
+		for (ScoredVariant v : variants) {
+			simulatedPlush.add(v.plush());
 		}
 
-		Set<String> missingPokemon = new HashSet<>(registeredPokemon);
-		missingPokemon.removeAll(simulatedPokemon);
+		Set<String> missingPlush = new HashSet<>(registeredPlush);
+		missingPlush.removeAll(simulatedPlush);
 
 		Set<String> trulyMissing = new HashSet<>();
-		for (String name : missingPokemon) {
+		for (String name : missingPlush) {
 			boolean allExcluded = allVariants.stream()
-					.filter(v -> v.pokemon().equals(name))
+					.filter(v -> v.plush().equals(name))
 					.allMatch(v -> v.flags().stream().anyMatch(excluded::contains));
 			if (!allExcluded) {
 				trulyMissing.add(name);
@@ -287,29 +287,29 @@ public class LootRaritySimulationTest {
 				"These pokemon have non-excluded variants but are missing from the simulation: " + trulyMissing);
 
 		System.out.println("\n=== Coverage Report ===");
-		System.out.println("Registered pokemon: " + registeredPokemon.size());
-		System.out.println("Pokemon in simulation: " + simulatedPokemon.size());
-		System.out.println("Pokemon excluded (all variants filtered): " + missingPokemon.size());
+		System.out.println("Registered pokemon: " + registeredPlush.size());
+		System.out.println("Pokemon in simulation: " + simulatedPlush.size());
+		System.out.println("Pokemon excluded (all variants filtered): " + missingPlush.size());
 		System.out.println("Total variants (all): " + allVariants.size());
 		System.out.println("Variants in simulation: " + variants.size());
 		System.out.println("Variants excluded: " + expectedExcluded.size());
 
 		System.out.println("\n=== Variants per Pokemon ===");
-		Map<String, Integer> variantsPerPokemon = new TreeMap<>();
-		for (DollVariant v : variants) {
-			variantsPerPokemon.merge(v.pokemon(), 1, Integer::sum);
+		Map<String, Integer> variantsPerPlush = new TreeMap<>();
+		for (ScoredVariant v : variants) {
+			variantsPerPlush.merge(v.plush(), 1, Integer::sum);
 		}
-		for (var entry : variantsPerPokemon.entrySet()) {
+		for (var entry : variantsPerPlush.entrySet()) {
 			System.out.printf("  %-25s %d variants%n", entry.getKey(), entry.getValue());
 		}
 	}
 
 	@Test
 	void printRarityDistribution() {
-		Map<DollRarity, Integer> countByRarity = new EnumMap<>(DollRarity.class);
-		Map<DollRarity, Double> weightByRarity = new EnumMap<>(DollRarity.class);
+		Map<PlushRarity, Integer> countByRarity = new EnumMap<>(PlushRarity.class);
+		Map<PlushRarity, Double> weightByRarity = new EnumMap<>(PlushRarity.class);
 
-		for (DollVariant v : variants) {
+		for (ScoredVariant v : variants) {
 			countByRarity.merge(v.rarity(), 1, Integer::sum);
 			weightByRarity.merge(v.rarity(), v.weight(), Double::sum);
 		}
@@ -319,7 +319,7 @@ public class LootRaritySimulationTest {
 				"Rarity", "Count", "Total Weight", "% of Pool");
 		System.out.println("-".repeat(55));
 
-		for (DollRarity rarity : DollRarity.values()) {
+		for (PlushRarity rarity : PlushRarity.values()) {
 			int count = countByRarity.getOrDefault(rarity, 0);
 			double weight = weightByRarity.getOrDefault(rarity, 0.0);
 			if (count == 0) continue;

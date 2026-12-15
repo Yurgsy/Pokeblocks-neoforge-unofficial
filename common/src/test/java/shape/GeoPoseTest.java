@@ -1,7 +1,7 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.shape.GeoGeometry;
-import dev.mrshawn.pokeblocks.shape.GeoPose;
+import net.yurgsy.yup.shape.GeoGeometry;
+import net.yurgsy.yup.shape.GeoPose;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;

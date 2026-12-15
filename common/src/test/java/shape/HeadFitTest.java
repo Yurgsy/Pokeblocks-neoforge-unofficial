@@ -1,6 +1,6 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.shape.HeadFit;
+import net.yurgsy.yup.shape.HeadFit;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -22,14 +22,14 @@ class HeadFitTest {
 	// --- Fit policy ---------------------------------------------------------------------------------
 
 	@Test
-	void regularDollKeepsItsScaleAndAnchorsItsBase() {
+	void regularPlushKeepsItsScaleAndAnchorsItsBase() {
 		HeadFit.Fit fit = HeadFit.fit(DOLL, false);
 		assertEquals(HeadFit.BASE_SCALE, fit.scale(), EPS, "small dolls are not rescaled");
 		assertEquals(0, fit.anchorY(), EPS);
 	}
 
 	@Test
-	void giganticDollGetsTheHeldContextsMultiplier() {
+	void giganticPlushGetsTheHeldContextsMultiplier() {
 		assertEquals(HeadFit.BASE_SCALE * HeadFit.GIGANTIC_MULTIPLIER,
 				HeadFit.fit(DOLL, true).scale(), EPS);
 	}
@@ -48,7 +48,7 @@ class HeadFitTest {
 	}
 
 	@Test
-	void missingBoundsFallBackToTheLegacyDollBox() {
+	void missingBoundsFallBackToTheLegacyPlushBox() {
 		HeadFit.Fit fit = HeadFit.fit(null, false);
 		assertEquals(HeadFit.BASE_SCALE, fit.scale(), EPS);
 		assertEquals(0, fit.anchorY(), EPS);
@@ -65,7 +65,7 @@ class HeadFitTest {
 	// --- Pose-op composition ------------------------------------------------------------------------
 
 	@Test
-	void bottomOfTheDollLandsOnTheSeatPlane() {
+	void bottomOfThePlushLandsOnTheSeatPlane() {
 		float[] ops = HeadFit.headPoseOps(DOLL, false);
 		// The model's bottom-center (geo origin, since minY == 0)...
 		double[] display = mapToDisplay(ops, 0, 0, 0);
@@ -107,7 +107,7 @@ class HeadFitTest {
 	// --- Base-anchored gigantic scale (inventory / hand / ground / frame contexts) --------------------
 
 	@Test
-	void anchoredScaleKeepsEveryDollBaseAtTheSameHeight() {
+	void anchoredScaleKeepsEveryPlushBaseAtTheSameHeight() {
 		// 1.4 = gigantic inventory factor (0.7/0.5), 1.5 = gigantic held factor (0.75/0.5).
 		for (float scale : new float[]{1.4f, 1.5f}) {
 			float[] ops = HeadFit.anchoredScaleOps(scale);

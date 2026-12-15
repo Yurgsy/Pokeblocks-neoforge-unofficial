@@ -1,9 +1,9 @@
 package registry;
 
-import dev.mrshawn.pokeblocks.client.model.PokeblocksAssetResolver;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PokemonData;
-import dev.mrshawn.pokeblocks.registry.PokemonRegistry;
+import net.yurgsy.yup.client.model.YupAssetResolver;
+import net.yurgsy.yup.plush.ModelFlag;
+import net.yurgsy.yup.plush.PlushData;
+import net.yurgsy.yup.registry.PlushRegistry;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;
@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * it must be matched with the same most-specific-first flag ladder the regular texture uses.
  * <p>
  * Both halves are exercised without a Minecraft bootstrap: the registry scan is plain file-name
- * parsing, and {@link PokeblocksAssetResolver#resolveSqueakFramePaths} takes an existence predicate
+ * parsing, and {@link YupAssetResolver#resolveSqueakFramePaths} takes an existence predicate
  * in place of a {@code ResourceManager}.
  */
 class SqueakTextureTest {
@@ -36,7 +36,7 @@ class SqueakTextureTest {
 	// --- Registry: squeak textures are not dolls or variants ------------------
 
 	@Test
-	void squeakTexturesDoNotRegisterDollsOrVariants() {
+	void squeakTexturesDoNotRegisterPlushesOrVariants() {
 		Set<String> models = Set.of("pokedoll_squeaktest.geo.json");
 		Set<String> textures = Set.of(
 				"pokedoll_squeaktest_texture.png",
@@ -47,12 +47,12 @@ class SqueakTextureTest {
 				// make that combination valid — it would offer a variant the game can't render.
 				"pokedoll_squeaktest__zenith_squeak_texture.png");
 
-		PokemonRegistry.registerFromFileNames(models, textures, Set.of(), "unit-test");
+		PlushRegistry.registerFromFileNames(models, textures, Set.of(), "unit-test");
 
-		assertTrue(PokemonRegistry.isRegistered("squeaktest"));
-		assertFalse(PokemonRegistry.isRegistered("squeaktest__squeak"), "a squeak texture is not a doll");
+		assertTrue(PlushRegistry.isRegistered("squeaktest"));
+		assertFalse(PlushRegistry.isRegistered("squeaktest__squeak"), "a squeak texture is not a doll");
 
-		PokemonData data = PokemonRegistry.getPokemonData("squeaktest");
+		PlushData data = PlushRegistry.getPlushData("squeaktest");
 		assertNotNull(data);
 		assertTrue(data.isValidCombination(EnumSet.noneOf(ModelFlag.class)), "the base variant still exists");
 		assertFalse(data.isValidCombination(EnumSet.of(ModelFlag.ZENITH)),
@@ -61,21 +61,21 @@ class SqueakTextureTest {
 
 	@Test
 	void squeakTextureNamesAreRecognizedButRealNamesAreNot() {
-		assertTrue(PokemonRegistry.isSqueakTexture("pikachu__squeak"));
-		assertTrue(PokemonRegistry.isSqueakTexture("pikachu__squeak_texture"));
-		assertTrue(PokemonRegistry.isSqueakTexture("pikachu__shiny_squeak_2_texture"));
-		assertTrue(PokemonRegistry.isSqueakTexture("pikachu__squeak_12"));
+		assertTrue(PlushRegistry.isSqueakTexture("pikachu__squeak"));
+		assertTrue(PlushRegistry.isSqueakTexture("pikachu__squeak_texture"));
+		assertTrue(PlushRegistry.isSqueakTexture("pikachu__shiny_squeak_2_texture"));
+		assertTrue(PlushRegistry.isSqueakTexture("pikachu__squeak_12"));
 		// A doll whose own id merely contains "squeak" is a normal texture.
-		assertFalse(PokemonRegistry.isSqueakTexture("pikachu_squeaker_texture"));
-		assertFalse(PokemonRegistry.isSqueakTexture("pikachu_squeak_texture"), "no separator: squeak is part of the id");
-		assertFalse(PokemonRegistry.isSqueakTexture("pikachu__shiny_texture"));
+		assertFalse(PlushRegistry.isSqueakTexture("pikachu_squeaker_texture"));
+		assertFalse(PlushRegistry.isSqueakTexture("pikachu_squeak_texture"), "no separator: squeak is part of the id");
+		assertFalse(PlushRegistry.isSqueakTexture("pikachu__shiny_texture"));
 	}
 
 	// --- Resolution: numbering ------------------------------------------------
 
 	@Test
 	void numberedFramesResolveInOrderAndStopAtTheFirstGap() {
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
 				TEX + "pokedoll_pikachu__squeak_1_texture.png",
 				TEX + "pokedoll_pikachu__squeak_2_texture.png",
 				TEX + "pokedoll_pikachu__squeak_3_texture.png",
@@ -90,7 +90,7 @@ class SqueakTextureTest {
 
 	@Test
 	void numberedFramesWinOverTheUnnumberedFile() {
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(), pack(
 				TEX + "pokedoll_pikachu__squeak_texture.png",
 				TEX + "pokedoll_pikachu__squeak_1_texture.png",
 				TEX + "pokedoll_pikachu__squeak_2_texture.png"));
@@ -102,7 +102,7 @@ class SqueakTextureTest {
 
 	@Test
 	void aLoneUnnumberedFileIsUsedForEverySqueak() {
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
 				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
 
 		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);
@@ -110,7 +110,7 @@ class SqueakTextureTest {
 
 	@Test
 	void barePngIsAcceptedLikeEveryOtherTexture() {
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
 				pack(TEX + "pokedoll_pikachu__squeak_1.png", TEX + "pokedoll_pikachu__squeak_2.png"));
 
 		assertEquals(List.of(
@@ -120,7 +120,7 @@ class SqueakTextureTest {
 
 	@Test
 	void noSqueakTextureResolvesToNothing() {
-		assertTrue(PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
+		assertTrue(YupAssetResolver.resolveSqueakFramePaths("pikachu", Set.of(),
 				pack(TEX + "pokedoll_pikachu_texture.png")).isEmpty());
 	}
 
@@ -129,7 +129,7 @@ class SqueakTextureTest {
 	@Test
 	void theMostSpecificFlagMatchWins() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.ZENITH);
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
 				TEX + "pokedoll_pikachu__squeak_texture.png",
 				TEX + "pokedoll_pikachu__shiny_squeak_texture.png",
 				TEX + "pokedoll_pikachu__shiny_zenith_squeak_texture.png"));
@@ -140,19 +140,19 @@ class SqueakTextureTest {
 	@Test
 	void flagsAreMatchedInAlphabeticalOrderOnly() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.NOICE);
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("eiscue", flags,
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("eiscue", flags,
 				pack(TEX + "pokedoll_eiscue__noice_shiny_squeak_texture.png"));
 		assertEquals(List.of(TEX + "pokedoll_eiscue__noice_shiny_squeak_texture.png"), frames);
 
 		// Out-of-order names are not canonical and are never probed.
-		assertTrue(PokeblocksAssetResolver.resolveSqueakFramePaths("eiscue", flags,
+		assertTrue(YupAssetResolver.resolveSqueakFramePaths("eiscue", flags,
 				pack(TEX + "pokedoll_eiscue__shiny_noice_squeak_texture.png")).isEmpty());
 	}
 
 	@Test
 	void oneSharedSqueakTextureServesEveryVariant() {
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY, ModelFlag.ZENITH);
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", flags,
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags,
 				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
 
 		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);
@@ -163,7 +163,7 @@ class SqueakTextureTest {
 		// The shiny variant supplies its own 2-frame sequence; the base doll's 3 frames must not
 		// be spliced onto the end of it.
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.SHINY);
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags, pack(
 				TEX + "pokedoll_pikachu__shiny_squeak_1_texture.png",
 				TEX + "pokedoll_pikachu__shiny_squeak_2_texture.png",
 				TEX + "pokedoll_pikachu__squeak_1_texture.png",
@@ -180,7 +180,7 @@ class SqueakTextureTest {
 		// GIGANTIC only scales the model; it never gets its own texture, squeak or otherwise.
 		Set<ModelFlag> flags = EnumSet.of(ModelFlag.GIGANTIC);
 		assertFalse(ModelFlag.GIGANTIC.affectsTexture());
-		List<String> frames = PokeblocksAssetResolver.resolveSqueakFramePaths("pikachu", flags,
+		List<String> frames = YupAssetResolver.resolveSqueakFramePaths("pikachu", flags,
 				pack(TEX + "pokedoll_pikachu__squeak_texture.png"));
 
 		assertEquals(List.of(TEX + "pokedoll_pikachu__squeak_texture.png"), frames);

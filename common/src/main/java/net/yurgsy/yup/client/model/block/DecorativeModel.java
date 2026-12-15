@@ -1,0 +1,69 @@
+package net.yurgsy.yup.client.model.block;
+
+import net.yurgsy.yup.Yup;
+import net.yurgsy.yup.block.custom.decorative.DecorativeDefinition;
+import net.yurgsy.yup.block.entity.custom.DecorativeBlockEntity;
+import net.yurgsy.yup.client.model.YupAssetResolver;
+import net.yurgsy.yup.client.renderer.YupRenderTypes;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.model.DefaultedBlockGeoModel;
+
+public class DecorativeModel extends DefaultedBlockGeoModel<DecorativeBlockEntity> {
+	private final DecorativeDefinition definition;
+
+	public DecorativeModel(DecorativeDefinition definition) {
+		super(ResourceLocation.fromNamespaceAndPath(Yup.MOD_ID, definition.modelPrefix()));
+		this.definition = definition;
+	}
+
+	@Override
+	public BakedGeoModel getBakedModel(ResourceLocation location) {
+		try {
+			return super.getBakedModel(location);
+		} catch (RuntimeException e) {
+			ResourceLocation fallback = ResourceLocation.fromNamespaceAndPath(
+					Yup.MOD_ID,
+					"geo/block/" + definition.modelPrefix() + ".geo.json"
+			);
+			return super.getBakedModel(fallback);
+		}
+	}
+
+	@Override
+	public ResourceLocation getModelResource(DecorativeBlockEntity animatable) {
+		return ResourceLocation.fromNamespaceAndPath(
+				Yup.MOD_ID,
+				definition.modelPath(animatable.getActiveFlags(), animatable.getNbtLookup())
+		);
+	}
+
+	@Override
+	public ResourceLocation getTextureResource(DecorativeBlockEntity animatable) {
+		ResourceManager rm = Minecraft.getInstance().getResourceManager();
+		String basePath = definition.texturePath(animatable.getActiveFlags(), animatable.getNbtLookup());
+		return YupAssetResolver.decorativeTexture(rm, basePath, definition.modelPrefix());
+	}
+
+	@Override
+	public ResourceLocation getAnimationResource(DecorativeBlockEntity animatable) {
+		if (!definition.hasAnimation()) {
+			return ResourceLocation.fromNamespaceAndPath(
+					Yup.MOD_ID,
+					"animations/block/empty.animation.json"
+			);
+		}
+		return ResourceLocation.fromNamespaceAndPath(
+				Yup.MOD_ID,
+				definition.animationPath(animatable.getNbtLookup())
+		);
+	}
+
+	@Override
+	public RenderType getRenderType(DecorativeBlockEntity animatable, ResourceLocation texture) {
+		return YupRenderTypes.forModel(definition.modelPrefix(), texture);
+	}
+}

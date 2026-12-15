@@ -1,7 +1,7 @@
 package registry;
 
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
-import dev.mrshawn.pokeblocks.pokemon.PlushNames;
+import net.yurgsy.yup.plush.ModelFlag;
+import net.yurgsy.yup.plush.PlushNames;
 import org.junit.jupiter.api.Test;
 
 import java.util.EnumSet;

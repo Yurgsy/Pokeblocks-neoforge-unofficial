@@ -83,7 +83,7 @@ RARITIES = ["none", "common", "uncommon", "rare", "epic", "legendary", "shiny", 
 # we fall back to the baked-in table, which is only a best-effort snapshot.
 # `python doll_uploader.py --self-test` prints the source.
 # --------------------------------------------------------------------------- #
-MODELFLAG_JAVA = REPO_ROOT / "common" / "src" / "main" / "java" / "dev" / "mrshawn" / "pokeblocks" / "pokemon" / "ModelFlag.java"
+MODELFLAG_JAVA = REPO_ROOT / "common" / "src" / "main" / "java" / "net" / "yurgsy" / "yup" / "plush" / "ModelFlag.java"
 
 
 @dataclass(frozen=True)

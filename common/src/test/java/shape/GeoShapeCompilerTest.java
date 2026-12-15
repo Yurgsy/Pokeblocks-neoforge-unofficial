@@ -1,8 +1,8 @@
 package shape;
 
-import dev.mrshawn.pokeblocks.shape.Affine3;
-import dev.mrshawn.pokeblocks.shape.GeoGeometry;
-import dev.mrshawn.pokeblocks.shape.GeoShapeCompiler;
+import net.yurgsy.yup.shape.Affine3;
+import net.yurgsy.yup.shape.GeoGeometry;
+import net.yurgsy.yup.shape.GeoShapeCompiler;
 import org.junit.jupiter.api.Test;
 
 import java.io.InputStream;
@@ -183,7 +183,7 @@ class GeoShapeCompilerTest {
 	// --- A real shipped model ----------------------------------------------------------------------
 
 	@Test
-	void realLuvdiscModelStaysWithinExtentAtEveryDollRotation() throws Exception {
+	void realLuvdiscModelStaysWithinExtentAtEveryPlushRotation() throws Exception {
 		byte[] bytes;
 		try (InputStream in = GeoShapeCompilerTest.class
 				.getResourceAsStream("/assets/pokeblocks/geo/block/pokedoll_luvdisc.geo.json")) {

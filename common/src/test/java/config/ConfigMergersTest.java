@@ -3,7 +3,7 @@ package config;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.mrshawn.pokeblocks.config.ConfigMergers;
+import net.yurgsy.yup.config.ConfigMergers;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

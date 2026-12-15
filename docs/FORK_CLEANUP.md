@@ -190,10 +190,22 @@ Posted the top `CHANGELOG.md` section and the jars to Discord on every push (`di
          from it. Left as is (they differ on purpose or need a decision): squeak texture (block only),
          item-vs-block render type, raw-vs-validated id in the animation controllers, jar-first hitbox
          reads in `DollShapes`.
-4. **Rename** to uplush / plushies-unlimited, during or right after step 3. One term everywhere
-   (`pokedoll` for now, `uplush` later) instead of doll/pokedoll/pokemon/figurine.
-5. **Collapse figurines into plushies:** remove redundant figurine files and code; names and
-   descriptions move to plushie terms.
+4. **Rename to "YUP! Unlimited Plushies!"** Decisions:
+   - Mod id, namespace and command: `yup` (`/yup give`, other subcommands keep their names).
+   - Package and Maven group: `net.yurgsy.yup`. Version `0.x` until the move away from the original
+     mod is complete (this step, core features and bug fixes); then 1.0.
+   - Mod-level classes use `Yup` (`Yup`, `YupConfig`, `YupLog`, `YupFabric`, …). Plushies are
+     "plush": `PlushBlock`, `PlushItem`, `PlushRegistry`, …, block/item id `yup:plush`. The mod is
+     about plushes but not only (future salvaging, lucky blocks), so mod-level names stay `Yup`.
+   - Asset files: `plush_<id>__<flags>` is canonical; `yup_`, `yupplush_` and `pokedoll_` are
+     accepted by the server pack builder and the migration tool, which rename them to `plush_`.
+   - Config folder `config/yup/`, files `plush_rarity.json`, `plush_names.json`, … Item NBT key
+     `plush` (`{id:"yup:plush", plush:"applin", shiny:1b}`).
+   - "pokemon" only appears in Pokémon-specific content (decorations like `applin_basket`, plush ids).
+   - Clean break: no world or server has run this fork yet, so no old-id remapping.
+   - Parts: 4a code (package, class, method and variable names), 4b ids and data (namespace, assets,
+     NBT key, commands, config, lang, network ids), 4c metadata, docs, wiki, tools.
+5. ~~Collapse figurines into plushies~~ (done in 3b-1).
 6. **Config files:** consolidate the override loaders.
 7. **Fix remaining and new bugs.**
 8. **Fix legacy references** (stale comments etc., low priority).
@@ -230,9 +242,9 @@ out of scope.
 
 ### Backlog
 - [ ] Investigate the compendium.
-- [ ] Rename pokedoll / pokeblock to `uplush` / `uplushblock` everywhere; project name to
-      `unlimited-plushies`; package/author `dev.mrshawn` to `yurgsy` with a `.net` domain. Use
-      "plushie"/"plush" as the project's term instead of "doll".
+- [ ] Rename to "YUP! Unlimited Plushies!" (`yup`, `net.yurgsy.yup`, plush term): see Plan step 4.
+- [ ] Compatibility with the original Pokeblocks: when both are installed (mod id `pokeblocks`), YUP
+      disables itself and tells the player in chat (and the log) why.
 - [ ] Loot box / lucky block and scrap system: scrap plushies into rarity-matched plushie material
       (shears, stonecutter, maybe loom), combine material into higher rarities, or craft a lucky
       block that drops a random plushie.
@@ -246,15 +258,16 @@ out of scope.
 - [ ] Comparator signal based on a placed plushie's rotation.
 - [ ] Sophisticated Backpacks compatibility: a plushie upgrade that renders the backpack as the
       selected plushie for all players.
-- [ ] Revise the file naming scheme to support multi-word ids (e.g. `mik_03`, `red_communism`
-      currently can't be told apart from flag suffixes reliably).
+- [x] Revise the file naming scheme to support multi-word ids (done in 3b-2: `__` separates the
+      id from its flags).
 - [ ] Restrict `interactable` features (state cycling) to using an item on the plushie (a stick).
 - [ ] Give the mod/plushies a dedicated creative tab (non-critical). The code currently registers
       three tabs (`pokeblocks_1_regular`, `pokeblocks_2_gigantics`, `pokeblocks_3_misc`); check how
       they show up in game and what's missing.
-- [ ] Remove figurines as a separate item class; plushies cover all of them. The `sealed` trait
-      shows the model's `box` bone (hidden otherwise). The `devoured` figurine variant becomes an
-      `interactable` state. Boxless figurines and their poses stay until then.
+- [x] Remove figurines as a separate item class (done in 3b-1). Still to do: the `sealed` trait
+      shows the model's `box` bone (hidden otherwise); the devoured state asset
+      (`amongsans1015__state_1`) becomes an `interactable` state; the pose code (sit/walk/strike,
+      `archive/poses/`) gets wired to figurine-style plushies (model-type flag or states).
 
 ## 2. Other AI-written text
 

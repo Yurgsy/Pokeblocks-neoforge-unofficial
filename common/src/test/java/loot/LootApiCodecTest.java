@@ -5,10 +5,10 @@ import com.google.gson.JsonParser;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
-import dev.mrshawn.pokeblocks.item.DollRarity;
-import dev.mrshawn.pokeblocks.item.loot.DollItemPredicate;
-import dev.mrshawn.pokeblocks.item.loot.RandomDollFunction;
-import dev.mrshawn.pokeblocks.pokemon.ModelFlag;
+import net.yurgsy.yup.item.PlushRarity;
+import net.yurgsy.yup.item.loot.PlushItemPredicate;
+import net.yurgsy.yup.item.loot.RandomPlushFunction;
+import net.yurgsy.yup.plush.ModelFlag;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -42,67 +42,67 @@ class LootApiCodecTest {
 	}
 
 	@Test
-	void randomDollRoundTripsAllParameters() {
-		RandomDollFunction parsed = parse(RandomDollFunction.CODEC.codec(), """
+	void randomPlushRoundTripsAllParameters() {
+		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), """
 				{ "function": "pokeblocks:random_doll", "rarity": "Rare", "group": "archaeology:common",
 				  "pokemon": ["applin", "luvdisc"], "shiny_chance": 0.25 }
 				""");
-		assertEquals(Optional.of(DollRarity.RARE), parsed.rarity());
+		assertEquals(Optional.of(PlushRarity.RARE), parsed.rarity());
 		assertEquals(Optional.of("archaeology:common"), parsed.group());
-		assertEquals(List.of("applin", "luvdisc"), parsed.pokemon());
+		assertEquals(List.of("applin", "luvdisc"), parsed.plush());
 		assertEquals(0.25f, parsed.shinyChance(), 0.0f);
 
-		RandomDollFunction again = roundTrip(RandomDollFunction.CODEC.codec(), parsed);
+		RandomPlushFunction again = roundTrip(RandomPlushFunction.CODEC.codec(), parsed);
 		assertEquals(parsed.rarity(), again.rarity());
 		assertEquals(parsed.group(), again.group());
-		assertEquals(parsed.pokemon(), again.pokemon());
+		assertEquals(parsed.plush(), again.plush());
 		assertEquals(parsed.shinyChance(), again.shinyChance(), 0.0f);
 	}
 
 	@Test
-	void randomDollDefaultsWhenBare() {
-		RandomDollFunction parsed = parse(RandomDollFunction.CODEC.codec(), "{ \"function\": \"pokeblocks:random_doll\" }");
+	void randomPlushDefaultsWhenBare() {
+		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), "{ \"function\": \"pokeblocks:random_doll\" }");
 		assertTrue(parsed.rarity().isEmpty());
 		assertTrue(parsed.group().isEmpty());
-		assertTrue(parsed.pokemon().isEmpty());
+		assertTrue(parsed.plush().isEmpty());
 		assertEquals(0f, parsed.shinyChance(), 0.0f);
 
-		JsonElement encoded = RandomDollFunction.CODEC.codec().encodeStart(JsonOps.INSTANCE, parsed).getOrThrow();
+		JsonElement encoded = RandomPlushFunction.CODEC.codec().encodeStart(JsonOps.INSTANCE, parsed).getOrThrow();
 		assertFalse(encoded.getAsJsonObject().has("rarity"), "unset optionals must not be written: " + encoded);
 		assertFalse(encoded.getAsJsonObject().has("group"), "unset optionals must not be written: " + encoded);
 	}
 
 	@Test
-	void randomDollRejectsBadValues() {
-		DataResult<RandomDollFunction> badRarity = RandomDollFunction.CODEC.codec().parse(JsonOps.INSTANCE,
+	void randomPlushRejectsBadValues() {
+		DataResult<RandomPlushFunction> badRarity = RandomPlushFunction.CODEC.codec().parse(JsonOps.INSTANCE,
 				JsonParser.parseString("{ \"rarity\": \"mythic\" }"));
 		assertTrue(badRarity.error().isPresent(), "unknown rarity must fail");
 		assertTrue(badRarity.error().get().message().contains("mythic"), badRarity.error().get().message());
 
-		DataResult<RandomDollFunction> badChance = RandomDollFunction.CODEC.codec().parse(JsonOps.INSTANCE,
+		DataResult<RandomPlushFunction> badChance = RandomPlushFunction.CODEC.codec().parse(JsonOps.INSTANCE,
 				JsonParser.parseString("{ \"shiny_chance\": 1.5 }"));
 		assertTrue(badChance.error().isPresent(), "shiny_chance outside 0..1 must fail");
 	}
 
 	@Test
-	void dollPredicateRoundTrips() {
-		DollItemPredicate parsed = parse(DollItemPredicate.CODEC, """
+	void plushPredicateRoundTrips() {
+		PlushItemPredicate parsed = parse(PlushItemPredicate.CODEC, """
 				{ "pokemon": ["applin"], "flags": ["shiny", "gigantic"], "forbidden_flags": ["posed"] }
 				""");
-		assertEquals(Optional.of(List.of("applin")), parsed.pokemon());
+		assertEquals(Optional.of(List.of("applin")), parsed.plush());
 		assertEquals(EnumSet.of(ModelFlag.SHINY, ModelFlag.GIGANTIC), parsed.flags());
 		assertEquals(EnumSet.of(ModelFlag.POSED), parsed.forbiddenFlags());
 
-		assertEquals(parsed, roundTrip(DollItemPredicate.CODEC, parsed));
+		assertEquals(parsed, roundTrip(PlushItemPredicate.CODEC, parsed));
 
-		DollItemPredicate bare = parse(DollItemPredicate.CODEC, "{}");
-		assertEquals(new DollItemPredicate(Optional.empty(), Set.of(), Set.of()), bare);
-		assertEquals(bare, roundTrip(DollItemPredicate.CODEC, bare));
+		PlushItemPredicate bare = parse(PlushItemPredicate.CODEC, "{}");
+		assertEquals(new PlushItemPredicate(Optional.empty(), Set.of(), Set.of()), bare);
+		assertEquals(bare, roundTrip(PlushItemPredicate.CODEC, bare));
 	}
 
 	@Test
-	void dollPredicateRejectsUnknownFlag() {
-		DataResult<DollItemPredicate> result = DollItemPredicate.CODEC.parse(JsonOps.INSTANCE,
+	void plushPredicateRejectsUnknownFlag() {
+		DataResult<PlushItemPredicate> result = PlushItemPredicate.CODEC.parse(JsonOps.INSTANCE,
 				JsonParser.parseString("{ \"flags\": [\"sparkly\"] }"));
 		assertTrue(result.error().isPresent());
 		assertTrue(result.error().get().message().contains("sparkly"), result.error().get().message());
