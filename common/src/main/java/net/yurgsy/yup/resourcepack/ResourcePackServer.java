@@ -37,6 +37,10 @@ public final class ResourcePackServer {
 	private static String url;
 	/** The host:port base of the running self-host server (e.g. "http://1.2.3.4:8123"), for delta URLs. */
 	private static String urlBase;
+	/** Whether the running server listens on all interfaces (dedicated or LAN) rather than loopback only. */
+	private static boolean boundExposed;
+	/** The {@code self_host_port} setting the running server was started with (0 = any free port). */
+	private static int boundPortSetting;
 	/** Last remote-mode log line emitted; remote distribution is re-evaluated on every push (incl. each join),
 	 *  so we only log a given guidance/warning message when it changes rather than once per player. */
 	private static String lastRemoteLog;
@@ -62,22 +66,35 @@ public final class ResourcePackServer {
 	}
 
 	public static synchronized String start(MinecraftServer mcServer, Path file) throws IOException {
-		if (server != null && Files.exists(servedFile) && servedFile.equals(file) && url != null) {
+		// A dedicated server, or a singleplayer world opened to LAN, has players on other machines; a
+		// plain singleplayer world only has the local player, so it listens on loopback only.
+		boolean exposed = mcServer.isDedicatedServer() || mcServer.isPublished();
+		int portSetting = YupConfig.getSelfHostPort();
+		if (server != null && Files.exists(servedFile) && servedFile.equals(file) && url != null
+				&& boundExposed == exposed && boundPortSetting == portSetting) {
 			return url;
+		}
+		// Never (re)start for a server that is shutting down (e.g. a delta build finishing late).
+		if (!mcServer.isRunning()) {
+			throw new IOException("Not starting the resource pack server: the Minecraft server is stopping");
 		}
 
 		stop();
 
-		// choose bind address and host
-		// bind to all interfaces so clients can reach it; advertise localhost address for URL
-		InetAddress bindAddr = InetAddress.getByName("0.0.0.0");
+		InetAddress bindAddr = exposed ? InetAddress.getByName("0.0.0.0") : InetAddress.getLoopbackAddress();
 
 		// Best-effort request/response time caps (set before the server class loads its config), so a
 		// client that stalls mid-transfer is eventually dropped rather than pinning a worker forever.
 		setHttpTimeouts();
 
-		// pick ephemeral port
-		server = HttpServer.create(new InetSocketAddress(bindAddr, 0), 0);
+		try {
+			server = HttpServer.create(new InetSocketAddress(bindAddr, portSetting), 0);
+		} catch (BindException e) {
+			throw new IOException("Could not open the resource pack server on port " + portSetting
+					+ " (already in use?). Change [resourcepack] self_host_port in config/yup/config.toml.", e);
+		}
+		boundExposed = exposed;
+		boundPortSetting = portSetting;
 		// Bounded daemon pool, NOT a single thread: a slow or stalled downloader can occupy at most one
 		// worker, so it cannot starve pack delivery for every other client. Daemon threads so the pool
 		// never blocks JVM shutdown; shut down explicitly in stop().
@@ -185,6 +202,9 @@ public final class ResourcePackServer {
 			} else {
 				hostForUrl = getUsableAddress();
 			}
+		} else if (exposed) {
+			// Singleplayer opened to LAN: guests need the host's LAN address (the host can use it too).
+			hostForUrl = getUsableAddress();
 		} else {
 			hostForUrl = "127.0.0.1";
 		}
@@ -240,6 +260,8 @@ public final class ResourcePackServer {
 			servedFile = null;
 			url = null;
 			urlBase = null;
+			boundExposed = false;
+			boundPortSetting = 0;
 			servedDeltas.clear();
 		}
 		// The JDK HTTP server does not shut down a user-supplied executor; do it here so restarts

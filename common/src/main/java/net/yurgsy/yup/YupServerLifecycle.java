@@ -10,6 +10,8 @@ import net.yurgsy.yup.item.PlushNameOverrides;
 import net.yurgsy.yup.item.RarityWeightConfig;
 import net.yurgsy.yup.item.loot.LootGroupConfig;
 import net.yurgsy.yup.resourcepack.CustomPackManager;
+import net.yurgsy.yup.resourcepack.ResourcePackServer;
+import net.yurgsy.yup.resourcepack.sync.ServerPackSync;
 import net.minecraft.server.MinecraftServer;
 
 import java.nio.file.Files;
@@ -73,5 +75,15 @@ public final class YupServerLifecycle {
 
     public static void onServerStarted(MinecraftServer server) {
         currentServer = server;
+    }
+
+    /**
+     * Releases what the server session opened: the self-hosted pack server (so it doesn't keep
+     * listening after leaving a singleplayer world), pending pack handshakes, and the server reference.
+     */
+    public static void onServerStopping(MinecraftServer server) {
+        ResourcePackServer.stop();
+        ServerPackSync.reset();
+        currentServer = null;
     }
 }

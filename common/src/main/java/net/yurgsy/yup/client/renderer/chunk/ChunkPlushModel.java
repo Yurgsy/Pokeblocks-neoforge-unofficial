@@ -48,11 +48,15 @@ public abstract class ChunkPlushModel implements BakedModel {
 		return be instanceof PlushBlockEntity plushEntity ? plushEntity.renderSnapshot() : null;
 	}
 
-	/** The baked mesh for a snapshot at the block's rotation, or {@code null} if the doll is live / unbakeable. */
+	/**
+	 * The baked mesh for a snapshot at the block's rotation, or {@code null} if the doll is live / unbakeable.
+	 * {@code state} may be {@code null} (NeoForge's particle-sprite query has no state); rotation 0 is used
+	 * then, which doesn't change the sprite.
+	 */
 	@Nullable
-	protected static StaticPlushMesh meshFor(@Nullable PlushRenderSnapshot snapshot, BlockState state) {
+	protected static StaticPlushMesh meshFor(@Nullable PlushRenderSnapshot snapshot, @Nullable BlockState state) {
 		if (snapshot == null || !snapshot.baked()) return null;
-		int rotation = state.hasProperty(PlushBlock.ROTATION) ? state.getValue(PlushBlock.ROTATION) : 0;
+		int rotation = state != null && state.hasProperty(PlushBlock.ROTATION) ? state.getValue(PlushBlock.ROTATION) : 0;
 		return StaticPlushMeshes.mesh(snapshot.plush(), snapshot.flags(), rotation);
 	}
 

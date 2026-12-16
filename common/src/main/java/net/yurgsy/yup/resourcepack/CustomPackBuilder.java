@@ -311,7 +311,8 @@ public class CustomPackBuilder {
 		Path packIcon = customDir != null ? customDir.resolve("pack.png") : null;
 		boolean hasPackIcon = packIcon != null && Files.exists(packIcon);
 
-		if (Files.exists(finalZip)) Files.delete(finalZip);
+		// The served zip stays in place while the new one is written; the atomic move below replaces it,
+		// so downloads in progress and players joining during a rebuild still get a pack.
 		if (Files.exists(tempZip)) Files.delete(tempZip);
 
 		try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(tempZip))) {

@@ -6,6 +6,25 @@ The original Pokeblocks changelog is in `archive/docs/CHANGELOG-pokeblocks.md`.
 
 ## [Unreleased]
 
+### Added
+- `[resourcepack] self_host_port` in `config.toml`: a fixed port for the self-hosted pack server, so
+  public servers can forward it. The default `0` still picks any free port.
+
+### Changed
+- `kick_on_decline` now defaults to `false`: players who decline the server pack, or whose download
+  fails, keep playing (custom plushes show as the placeholder for them). Existing `config.toml` files
+  keep the value they have.
+
+### Fixed
+- Worlds opened to LAN advertise the host's LAN address for the resource pack instead of `127.0.0.1`,
+  so LAN guests can download it.
+- The self-hosted pack server stops when the server stops, including when you leave a singleplayer
+  world. In plain singleplayer it only listens on this computer.
+- Rebuilding the server pack no longer deletes the served zip first, so downloads and joins during a
+  rebuild still get a pack.
+- NeoForge: landing on a placed plush no longer logs "Could not spawn particle effect" errors, and
+  shows the plush's own particles.
+
 ## [0.1.0] - 2026-12-15
 
 First YUP! Unlimited Plushies! release, forked from Pokeblocks 2.0.0 by MrShawn. Removes a lot, will break things if you treat it like an update to Pokeblocks.

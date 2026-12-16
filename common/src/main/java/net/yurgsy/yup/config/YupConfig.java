@@ -17,7 +17,7 @@ public class YupConfig {
 	private static boolean showIncompleteItems = false;
 
 	// [resourcepack]
-	private static boolean kickOnDecline = true;
+	private static boolean kickOnDecline = false;
 	private static boolean includeBuiltinAssets = true;
 	private static boolean deltaServing = true;
 	// How the custom pack reaches clients, and the knobs each distribution mode needs.
@@ -25,6 +25,8 @@ public class YupConfig {
 	private static String remotePackUrl = "";
 	private static String remotePackSha1 = "";
 	private static String selfHostAddress = "";
+	/** TCP port of the self-hosted pack server; 0 = any free port, chosen at startup. */
+	private static int selfHostPort = 0;
 
 	// [loot]
 	private static final float DEFAULT_LOOT_DROP_CHANCE = 0.33f;
@@ -94,6 +96,11 @@ public class YupConfig {
 	/** Optional host/IP to advertise in the self-hosted pack URL (e.g. a public address); blank = auto-detect. */
 	public static String getSelfHostAddress() {
 		return selfHostAddress;
+	}
+
+	/** TCP port the self-hosted pack server listens on; 0 means any free port. */
+	public static int getSelfHostPort() {
+		return selfHostPort;
 	}
 
 	public static float getLootDropChance() {
@@ -171,13 +178,14 @@ public class YupConfig {
 	public static void reload() {
 		// Reset to defaults
 		showIncompleteItems = false;
-		kickOnDecline = true;
+		kickOnDecline = false;
 		includeBuiltinAssets = true;
 		deltaServing = true;
 		packDistribution = PackDistribution.SELF_HOST;
 		remotePackUrl = "";
 		remotePackSha1 = "";
 		selfHostAddress = "";
+		selfHostPort = 0;
 		lootDropChance = DEFAULT_LOOT_DROP_CHANCE;
 		lootTables.clear();
 		lootTableWildcards.clear();
@@ -226,13 +234,14 @@ public class YupConfig {
 					}
 					case "resourcepack" -> {
 						switch (key) {
-							case "kick_on_decline" -> kickOnDecline = parseBoolean(value, true);
+							case "kick_on_decline" -> kickOnDecline = parseBoolean(value, false);
 							case "include_builtin_assets" -> includeBuiltinAssets = parseBoolean(value, true);
 							case "delta_serving" -> deltaServing = parseBoolean(value, true);
 							case "distribution" -> packDistribution = PackDistribution.parse(unquote(value), PackDistribution.SELF_HOST);
 							case "remote_url" -> remotePackUrl = unquote(value);
 							case "remote_sha1" -> remotePackSha1 = unquote(value);
 							case "self_host_address" -> selfHostAddress = unquote(value);
+							case "self_host_port" -> selfHostPort = parsePort(value);
 						}
 					}
 					case "loot" -> {
@@ -323,8 +332,11 @@ public class YupConfig {
 					# feature may not be fully working.""",
 					"false"),
 			new KeyDef("resourcepack", "kick_on_decline",
-					"# Whether to kick players who decline the custom YUP resource pack.",
-					"true"),
+					"""
+					# Whether to kick players who decline the custom YUP resource pack, or whose download fails.
+					# Off by default: players without the pack still play, but custom plushes show as the
+					# placeholder plush for them.""",
+					"false"),
 			new KeyDef("resourcepack", "include_builtin_assets",
 					"""
 					# Whether the served pack also bundles the plush/decoration assets that ship inside
@@ -347,9 +359,9 @@ public class YupConfig {
 					"""
 					# How the custom resource pack is delivered to players:
 					#   self_host  = (default) YUP serves the pack from a small built-in web server and
-					#                tells clients where to download it. Works out of the box on LAN / singleplayer.
-					#                For a PUBLIC server, also set self_host_address below to an address players
-					#                can actually reach (the auto-detected one is usually a LAN-only IP).
+					#                tells clients where to download it. Works out of the box in singleplayer and
+					#                for worlds opened to LAN. For a PUBLIC server, also set self_host_address and
+					#                self_host_port below, and forward that port (TCP) on your router/firewall.
 					#   remote_url = advertise your own remote_url instead of self-hosting (e.g. a CDN or web host).
 					#                Set remote_url (and ideally remote_sha1) below.""",
 					"self_host"),
@@ -359,6 +371,12 @@ public class YupConfig {
 					# (server-ip from server.properties, else a LAN address). Set this to your server's public
 					# address/domain so off-LAN players can download the pack. Only used when distribution = self_host.""",
 					"\"\""),
+			new KeyDef("resourcepack", "self_host_port",
+					"""
+					# TCP port the self-hosted pack server listens on. 0 (default) picks a free port at every start,
+					# which is fine for singleplayer and LAN. For a public server, set a fixed port (e.g. 25580)
+					# and forward it, so players outside your network can download the pack.""",
+					"0"),
 			new KeyDef("resourcepack", "remote_url",
 					"""
 					# Direct download URL of the pack .zip when distribution = remote_url
@@ -763,6 +781,19 @@ public class YupConfig {
 			}
 		}
 		return v;
+	}
+
+	/** A TCP port 0–65535 (0 = any free port); anything else logs a warning and gives 0. */
+	static int parsePort(String value) {
+		try {
+			int port = Integer.parseInt(unquote(value));
+			if (port >= 0 && port <= 65535) return port;
+		} catch (NumberFormatException ignored) {
+			// fall through to the warning
+		}
+		YupLog.LOGGER.warn("[resourcepack] self_host_port must be a number from 0 to 65535 (0 = any free port), "
+				+ "got '{}'; using 0.", value);
+		return 0;
 	}
 
 	public static boolean parseBoolean(String value, boolean defaultValue) {

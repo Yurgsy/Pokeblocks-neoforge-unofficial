@@ -118,6 +118,7 @@ public final class ServerPackSync {
 	 * Netty packet send) is safe to call off the main thread.
 	 */
 	private static void buildAndServeDelta(MinecraftServer server, ServerPlayer player, byte[] data) {
+		if (!server.isRunning()) return; // the server stopped while this build was queued
 		try {
 			PackRequest request = PackRequest.decode(data);
 			PackManifest manifest = CustomPackManager.currentManifest();
@@ -167,6 +168,11 @@ public final class ServerPackSync {
 				ResourcePackServer.pushTo(server, player);
 			}
 		}
+	}
+
+	/** Forgets every pending handshake; called when the server stops. */
+	public static void reset() {
+		pending.clear();
 	}
 
 	/** Re-runs the join-time negotiation for every connected player (used by the rebuild command). */

@@ -53,6 +53,7 @@ public final class YupFabric implements ModInitializer {
 
 		ServerLifecycleEvents.SERVER_STARTING.register(YupServerLifecycle::onServerAboutToStart);
 		ServerLifecycleEvents.SERVER_STARTED.register(YupServerLifecycle::onServerStarted);
+		ServerLifecycleEvents.SERVER_STOPPING.register(YupServerLifecycle::onServerStopping);
 
 		LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) -> {
 			for (LootPool pool : LootInjector.poolsFor(key.location())) {

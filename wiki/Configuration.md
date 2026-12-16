@@ -275,11 +275,12 @@ These live in the same file and are documented in detail on their own pages:
 - **`[creative]`** — `show_incomplete_items` (default `false`). When `true`, items whose feature is
   still unfinished (currently the [Plush Compendium](Compendiums)) appear in the creative tab, with a
   tooltip warning that the feature may not be fully working.
-- **`[resourcepack]`** — `kick_on_decline` (default `true`), `include_builtin_assets` (default `true`;
+- **`[resourcepack]`** — `kick_on_decline` (default `false`), `include_builtin_assets` (default `true`;
   bundles the mod's own plush assets into the served pack so outdated clients still see plushes added by
   newer server-side mod updates), `delta_serving` (default `true`; joining players negotiate a small
   per-player pack holding only what their install is missing), `distribution` = `self_host | remote_url`
-  (default `self_host`), `self_host_address`, `remote_url`, `remote_sha1`.
+  (default `self_host`), `self_host_address`, `self_host_port` (default `0` = any free port; set a
+  fixed, forwarded port for a public server), `remote_url`, `remote_sha1`.
   See [Resource Packs](Resource-Packs).
 - **`[loot]`** — `drop_chance` (default `0.33`; a value that can't be parsed as a number also falls
   back to `0.33`), `loot_tables`, `excluded_flags` (defaults `gigantic`, `noice`), `excluded_plushes`

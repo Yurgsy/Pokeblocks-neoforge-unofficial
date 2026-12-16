@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
@@ -108,6 +109,11 @@ public final class YupNeoForge {
 	@SubscribeEvent
 	public void onServerStarted(ServerStartedEvent event) {
 		YupServerLifecycle.onServerStarted(event.getServer());
+	}
+
+	@SubscribeEvent
+	public void onServerStopping(ServerStoppingEvent event) {
+		YupServerLifecycle.onServerStopping(event.getServer());
 	}
 
 	@SubscribeEvent

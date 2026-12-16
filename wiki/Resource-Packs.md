@@ -57,7 +57,7 @@ include_builtin_assets = true   # default
 - Clients older than the version that introduced this feature don't have the resource re-scan wiring and can't benefit retroactively.
 - Cosmetic metadata that lives in server config (rarity overrides, plush display names) is applied server-side. An outdated client derives display names from the plush id and computes rarity from flags, which can differ slightly from the server's overrides in tooltips.
 
-Turning `include_builtin_assets` **off** restores the old behavior: only admin custom assets are served (the pack is skipped entirely when there are none), and players need the server's mod version to see newly added plushes. Note that with it **on**, a server with no custom assets still serves a pack, so players see the vanilla resource-pack prompt (and are kicked on decline if `kick_on_decline = true`).
+Turning `include_builtin_assets` **off** restores the old behavior: only admin custom assets are served (the pack is skipped entirely when there are none), and players need the server's mod version to see newly added plushes. Note that with it **on**, a server with no custom assets still serves a pack, so players see the vanilla resource-pack prompt (and are kicked on decline only if `kick_on_decline = true`).
 
 ---
 
@@ -122,7 +122,13 @@ The default is **`self_host`**. Parsing tolerates aliases:
 
 ### Mode 1: `self_host` (default)
 
-YUP starts a built-in `HttpServer` bound to `0.0.0.0` on an **ephemeral, OS-chosen port**, with a bounded pool of 4 worker threads, serving the cached zip at the context path `/yup_custom_pack.zip`. Starting it is idempotent: if it's already up and serving the same file, the existing URL is reused.
+YUP starts a built-in `HttpServer` with a bounded pool of 4 worker threads, serving the cached zip at the context path `/yup_custom_pack.zip`. Starting it is idempotent: if it's already up with the same file and settings, the existing URL is reused. It stops when the Minecraft server stops (including leaving a singleplayer world).
+
+**Where it listens:**
+
+- On a **dedicated server**, or a singleplayer world **opened to LAN**, it binds to `0.0.0.0` (all interfaces) so other machines can reach it.
+- In plain **singleplayer** it binds to loopback (`127.0.0.1`) only. Opening the world to LAN later restarts it on all interfaces the next time a player joins.
+- The port is `self_host_port` (default `0` = any free port, picked at every start). A public server needs a fixed port that is forwarded on the router and allowed through the firewall (TCP).
 
 The advertised URL takes the form:
 
@@ -134,26 +140,27 @@ http://<host>:<port>/yup_custom_pack.zip
 
 1. If `self_host_address` is set (non-blank), that host/IP is advertised.
 2. Otherwise, on a **dedicated server**, the mod uses `server-ip` from `server.properties`; if that's unset, it auto-detects the first non-loopback, up, IPv4 site-local address (e.g. `192.168.x.x` / `10.x.x.x`).
-3. Otherwise (integrated/singleplayer), it advertises `127.0.0.1`.
+3. Otherwise, a singleplayer world **opened to LAN** advertises that auto-detected LAN address.
+4. Otherwise (plain singleplayer), it advertises `127.0.0.1`.
 
-`self_host_address` defaults to an empty string (`""` = auto-detect).
+`self_host_address` defaults to an empty string (`""` = auto-detect), `self_host_port` to `0`.
 
 > [!NOTE]
-> The auto-detected address is usually **LAN-only**. For a public server, set `self_host_address` to a publicly reachable host or domain, or your players won't be able to download the pack. This setting is only used when `distribution = self_host`.
+> The auto-detected address is usually **LAN-only**. For a public server, set `self_host_address` to a publicly reachable host or domain and `self_host_port` to a fixed, forwarded port, or your players won't be able to download the pack. These settings are only used when `distribution = self_host`.
 
 **Example: self-host on a public server:**
 
 ```toml
 # config/yup/config.toml (self-host on a PUBLIC server)
 [resourcepack]
-kick_on_decline = true
 distribution = self_host
 self_host_address = "play.example.com"   # reachable public host/IP; blank = auto-detect (LAN-only)
+self_host_port = 25580                   # forward this TCP port; 0 = any free port (LAN/singleplayer only)
 remote_url = ""
 remote_sha1 = ""
 ```
 
-Dedicated-server serving works out of the box: the HTTP server binds to `0.0.0.0` so remote clients can reach it, and the advertised host comes from `server-ip` or an auto-detected LAN IPv4.
+If the port is already in use, the pack server doesn't start and the log says so; players then get no pack.
 
 ### Mode 2: `remote_url`
 
@@ -185,14 +192,12 @@ remote_sha1 = "<sha1-of-that-exact-zip>"   # if blank, the locally-built pack's 
 
 ```toml
 [resourcepack]
-kick_on_decline = true   # default
+kick_on_decline = false   # default
 ```
 
-When `kick_on_decline` is `true` (the default), the pushed pack is marked **required** and players see the prompt:
+By default the pack is **optional**: a player who declines it, or whose download fails, still plays, but custom plushes show as the placeholder plush for them. When `kick_on_decline` is `true`, the pushed pack is marked **required**, players see the prompt below, and declining or a failed download disconnects them:
 
 > This server requires the YUP resource pack to play.
-
-Set it to `false` to make the pack optional.
 
 ---
 
