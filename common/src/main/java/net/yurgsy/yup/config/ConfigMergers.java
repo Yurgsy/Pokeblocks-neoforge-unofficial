@@ -9,6 +9,8 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -75,6 +77,29 @@ public final class ConfigMergers {
     /** Key = the whole entry. Used where each entry is an indivisible rule. */
     public static String keyWhole(String entry) {
         return normalize(entry);
+    }
+
+    /**
+     * Like {@link #keyAllButLast}, for {@code "id [flag ...] value"} entries, with the flags sorted:
+     * {@code "snorunt family animated epic"} and {@code "snorunt animated family legendary"} have the
+     * same key, as they do for the config loaders.
+     */
+    public static String keyVariantAllButLast(String entry) {
+        String[] tokens = normalize(entry).split(" ");
+        return tokens.length < 2 ? tokens[0] : variantKey(tokens, tokens.length - 1);
+    }
+
+    /** Like {@link #keyWhole}, for {@code "id [flag ...]"} entries, with the flags sorted. */
+    public static String keyVariantWhole(String entry) {
+        String[] tokens = normalize(entry).split(" ");
+        return variantKey(tokens, tokens.length);
+    }
+
+    /** {@code tokens[0]} followed by {@code tokens[1..end)} in alphabetical order. */
+    private static String variantKey(String[] tokens, int end) {
+        List<String> flags = new ArrayList<>(Arrays.asList(tokens).subList(1, end));
+        Collections.sort(flags);
+        return flags.isEmpty() ? tokens[0] : tokens[0] + " " + String.join(" ", flags);
     }
 
     // ------------------------------------------------------------------

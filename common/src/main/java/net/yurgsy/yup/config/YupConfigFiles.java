@@ -54,24 +54,11 @@ public final class YupConfigFiles {
     }
 
     /**
-     * Returns the content of a managed config file: the admin's on-disk file if it exists, otherwise
-     * the bundled default from {@code /assets/yup/<fileName>}. This is how hidden files (#68) —
-     * intentionally never written to the config folder — still contribute their defaults at load time,
-     * so hiding a file declutters the folder without changing behavior. Returns {@code null} only if
-     * neither the on-disk file nor a bundled default exists.
-     *
-     * @param configPath the resolved on-disk path (may be {@code null}, e.g. before initialization)
-     * @param fileName   the bundled asset file name used for the jar fallback
+     * The bundled default {@code /assets/yup/<fileName>} as UTF-8, or {@code null} if the jar has none.
+     * Hidden files (#68) are never written to the config folder, so this is how their defaults still
+     * apply at load time (see {@link JsonConfigFile}).
      */
-    public static String readConfigContent(Path configPath, String fileName) {
-        if (configPath != null && Files.exists(configPath)) {
-            try {
-                return Files.readString(configPath);
-            } catch (Exception e) {
-                YupLog.LOGGER.error("Failed to read {}", configPath, e);
-                return null;
-            }
-        }
+    public static String readBundled(String fileName) {
         try (InputStream is = YupConfigFiles.class.getResourceAsStream("/assets/yup/" + fileName)) {
             if (is != null) {
                 return new String(is.readAllBytes(), StandardCharsets.UTF_8);
@@ -82,14 +69,17 @@ public final class YupConfigFiles {
         return null;
     }
 
+    /** One resource pack's copy of a config file: the pack's folder or zip name, and the file's content. */
+    public record PackOverride(String source, String content) {}
+
     /** Relative path, within a sub-pack, of the per-id setting override file for a config. */
     private static final String PACK_CONFIG_PREFIX = "yup/config/";
 
     /**
      * Collects per-id setting overrides that admin resource packs supply for a given config file.
      * Looks under {@code <modConfigDir>/resourcepack/} for sub-packs (folders and .zip files, plus the
-     * {@code custom/} folder loaded LAST) and returns the UTF-8 content of each pack's
-     * {@code yup/config/<fileName>} entry, in load order (later entries take precedence).
+     * {@code custom/} folder loaded LAST) and returns each pack's {@code yup/config/<fileName>} entry
+     * with the pack's name, in load order (later entries take precedence).
      * Empty list if none or if modConfigDir is null.
      * <p>
      * Pack enumeration mirrors {@code resourcepack/CustomPackBuilder}: top-level folders and {@code .zip}
@@ -97,8 +87,8 @@ public final class YupConfigFiles {
      * here), then the {@code custom/} folder is processed last so it overrides the others. Never throws;
      * per-pack errors are logged at warn and skipped.
      */
-    public static List<String> collectPackOverrides(Path modConfigDir, String fileName) {
-        List<String> overrides = new ArrayList<>();
+    public static List<PackOverride> collectPackOverrides(Path modConfigDir, String fileName) {
+        List<PackOverride> overrides = new ArrayList<>();
         if (modConfigDir == null) {
             return overrides;
         }
@@ -121,7 +111,7 @@ public final class YupConfigFiles {
                         ? readOverrideFromFolder(pack, fileName)
                         : readOverrideFromZip(pack, fileName);
                 if (content != null) {
-                    overrides.add(content);
+                    overrides.add(new PackOverride(pack.getFileName().toString(), content));
                 }
             }
         } catch (Exception e) {
@@ -133,7 +123,7 @@ public final class YupConfigFiles {
         if (Files.isDirectory(customDir)) {
             String content = readOverrideFromFolder(customDir, fileName);
             if (content != null) {
-                overrides.add(content);
+                overrides.add(new PackOverride("custom", content));
             }
         }
 

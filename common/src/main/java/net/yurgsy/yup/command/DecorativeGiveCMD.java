@@ -29,7 +29,7 @@ public class DecorativeGiveCMD {
 
 	private static DecorativeRegistry.DecorativeEntry findEntry(CommandContext<CommandSourceStack> context) {
 		try {
-			String id = StringArgumentType.getString(context, "decorative").toLowerCase();
+			String id = StringArgumentType.getString(context, "decorative").toLowerCase(Locale.ROOT);
 			for (DecorativeRegistry.DecorativeEntry e : DecorativeRegistry.ALL_ENTRIES) {
 				if (e.definition().id().equals(id)) return e;
 			}
@@ -46,7 +46,7 @@ public class DecorativeGiveCMD {
 			Set<String> used = new HashSet<>();
 			for (String name : previousArgs) {
 				try {
-					used.add(StringArgumentType.getString(context, name).toLowerCase());
+					used.add(StringArgumentType.getString(context, name).toLowerCase(Locale.ROOT));
 				} catch (Exception ignored) {
 				}
 			}
@@ -122,7 +122,7 @@ public class DecorativeGiveCMD {
 				}
 
 				// Otherwise treat as a flag
-				String lower = value.toLowerCase();
+				String lower = value.toLowerCase(Locale.ROOT);
 				boolean found = false;
 				for (ModelFlag flag : ModelFlag.values()) {
 					if (flag.getTagName().equals(lower)) {
@@ -146,7 +146,7 @@ public class DecorativeGiveCMD {
 	private static int giveDecorative(CommandContext<CommandSourceStack> context, Set<ModelFlag> activeFlags, Map<String, String> customNbt) {
 		try {
 			ServerPlayer player = EntityArgument.getPlayer(context, "player");
-			String id = StringArgumentType.getString(context, "decorative").toLowerCase();
+			String id = StringArgumentType.getString(context, "decorative").toLowerCase(Locale.ROOT);
 			CommandSourceStack source = context.getSource();
 
 			DecorativeRegistry.DecorativeEntry entry = null;

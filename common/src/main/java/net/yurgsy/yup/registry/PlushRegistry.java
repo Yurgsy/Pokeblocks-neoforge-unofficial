@@ -52,16 +52,16 @@ public final class PlushRegistry {
 	}
 
 	public static boolean isRegistered(String name) {
-		return ALL_PLUSHES.containsKey(name.toLowerCase());
+		return ALL_PLUSHES.containsKey(name.toLowerCase(Locale.ROOT));
 	}
 
 	public static PlushData getPlushData(String name) {
-		return ALL_PLUSHES.get(name.toLowerCase());
+		return ALL_PLUSHES.get(name.toLowerCase(Locale.ROOT));
 	}
 
 	public static void registerCustom(String id, PlushData data) {
 		if (id == null || id.isBlank()) return;
-		ALL_PLUSHES.put(id.toLowerCase(), data == null ? new PlushData() : data);
+		ALL_PLUSHES.put(id.toLowerCase(Locale.ROOT), data == null ? new PlushData() : data);
 	}
 
 	public static void registerFromFileNames(Set<String> modelFiles, Set<String> textureFiles, Set<String> animationFiles, String source) {
@@ -123,7 +123,7 @@ public final class PlushRegistry {
 			ParseResult result = parseSuffixes(m.group(1));
 			if (result.name().isEmpty()) continue;
 
-			String name = result.name().toLowerCase();
+			String name = result.name().toLowerCase(Locale.ROOT);
 			plushFlags.computeIfAbsent(name, k -> EnumSet.noneOf(ModelFlag.class)).addAll(result.flags());
 		}
 		return plushFlags;
@@ -144,7 +144,7 @@ public final class PlushRegistry {
 			ParseResult result = parseSuffixes(m.group(1));
 			if (result.name().isEmpty() || result.flags().size() < 2) continue;
 
-			String name = result.name().toLowerCase();
+			String name = result.name().toLowerCase(Locale.ROOT);
 
 			// Check if any individual flag from this combo has its own standalone model
 			boolean anyStandaloneExists = false;
@@ -181,7 +181,7 @@ public final class PlushRegistry {
 			ParseResult result = parseSuffixes(m.group(1));
 			if (result.name().isEmpty()) continue;
 
-			String name = result.name().toLowerCase();
+			String name = result.name().toLowerCase(Locale.ROOT);
 
 			if (plushFlags.containsKey(name)) {
 				plushFlags.get(name).addAll(result.flags());
@@ -202,7 +202,7 @@ public final class PlushRegistry {
 	 * {@code .png} extension) names a squeak texture, e.g. {@code pikachu__shiny_squeak_2_texture}.
 	 */
 	public static boolean isSqueakTexture(String body) {
-		PlushNames.Parsed parsed = PlushNames.parse(stripTextureSuffix(body).toLowerCase());
+		PlushNames.Parsed parsed = PlushNames.parse(stripTextureSuffix(body).toLowerCase(Locale.ROOT));
 		return parsed != null && PlushNames.isSqueakMarker(parsed.marker());
 	}
 
@@ -222,7 +222,7 @@ public final class PlushRegistry {
 			ParseResult result = parseSuffixes(m.group(1));
 			if (result.name().isEmpty()) continue;
 
-			String name = result.name().toLowerCase();
+			String name = result.name().toLowerCase(Locale.ROOT);
 
 			if (result.flags().isEmpty()) {
 				// Base animation (e.g. plush_froslass.animation.json)
@@ -334,7 +334,7 @@ public final class PlushRegistry {
 	 * empty name, which every caller skips: markers never define a variant of their own.
 	 */
 	static ParseResult parseSuffixes(String body) {
-		String lower = stripTextureSuffix(body).toLowerCase();
+		String lower = stripTextureSuffix(body).toLowerCase(Locale.ROOT);
 		PlushNames.Parsed parsed = PlushNames.parse(lower);
 		// Out-of-order flags are skipped too: the resolver only ever probes the canonical name.
 		if (parsed == null || parsed.marker() != null || !parsed.canonicalBody().equals(lower)) {
@@ -344,7 +344,7 @@ public final class PlushRegistry {
 	}
 
 	private static String stripTextureSuffix(String body) {
-		return body.toLowerCase().endsWith("_texture") ? body.substring(0, body.length() - "_texture".length()) : body;
+		return body.toLowerCase(Locale.ROOT).endsWith("_texture") ? body.substring(0, body.length() - "_texture".length()) : body;
 	}
 
 	/** Logs pokedoll files whose names can't be parsed or aren't in canonical (alphabetical) flag order. */
@@ -352,7 +352,7 @@ public final class PlushRegistry {
 		for (String filename : files) {
 			Matcher m = pattern.matcher(filename);
 			if (!m.matches()) continue;
-			String body = stripTextureSuffix(m.group(1)).toLowerCase();
+			String body = stripTextureSuffix(m.group(1)).toLowerCase(Locale.ROOT);
 			PlushNames.Parsed parsed = PlushNames.parse(body);
 			if (parsed == null) {
 				LOGGER.warn("Ignoring '{}': not a valid plushie file name (plush_<id>[__<flags>][_texture])", filename);

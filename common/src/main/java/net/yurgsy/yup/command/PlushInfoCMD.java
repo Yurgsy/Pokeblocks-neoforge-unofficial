@@ -10,6 +10,7 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 
 import java.util.Map;
+import java.util.Locale;
 
 public class PlushInfoCMD {
 
@@ -44,7 +45,7 @@ public class PlushInfoCMD {
 
 		Map<?, ?> flags = data.modelFlags();
 		for (Map.Entry<?, ?> entry : flags.entrySet()) {
-			sb.append(entry.getKey().toString().toLowerCase())
+			sb.append(entry.getKey().toString().toLowerCase(Locale.ROOT))
 					.append("=")
 					.append(entry.getValue())
 					.append(" ");

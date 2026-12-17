@@ -1,131 +1,66 @@
 package net.yurgsy.yup.item;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import net.yurgsy.yup.YupLog;
-import net.yurgsy.yup.config.YupConfigFiles;
+import net.yurgsy.yup.config.JsonConfigFile;
+import net.yurgsy.yup.config.LineListFormat;
+import net.yurgsy.yup.config.VariantValueFormat;
 import net.yurgsy.yup.plush.ModelFlag;
 
 import java.nio.file.Path;
-import java.util.*;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
- * Loads a per-variant acquisition divisor that is applied on top of the
- * standard rarity weight, representing an extra rarity penalty imposed by
- * the mechanic through which that variant is obtained.
+ * A per-variant acquisition divisor applied on top of the rarity weight, for variants that are rarer
+ * because of how they are obtained. A divisor of 12 divides the variant's loot weight by 12, and the
+ * displayed drop chance follows.
  *
- * <p>Example: a variant that only drops 1 time in 12 through its special mechanic gets a divisor
- * of 12, so its effective loot weight is divided by 12 and the displayed drop chance reflects it.
- *
- * <p>Config format ({@code rarity_acquisition_divisors.json}) — JSON array of strings:
- * <pre>  "pokemon [flag1 flag2 ...] divisor"</pre>
- * Examples:
- * <ul>
- *   <li>{@code "sinistea antique 100"} — antique sinistea, effective weight ÷ 100</li>
- *   <li>{@code "sinistea antique shiny 100"} — shiny antique sinistea, effective weight ÷ 100</li>
- * </ul>
+ * <p>Config format ({@code rarity_acquisition_divisors.json}, hidden by default): a JSON array of
+ * {@code "id [flag ...] divisor"} entries, e.g. {@code "sinistea antique 100"}. The divisor is a whole
+ * number of at least 1.
  */
-public class PlushRarityAcquisitionDivisors {
+public final class PlushRarityAcquisitionDivisors {
 
-    /** Key → acquisition divisor.  Key format matches {@link PlushRarityOverrides#buildKey}. */
-    private static final Map<String, Integer> divisorsMap = new HashMap<>();
-    private static Path configPath = null;
-    private static final Gson GSON = new Gson();
+	public static final VariantValueFormat<Integer> FORMAT = new VariantValueFormat<>("divisor",
+			PlushRarityAcquisitionDivisors::parseDivisor, String::valueOf);
 
-    /**
-     * Copies the default {@code rarity_acquisition_divisors.json} from assets to
-     * the server config folder if absent, then loads it. Call during server startup.
-     */
-    public static void initialize(Path serverDir) {
-        configPath = YupConfigFiles.ensureExtracted(serverDir, "rarity_acquisition_divisors.json");
-        reload();
-    }
+	public static final JsonConfigFile<Map<String, Integer>> FILE =
+			new JsonConfigFile<>("rarity_acquisition_divisors.json", FORMAT);
 
-    /** Reloads the acquisition divisors map from the config file. */
-    public static void reload() {
-        divisorsMap.clear();
+	private PlushRarityAcquisitionDivisors() {}
 
-        String content = YupConfigFiles.readConfigContent(configPath, "rarity_acquisition_divisors.json");
-        if (content == null) {
-            YupLog.LOGGER.info("No rarity_acquisition_divisors.json found, skipping acquisition divisors");
-        } else {
-            applyContent(content);
-            YupLog.LOGGER.info("Loaded {} acquisition divisor(s)", divisorsMap.size());
-        }
+	/** Points the file at the server's config folder and loads it. Call during server startup. */
+	public static void initialize(Path serverDir) {
+		FILE.initialize(serverDir);
+	}
 
-        // Resource packs may contribute override entries; later packs win by key.
-        List<String> packOverrides = YupConfigFiles.collectPackOverrides(
-                configPath == null ? null : configPath.getParent(), "rarity_acquisition_divisors.json");
-        for (String override : packOverrides) {
-            applyContent(override);
-        }
-        if (!packOverrides.isEmpty()) {
-            YupLog.LOGGER.debug("Applied {} pack override(s) for {}", packOverrides.size(), "rarity_acquisition_divisors.json");
-        }
-    }
+	public static void reload() {
+		FILE.reload();
+	}
 
-    /** Parses one JSON-array content string into {@link #divisorsMap}, merging by key (does not clear). */
-    private static void applyContent(String content) {
-        try {
-            JsonArray array = GSON.fromJson(content, JsonArray.class);
+	/**
+	 * The divisor for this exact variant, or {@code 1} (no extra penalty). Answers from the server's
+	 * {@link ServerOverrides} snapshot when one is active.
+	 */
+	public static int getAcquisitionDivisor(String plush, Set<ModelFlag> flags) {
+		String key = PlushRarityOverrides.buildKey(plush, flags);
+		ServerOverrides.Remote remote = ServerOverrides.current();
+		return (remote != null ? remote.acquisitionDivisors() : FILE.get()).getOrDefault(key, 1);
+	}
 
-            for (JsonElement element : array) {
-                String trimmed = element.getAsString().trim();
-                if (trimmed.isEmpty()) continue;
+	/** The local entries as config lines, sorted; the server exports these to clients. */
+	public static List<String> exportLines() {
+		return FORMAT.export(FILE.get());
+	}
 
-                String[] parts = trimmed.split("\\s+");
-                if (parts.length < 2) {
-                    YupLog.LOGGER.error("Invalid rarity_acquisition_divisors entry "
-                            + "(need at least id + divisor): {}", trimmed);
-                    continue;
-                }
-
-                String plush = parts[0].toLowerCase();
-
-                // Last token is the divisor; middle tokens (if any) are flags.
-                String divisorStr = parts[parts.length - 1];
-                int divisor;
-                try {
-                    divisor = Integer.parseInt(divisorStr);
-                } catch (NumberFormatException e) {
-                    YupLog.LOGGER.error("Invalid divisor '{}' in rarity_acquisition_divisors entry: {}", divisorStr, trimmed);
-                    continue;
-                }
-
-                if (divisor <= 0) {
-                    YupLog.LOGGER.error("Divisor must be > 0 in rarity_acquisition_divisors entry: {}", trimmed);
-                    continue;
-                }
-
-                Set<ModelFlag> flags = PlushFlagParser.parseFlags(parts, 1, parts.length - 1, trimmed);
-
-                String key = PlushRarityOverrides.buildKey(plush, flags);
-                divisorsMap.put(key, divisor);
-            }
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to load rarity_acquisition_divisors.json", e);
-        }
-    }
-
-    /**
-     * Returns the acquisition divisor for the given pokemon + flag combination,
-     * or {@code 1} (no extra penalty) if no entry is configured.
-     */
-    public static int getAcquisitionDivisor(String plush, Set<ModelFlag> flags) {
-        String key = PlushRarityOverrides.buildKey(plush, flags);
-        ServerOverrides.Remote remote = ServerOverrides.current();
-        if (remote != null) return remote.acquisitionDivisors().getOrDefault(key, 1);
-        return divisorsMap.getOrDefault(key, 1);
-    }
-
-    /** The effective local entries as config-format lines ({@code "pokemon [flag ...] divisor"}), sorted. */
-    public static List<String> exportLines() {
-        List<String> lines = new ArrayList<>();
-        for (Map.Entry<String, Integer> e : divisorsMap.entrySet()) {
-            lines.add(e.getKey().replace(':', ' ') + " " + e.getValue());
-        }
-        Collections.sort(lines);
-        return lines;
-    }
+	private static Integer parseDivisor(String token) throws LineListFormat.EntryException {
+		int divisor;
+		try {
+			divisor = Integer.parseInt(token);
+		} catch (NumberFormatException e) {
+			throw new LineListFormat.EntryException("'" + token + "' is not a whole number");
+		}
+		if (divisor < 1) throw new LineListFormat.EntryException("the divisor must be at least 1");
+		return divisor;
+	}
 }

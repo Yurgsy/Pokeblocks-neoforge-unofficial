@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.Locale;
 
 /**
  * A named loot group that routes a specific set of dolls into their own loot pool,
@@ -50,7 +51,7 @@ public record LootGroup(String name,
 	 * variant, a keyed entry matches only that exact flag combination.
 	 */
 	public boolean containsPlush(String plush, Set<ModelFlag> flags) {
-		if (plushKeys.contains(plush.toLowerCase())) return true;
+		if (plushKeys.contains(plush.toLowerCase(Locale.ROOT))) return true;
 		return plushKeys.contains(PlushRarityOverrides.buildKey(plush, flags));
 	}
 }

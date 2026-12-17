@@ -238,9 +238,20 @@ Routes specific plushes into their own loot pools that are injected only into ta
 example, archaeology suspicious sand/gravel). Any plush placed in a group is removed from the default
 global loot pool. Each group (or tier) lists its plushes under the `"plushes"` key.
 
-> **Note:** If you edit a managed JSON file and break its syntax, `merge` mode will detect the invalid
-> JSON, log an error, and leave the file untouched (reported as skipped) rather than corrupting it.
-> Fix the JSON or delete the file to regenerate the default.
+A resource pack's `yup/config/loot_groups.json` replaces groups with the same name and adds new ones.
+
+### Mistakes in these files
+
+- **One bad entry** (a mistyped flag, an unknown rarity, a divisor below 1, a non-number weight) is
+  skipped on its own, with a log warning naming the file, the entry and the reason; the other entries
+  still load. An entry with a mistyped flag is skipped rather than read without the flag, so a typo
+  can't quietly change a different variant.
+- **A broken file** (not valid JSON, or the wrong shape, such as an object where an array belongs):
+  on a reload the values loaded before stay in effect and the reload command reports it; on server
+  start the bundled default is used until it is fixed. Either way the log says why.
+- `merge` mode also detects invalid JSON, logs an error and leaves the file untouched (reported as
+  skipped) rather than corrupting it. Fix the JSON or delete the file to regenerate the default.
+- Ids, flags, rarities and file names in these files are case-insensitive.
 
 ---
 

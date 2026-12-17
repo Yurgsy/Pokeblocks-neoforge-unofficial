@@ -12,6 +12,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.Locale;
 
 /**
  * Discovery registry for the generic, data-driven custom-decoration block. Admin resource packs add
@@ -63,7 +64,7 @@ public final class CustomDecorationRegistry {
 	}
 
 	public static boolean isRegistered(String name) {
-		return ALL_CUSTOM_DECORATIONS.contains(name.toLowerCase());
+		return ALL_CUSTOM_DECORATIONS.contains(name.toLowerCase(Locale.ROOT));
 	}
 
 	public static void registerFromFileNames(Set<String> modelFiles, Set<String> textureFiles, String source) {
@@ -75,14 +76,14 @@ public final class CustomDecorationRegistry {
 				LOGGER.info("Unrecognized decoration model: {}", filename);
 				continue;
 			}
-			modelNames.add(m.group(1).toLowerCase());
+			modelNames.add(m.group(1).toLowerCase(Locale.ROOT));
 		}
 
 		Set<String> textureNames = new LinkedHashSet<>();
 		for (String filename : textureFiles) {
 			Matcher m = TEXTURE_PATTERN.matcher(filename);
 			if (!m.matches()) continue;
-			textureNames.add(m.group(1).toLowerCase());
+			textureNames.add(m.group(1).toLowerCase(Locale.ROOT));
 		}
 
 		int newCount = 0;

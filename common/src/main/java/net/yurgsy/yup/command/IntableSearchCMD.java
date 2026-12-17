@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Locale;
 
 public class IntableSearchCMD {
 
@@ -45,11 +46,11 @@ public class IntableSearchCMD {
 	private static final SuggestionProvider<CommandSourceStack> SUGGEST_LOOT_TABLES = (context, builder) -> {
 		MinecraftServer server = context.getSource().getServer();
 		if (server == null) return builder.buildFuture();
-		String remaining = builder.getRemaining().toLowerCase();
+		String remaining = builder.getRemaining().toLowerCase(Locale.ROOT);
 		server.reloadableRegistries()
 				.getKeys(Registries.LOOT_TABLE)
 				.stream()
-				.filter(loc -> remaining.isEmpty() || loc.toString().toLowerCase().contains(remaining))
+				.filter(loc -> remaining.isEmpty() || loc.toString().toLowerCase(Locale.ROOT).contains(remaining))
 				.forEach(loc -> builder.suggest(loc.toString()));
 		return builder.buildFuture();
 	};
@@ -72,7 +73,7 @@ public class IntableSearchCMD {
 
 	private static int execute(CommandContext<CommandSourceStack> context) {
 		ResourceLocation tableId = ResourceLocationArgument.getId(context, "loot_table");
-		String searchString = StringArgumentType.getString(context, "search_string").toLowerCase();
+		String searchString = StringArgumentType.getString(context, "search_string").toLowerCase(Locale.ROOT);
 		CommandSourceStack source = context.getSource();
 		MinecraftServer server = source.getServer();
 
@@ -130,7 +131,7 @@ public class IntableSearchCMD {
 						if (!entryEl.isJsonObject()) continue;
 						JsonObject entry = entryEl.getAsJsonObject();
 
-						if (entry.toString().toLowerCase().contains(searchString)) {
+						if (entry.toString().toLowerCase(Locale.ROOT).contains(searchString)) {
 							String name = entry.has("name") ? entry.get("name").getAsString() : entry.toString();
 							if (seen.add(name)) {
 								results.add(buildVanillaResult(name));
@@ -185,7 +186,7 @@ public class IntableSearchCMD {
 				}
 			}
 		}
-		return sb.toString().toLowerCase();
+		return sb.toString().toLowerCase(Locale.ROOT);
 	}
 
 	/**

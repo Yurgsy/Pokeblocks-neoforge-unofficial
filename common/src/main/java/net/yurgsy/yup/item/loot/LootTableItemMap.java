@@ -68,6 +68,7 @@ public class LootTableItemMap {
 
                 PlushRarity rarity = DecorativeItem.resolveRarity(id, flags);
                 if (rarity == null || rarity == PlushRarity.NONE) continue;
+                if (rarity.getWeight() <= 0) continue; // tier weight 0: never in loot
                 if (YupConfig.isPlushExcludedFromLoot(id, flags)) continue;
 
                 int lootWeight = PlushLootCandidates.lootWeight(rarity.getWeight());

@@ -18,6 +18,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.Locale;
 
 /**
  * Item for the single, generic data-driven custom-decoration block:
@@ -66,7 +67,7 @@ public class CustomDecorationItem extends BlockItem implements GeoItem {
 	 */
 	private static String buildDisplayName(String decoration) {
 		String id = decoration == null || decoration.isEmpty() ? ModSettings.DEFAULT_DECORATION : decoration;
-		return id.substring(0, 1).toUpperCase() + id.substring(1).replace("_", " ");
+		return id.substring(0, 1).toUpperCase(Locale.ROOT) + id.substring(1).replace("_", " ");
 	}
 
 	public static String getDecorationFromStack(ItemStack stack) {

@@ -25,6 +25,7 @@ import java.util.stream.Stream;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import java.util.zip.ZipOutputStream;
+import java.util.Locale;
 
 /**
  * Builds the served custom resource pack from admin sub-packs under
@@ -85,7 +86,7 @@ public class CustomPackBuilder {
 				var packs = stream.filter(p -> {
 					String name = p.getFileName().toString();
 					if (name.equals("custom")) return false;
-					return Files.isDirectory(p) || name.toLowerCase().endsWith(".zip");
+					return Files.isDirectory(p) || name.toLowerCase(Locale.ROOT).endsWith(".zip");
 				}).toList();
 
 				for (Path pack : packs) {
@@ -121,12 +122,12 @@ public class CustomPackBuilder {
 			case "textures" -> ".png";
 			default -> null;
 		};
-		if (ext == null || !bareName.toLowerCase().endsWith(ext)) return null;
+		if (ext == null || !bareName.toLowerCase(Locale.ROOT).endsWith(ext)) return null;
 
 		String base = bareName.substring(0, bareName.length() - ext.length());
 		// Tolerate an already-present "_texture" on texture files so both orange.png and
 		// orange_texture.png resolve to the same internal name.
-		if (kind.equals("textures") && base.toLowerCase().endsWith("_texture")) {
+		if (kind.equals("textures") && base.toLowerCase(Locale.ROOT).endsWith("_texture")) {
 			base = base.substring(0, base.length() - "_texture".length());
 		}
 
@@ -252,7 +253,7 @@ public class CustomPackBuilder {
 					// Skip the "custom" folder (loaded last below so it has the highest priority)
 					if (name.equals("custom")) return false;
 					// Include directories and zip files
-					return Files.isDirectory(p) || name.toLowerCase().endsWith(".zip");
+					return Files.isDirectory(p) || name.toLowerCase(Locale.ROOT).endsWith(".zip");
 				}).sorted().toList(); // deterministic order -> stable conflict winner and stable pack hash
 
 				for (Path pack : packs) {

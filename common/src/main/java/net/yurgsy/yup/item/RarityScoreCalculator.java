@@ -58,7 +58,6 @@ public class RarityScoreCalculator {
      * If the gigantic recipe ingredient count ever changes, this constant should be updated to match.
      */
     private static final double FLAG_RARITY_DIVISOR = 4.0;
-    private static final double MIN_WEIGHT_INPUT = 1.0;
     private static final double MIN_PERCENTAGE_FOR_INTEGER_DISPLAY = 1.0;
     private static final int MAX_DISPLAY_DECIMAL_PLACES = 20;
 
@@ -85,7 +84,10 @@ public class RarityScoreCalculator {
             return getEffectiveWeight(plush, nonGiganticFlags, baseRarity) / FLAG_RARITY_DIVISOR;
         }
 
-        double weight = Math.max(rarity.getWeight(), MIN_WEIGHT_INPUT);
+        // A tier weight of 0 in rarity_weights.json keeps the tier out of loot: zero chance.
+        int tierWeight = rarity.getWeight();
+        if (tierWeight <= 0) return 0.0;
+        double weight = tierWeight;
 
         int extraFlags = countExtraFlags(withoutIgnored(plush, flags), rarity);
         for (int i = 0; i < extraFlags; i++) {

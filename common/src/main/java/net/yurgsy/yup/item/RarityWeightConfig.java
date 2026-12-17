@@ -1,170 +1,118 @@
 package net.yurgsy.yup.item;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import net.yurgsy.yup.YupLog;
-import net.yurgsy.yup.config.YupConfigFiles;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+import com.google.gson.JsonPrimitive;
+import net.yurgsy.yup.config.ConfigProblems;
+import net.yurgsy.yup.config.JsonConfigFile;
+import net.yurgsy.yup.config.JsonConfigFormat;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
-import java.util.List;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Locale;
 import java.util.Map;
 
-public class RarityWeightConfig {
-    
-    private static final Map<PlushRarity, Integer> weights = new HashMap<>();
-    private static boolean initialized = false;
-    private static Path configPath = null;
-    private static final Gson gson = new GsonBuilder().setPrettyPrinting().create();
-    
-    /**
-     * Copies the default rarity_weights.json from assets to config if it doesn't exist,
-     * then loads from config. Call during server startup.
-     */
-    public static void initialize(Path serverDir) {
-        configPath = YupConfigFiles.ensureExtracted(serverDir, "rarity_weights.json");
+/**
+ * Loot weight per rarity tier from {@code rarity_weights.json}: an object {@code {"common": 500, ...}}.
+ * Higher is more common; {@code 0} keeps that tier out of loot. A tier missing from the file uses its
+ * built-in weight. Keys starting with {@code _} are comments. A pack's copy sets only the tiers it lists.
+ */
+public final class RarityWeightConfig {
 
-        reload();
-        initialized = true;
-    }
+	public static final Format FORMAT = new Format();
 
-    /**
-     * Creates a default config file with hardcoded values
-     */
-    private static void createDefaultConfig() {
-        try {
-            JsonObject config = new JsonObject();
-            config.addProperty("_comment", "Rarity weights for loot table generation. Higher values = more common in loot.");
-            
-            // Use hardcoded defaults from PlushRarity enum
-            for (PlushRarity rarity : PlushRarity.values()) {
-                config.addProperty(rarity.name().toLowerCase(), rarity.getDefaultWeight());
-            }
-            
-            Files.writeString(configPath, gson.toJson(config));
-            YupLog.LOGGER.info("Created default rarity_weights.json at {}", configPath);
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to create default config", e);
-        }
-    }
-    
-    /**
-     * Reloads weights from the config file
-     */
-    public static void reload() {
-        weights.clear();
+	public static final JsonConfigFile<Map<PlushRarity, Integer>> FILE = new JsonConfigFile<>("rarity_weights.json", FORMAT);
 
-        String content = YupConfigFiles.readConfigContent(configPath, "rarity_weights.json");
-        if (content == null) {
-            YupLog.LOGGER.info("No rarity_weights.json found, using hardcoded defaults");
-            loadDefaults();
-        } else {
-            applyContent(content);
-            YupLog.LOGGER.info("Loaded rarity weights from config");
-        }
+	private RarityWeightConfig() {}
 
-        // Resource packs may contribute weight overrides; only keys present in a pack override the base.
-        List<String> packOverrides = YupConfigFiles.collectPackOverrides(
-                configPath == null ? null : configPath.getParent(), "rarity_weights.json");
-        for (String override : packOverrides) {
-            applyOverride(override);
-        }
-        if (!packOverrides.isEmpty()) {
-            YupLog.LOGGER.debug("Applied {} pack override(s) for {}", packOverrides.size(), "rarity_weights.json");
-        }
-    }
+	/** Points the file at the server's config folder and loads it. Call during server startup. */
+	public static void initialize(Path serverDir) {
+		FILE.initialize(serverDir);
+	}
 
-    /**
-     * Parses the base config content into {@link #weights}: every rarity is populated, using the
-     * value from the config when present and the hardcoded default otherwise. Does not clear; on
-     * parse failure falls back to {@link #loadDefaults()} (matching prior behavior).
-     */
-    private static void applyContent(String content) {
-        try {
-            JsonObject config = gson.fromJson(content, JsonObject.class);
+	public static void reload() {
+		FILE.reload();
+	}
 
-            for (PlushRarity rarity : PlushRarity.values()) {
-                String key = rarity.name().toLowerCase();
-                if (config.has(key)) {
-                    weights.put(rarity, config.get(key).getAsInt());
-                } else {
-                    // Use hardcoded default if not in config
-                    weights.put(rarity, rarity.getDefaultWeight());
-                }
-            }
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to load rarity_weights.json, using defaults", e);
-            loadDefaults();
-        }
-    }
+	/**
+	 * The weight for a tier. Answers from the server's {@link ServerOverrides} snapshot when one is
+	 * active (a client on a server), else the local config.
+	 */
+	public static int getWeight(PlushRarity rarity) {
+		ServerOverrides.Remote remote = ServerOverrides.current();
+		Map<PlushRarity, Integer> weights = remote != null ? remote.rarityWeights() : FILE.get();
+		return weights.getOrDefault(rarity, rarity.getDefaultWeight());
+	}
 
-    /**
-     * Applies a resource-pack override on top of already-loaded base weights. Unlike the base load,
-     * this only overrides rarities the override file actually specifies, leaving the rest untouched.
-     */
-    private static void applyOverride(String content) {
-        try {
-            JsonObject config = gson.fromJson(content, JsonObject.class);
+	/** The local weight for a tier, ignoring any server snapshot; used by the server-side export. */
+	public static int getLocalWeight(PlushRarity rarity) {
+		return FILE.get().getOrDefault(rarity, rarity.getDefaultWeight());
+	}
 
-            for (PlushRarity rarity : PlushRarity.values()) {
-                String key = rarity.name().toLowerCase();
-                if (config.has(key)) {
-                    weights.put(rarity, config.get(key).getAsInt());
-                }
-            }
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to apply rarity_weights.json pack override", e);
-        }
-    }
-    
-    /**
-     * Loads hardcoded default weights
-     */
-    private static void loadDefaults() {
-        for (PlushRarity rarity : PlushRarity.values()) {
-            weights.put(rarity, rarity.getDefaultWeight());
-        }
-    }
-    
-    /**
-     * Forces recreation of the config file from defaults
-     */
-    public static void forceRecreate(Path serverDir) {
-        configPath = serverDir.resolve("config").resolve("yup").resolve("rarity_weights.json");
-        
-        try {
-            Files.createDirectories(configPath.getParent());
-            if (Files.exists(configPath)) {
-                Files.delete(configPath);
-            }
-            createDefaultConfig();
-            reload();
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed to recreate config", e);
-        }
-    }
-    
-    /**
-     * Gets the weight for a specific rarity. Answers from the server's {@link ServerOverrides}
-     * snapshot when one is active (multiplayer client), else the locally-loaded config.
-     */
-    public static int getWeight(PlushRarity rarity) {
-        ServerOverrides.Remote remote = ServerOverrides.current();
-        if (remote != null) return remote.rarityWeights().getOrDefault(rarity, rarity.getDefaultWeight());
-        return weights.getOrDefault(rarity, rarity.getDefaultWeight());
-    }
+	/** The {@code rarity_weights.json} format. */
+	public static final class Format implements JsonConfigFormat<Map<PlushRarity, Integer>> {
 
-    /** The effective LOCAL weight for a rarity, ignoring any remote snapshot — used by the server-side export. */
-    public static int getLocalWeight(PlushRarity rarity) {
-        return weights.getOrDefault(rarity, rarity.getDefaultWeight());
-    }
-    
-    /**
-     * Checks if the config system has been initialized
-     */
-    public static boolean isInitialized() {
-        return initialized;
-    }
+		@Override
+		public Map<PlushRarity, Integer> empty() {
+			return Collections.unmodifiableMap(new EnumMap<>(PlushRarity.class));
+		}
+
+		@Override
+		public Map<PlushRarity, Integer> parse(String json, ConfigProblems problems) throws FormatException {
+			JsonElement root;
+			try {
+				root = JsonParser.parseString(json);
+			} catch (JsonParseException | StackOverflowError e) {
+				throw new FormatException(JsonConfigFormat.invalidJson(e), e);
+			}
+			if (root == null || !root.isJsonObject()) {
+				throw new FormatException("it must be a JSON object, like {\"common\": 500, \"rare\": 150}");
+			}
+			Map<PlushRarity, Integer> weights = new EnumMap<>(PlushRarity.class);
+			for (Map.Entry<String, JsonElement> e : ((JsonObject) root).entrySet()) {
+				String key = e.getKey();
+				if (key.startsWith("_")) continue; // "_comment" and similar
+				String entry = key + ": " + e.getValue();
+				PlushRarity rarity;
+				try {
+					rarity = PlushRarity.valueOf(key.toUpperCase(Locale.ROOT));
+				} catch (IllegalArgumentException ex) {
+					problems.skip(entry, "'" + key + "' is not a rarity");
+					continue;
+				}
+				Integer weight = wholeNumber(e.getValue());
+				if (weight == null || weight < 0) {
+					problems.skip(entry, "the weight must be a whole number of 0 or more");
+					continue;
+				}
+				weights.put(rarity, weight);
+			}
+			return Collections.unmodifiableMap(weights);
+		}
+
+		@Override
+		public Map<PlushRarity, Integer> merge(Map<PlushRarity, Integer> base, Map<PlushRarity, Integer> override) {
+			Map<PlushRarity, Integer> merged = new EnumMap<>(PlushRarity.class);
+			merged.putAll(base);
+			merged.putAll(override);
+			return Collections.unmodifiableMap(merged);
+		}
+
+		@Override
+		public String describe(Map<PlushRarity, Integer> value) {
+			return value.size() + " tier weight(s)";
+		}
+
+		private static Integer wholeNumber(JsonElement element) {
+			if (!element.isJsonPrimitive()) return null;
+			JsonPrimitive primitive = element.getAsJsonPrimitive();
+			if (!primitive.isNumber()) return null;
+			double number = primitive.getAsDouble();
+			if (number != Math.rint(number) || number > Integer.MAX_VALUE) return null;
+			return (int) number;
+		}
+	}
 }

@@ -3,250 +3,247 @@ package net.yurgsy.yup.item.loot;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
-import net.yurgsy.yup.YupLog;
+import net.yurgsy.yup.config.ConfigProblems;
+import net.yurgsy.yup.config.JsonConfigFile;
+import net.yurgsy.yup.config.JsonConfigFormat;
 import net.yurgsy.yup.config.YupConfig;
-import net.yurgsy.yup.config.YupConfigFiles;
 import net.yurgsy.yup.item.PlushRarityOverrides;
 import net.yurgsy.yup.plush.ModelFlag;
 import net.minecraft.resources.ResourceLocation;
 
 import java.nio.file.Path;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Loads {@code loot_groups.json}, which routes specific dolls into their own loot pools
- * injected only into targeted loot tables (e.g. archaeology "suspicious sand/gravel" brushing
- * loot). Any doll assigned to a group is removed from the default global pool.
- * <p>
- * Mirrors {@link PlushRarityOverrides}: the default file ships in assets, is copied into the
- * server config directory on first run, and is reloadable at runtime.
+ * Loads {@code loot_groups.json}, which routes specific plushes into their own loot pools injected only
+ * into targeted loot tables (e.g. archaeology brushing loot). A plush assigned to a group is removed
+ * from the default pool. A resource pack's copy replaces groups with the same name and adds new ones.
  */
-public class LootGroupConfig {
+public final class LootGroupConfig {
 
-	private static final List<LootGroup> groups = new ArrayList<>();
-	private static Path configPath = null;
+	/** The loaded groups, by top-level name (a tiered group expands to one {@link LootGroup} per tier). */
+	public record Groups(Map<String, List<LootGroup>> byName, List<LootGroup> all) {
+		static Groups of(Map<String, List<LootGroup>> byName) {
+			List<LootGroup> all = new ArrayList<>();
+			for (List<LootGroup> groups : byName.values()) all.addAll(groups);
+			return new Groups(Collections.unmodifiableMap(new LinkedHashMap<>(byName)), List.copyOf(all));
+		}
+	}
 
+	public static final Format FORMAT = new Format();
+
+	public static final JsonConfigFile<Groups> FILE = new JsonConfigFile<>("loot_groups.json", FORMAT);
+
+	private LootGroupConfig() {}
+
+	/** Points the file at the server's config folder and loads it. Call during server startup. */
 	public static void initialize(Path serverDir) {
-		configPath = YupConfigFiles.ensureExtracted(serverDir, "loot_groups.json");
-
-		reload();
+		FILE.initialize(serverDir);
 	}
 
 	public static void reload() {
-		groups.clear();
-
-		String content = YupConfigFiles.readConfigContent(configPath, "loot_groups.json");
-		if (content == null) {
-			YupLog.LOGGER.info("[YUP] No loot_groups.json found, skipping loot groups");
-			return;
-		}
-
-		try {
-			JsonElement rootEl;
-			try {
-				rootEl = JsonParser.parseString(content);
-			} catch (JsonSyntaxException e) {
-				YupLog.LOGGER.error("[YUP] {} is not valid JSON ({}). Fix the syntax or delete the file to regenerate the default. No loot groups loaded.",
-						configPath, e.getMessage());
-				return;
-			}
-
-			if (rootEl == null || !rootEl.isJsonObject()) {
-				YupLog.LOGGER.error("[YUP] {} must be a JSON object starting with '{{' (found {}). Delete the file to regenerate the default. No loot groups loaded.",
-						configPath, describeJson(rootEl));
-				return;
-			}
-
-			JsonObject root = rootEl.getAsJsonObject();
-			if (!root.has("groups") || !root.get("groups").isJsonObject()) {
-				YupLog.LOGGER.info("[YUP] loot_groups.json has no 'groups' object, skipping loot groups");
-				return;
-			}
-
-			JsonObject groupsObj = root.getAsJsonObject("groups");
-			for (Map.Entry<String, JsonElement> entry : groupsObj.entrySet()) {
-				String name = entry.getKey();
-				if (!entry.getValue().isJsonObject()) {
-					YupLog.LOGGER.error("[YUP] Loot group '{}' is not an object, skipping", name);
-					continue;
-				}
-				groups.addAll(parseGroupEntry(name, entry.getValue().getAsJsonObject()));
-			}
-
-			YupLog.LOGGER.info("[YUP] Loaded {} loot group(s): {}", groups.size(), groupNames());
-		} catch (Exception e) {
-			YupLog.LOGGER.error("[YUP] Failed to load loot_groups.json: {}", e.toString());
-		}
+		FILE.reload();
 	}
 
-	/**
-	 * Parses one entry under {@code groups}. A plain entry ({@code loot_tables} + {@code dolls})
-	 * yields a single {@link LootGroup}. A tiered entry ({@code tiers: [...]}) yields one group per
-	 * tier — this is how per-table rarity gating is expressed: common dolls in a tier targeting all
-	 * tables, rarer dolls in a tier targeting only the richer tables. Tiers inherit the group's
-	 * {@code drop_chance} unless they override it. Tiers compile down to ordinary loot groups, so a
-	 * "rich" table that matches multiple tiers simply receives each matching tier's pool.
-	 */
-	private static List<LootGroup> parseGroupEntry(String name, JsonObject obj) {
-		if (obj.has("tiers")) {
-			if (!obj.get("tiers").isJsonArray()) {
-				YupLog.LOGGER.error("[YUP] Loot group '{}' has a non-array 'tiers', skipping", name);
-				return List.of();
-			}
-
-			Float groupDropChance = parseDropChance(name, obj);
-			List<LootGroup> tiers = new ArrayList<>();
-			JsonArray tierArray = obj.getAsJsonArray("tiers");
-
-			for (int i = 0; i < tierArray.size(); i++) {
-				JsonElement tierEl = tierArray.get(i);
-				if (!tierEl.isJsonObject()) {
-					YupLog.LOGGER.error("[YUP] Tier #{} of loot group '{}' is not an object, skipping", i, name);
-					continue;
-				}
-				JsonObject tierObj = tierEl.getAsJsonObject();
-				// Cache/partition keys must be unique; use the tier's name or its index.
-				String tierLabel = tierObj.has("name") ? tierObj.get("name").getAsString() : String.valueOf(i);
-				String cacheName = name + ":" + tierLabel;
-
-				LootGroup tier = buildGroup(cacheName, tierObj, groupDropChance);
-				if (tier != null) tiers.add(tier);
-			}
-			return tiers;
-		}
-
-		LootGroup group = buildGroup(name, obj, null);
-		return group == null ? List.of() : List.of(group);
-	}
-
-	/**
-	 * Builds a single {@link LootGroup} from its loot tables, dolls, and (optional) drop chance.
-	 * Returns {@code null} if the group has no valid tables or no dolls.
-	 *
-	 * @param cacheName          the unique name used as the pool cache/partition key
-	 * @param obj                the JSON object holding {@code loot_tables}, {@code dolls}, {@code drop_chance}
-	 * @param inheritedDropChance fallback drop chance (e.g. a tier's parent group) used when this
-	 *                            object specifies none; {@code null} means fall back to the global default
-	 */
-	private static LootGroup buildGroup(String cacheName, JsonObject obj, Float inheritedDropChance) {
-		String name = cacheName;
-		Set<ResourceLocation> tables = new HashSet<>();
-		List<Pattern> wildcards = new ArrayList<>();
-
-		for (String raw : readStringArray(obj, "loot_tables")) {
-			if (raw.contains("*")) {
-				wildcards.add(YupConfig.globToPattern(raw));
-			} else {
-				ResourceLocation id = ResourceLocation.tryParse(raw);
-				if (id != null) {
-					tables.add(id);
-				} else {
-					YupLog.LOGGER.error("[YUP] Invalid loot table id '{}' in loot group '{}'", raw, name);
-				}
-			}
-		}
-
-		Set<String> plushKeys = new LinkedHashSet<>();
-		for (String raw : readStringArray(obj, "plushes")) {
-			String cleaned = raw.trim().toLowerCase();
-			if (cleaned.isEmpty()) continue;
-
-			// First word is the pokemon/doll id, remaining words are flag tag names
-			String[] words = cleaned.split("\\s+");
-			String plush = words[0];
-			Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
-			for (int i = 1; i < words.length; i++) {
-				ModelFlag flag = ModelFlag.fromTagName(words[i]);
-				if (flag != null) {
-					flags.add(flag);
-				} else {
-					YupLog.LOGGER.error("[YUP] Unknown flag '{}' in loot group '{}' plush entry: {}", words[i], name, cleaned);
-				}
-			}
-			plushKeys.add(PlushRarityOverrides.buildKey(plush, flags));
-		}
-
-		if (tables.isEmpty() && wildcards.isEmpty()) {
-			YupLog.LOGGER.error("[YUP] Loot group '{}' has no valid loot tables, skipping", name);
-			return null;
-		}
-		if (plushKeys.isEmpty()) {
-			YupLog.LOGGER.error("[YUP] Loot group '{}' has no plushes assigned, skipping", name);
-			return null;
-		}
-
-		// An explicit drop_chance on this object wins; otherwise inherit (e.g. from the parent group),
-		// and a null inherited value ultimately falls back to the global default at resolve time.
-		Float ownDropChance = parseDropChance(name, obj);
-		Float dropChance = ownDropChance != null ? ownDropChance : inheritedDropChance;
-
-		return new LootGroup(name, tables, wildcards, plushKeys, dropChance);
-	}
-
-	/**
-	 * Reads an optional {@code drop_chance} for the group. Returns {@code null} (use the global
-	 * default) when absent, malformed, or outside the 0.0–1.0 range.
-	 */
-	private static Float parseDropChance(String name, JsonObject obj) {
-		if (!obj.has("drop_chance")) return null;
-		try {
-			float value = obj.get("drop_chance").getAsFloat();
-			if (value < 0.0f || value > 1.0f) {
-				YupLog.LOGGER.error("[YUP] Loot group '{}' drop_chance {} is outside 0.0–1.0, using global default", name, value);
-				return null;
-			}
-			return value;
-		} catch (Exception e) {
-			YupLog.LOGGER.error("[YUP] Loot group '{}' has an invalid drop_chance, using global default", name);
-			return null;
-		}
-	}
-
-	/** Human-readable description of a JSON element's kind, for clear config error messages. */
-	private static String describeJson(JsonElement el) {
-		if (el == null || el.isJsonNull()) return "null";
-		if (el.isJsonArray()) return "a JSON array '[...]'";
-		if (el.isJsonPrimitive()) {
-			var prim = el.getAsJsonPrimitive();
-			if (prim.isString()) return "a quoted string";
-			if (prim.isNumber()) return "a number";
-			if (prim.isBoolean()) return "a boolean";
-		}
-		return "not an object";
-	}
-
-	private static List<String> readStringArray(JsonObject obj, String key) {
-		List<String> values = new ArrayList<>();
-		if (!obj.has(key) || !obj.get(key).isJsonArray()) return values;
-		JsonArray array = obj.getAsJsonArray(key);
-		for (JsonElement el : array) {
-			String s = el.getAsString().trim();
-			if (!s.isEmpty()) values.add(s);
-		}
-		return values;
-	}
-
+	/** Every loaded group, tiers expanded, in file order. Immutable. */
 	public static List<LootGroup> getGroups() {
-		return groups;
+		return FILE.get().all();
 	}
 
 	/**
-	 * Returns the group a doll variant belongs to, or {@code null} if it is not routed to any
-	 * group (and therefore belongs in the default pool). First match wins.
+	 * The group a plush variant belongs to, or {@code null} if it isn't routed to any group (and so
+	 * belongs in the default pool). First match wins.
 	 */
 	public static LootGroup groupForPlush(String plush, Set<ModelFlag> flags) {
-		for (LootGroup group : groups) {
+		for (LootGroup group : getGroups()) {
 			if (group.containsPlush(plush, flags)) return group;
 		}
 		return null;
 	}
 
-	private static String groupNames() {
-		List<String> names = new ArrayList<>();
-		for (LootGroup g : groups) names.add(g.name());
-		return String.join(", ", names);
+	/** The {@code loot_groups.json} format. */
+	public static final class Format implements JsonConfigFormat<Groups> {
+
+		@Override
+		public Groups empty() {
+			return Groups.of(Map.of());
+		}
+
+		@Override
+		public Groups parse(String json, ConfigProblems problems) throws FormatException {
+			JsonElement root;
+			try {
+				root = JsonParser.parseString(json);
+			} catch (JsonParseException | StackOverflowError e) {
+				throw new FormatException(JsonConfigFormat.invalidJson(e), e);
+			}
+			if (root == null || !root.isJsonObject()) {
+				throw new FormatException("it must be a JSON object, like {\"groups\": {...}}");
+			}
+			JsonObject rootObj = root.getAsJsonObject();
+			if (!rootObj.has("groups")) return empty();
+			if (!rootObj.get("groups").isJsonObject()) {
+				throw new FormatException("\"groups\" must be an object of named groups");
+			}
+
+			Map<String, List<LootGroup>> byName = new LinkedHashMap<>();
+			for (Map.Entry<String, JsonElement> entry : rootObj.getAsJsonObject("groups").entrySet()) {
+				String name = entry.getKey();
+				if (!entry.getValue().isJsonObject()) {
+					problems.skip("group " + name, "a group must be an object");
+					continue;
+				}
+				List<LootGroup> groups = parseGroupEntry(name, entry.getValue().getAsJsonObject(), problems);
+				if (!groups.isEmpty()) byName.put(name, groups);
+			}
+			return Groups.of(byName);
+		}
+
+		@Override
+		public Groups merge(Groups base, Groups override) {
+			Map<String, List<LootGroup>> merged = new LinkedHashMap<>(base.byName());
+			merged.putAll(override.byName());
+			return Groups.of(merged);
+		}
+
+		@Override
+		public String describe(Groups value) {
+			return value.byName().size() + " group(s)" + (value.byName().isEmpty() ? "" : ": "
+					+ String.join(", ", value.byName().keySet()));
+		}
+
+		/**
+		 * One entry under {@code groups}. A plain entry ({@code loot_tables} + {@code plushes}) yields one
+		 * {@link LootGroup}. A tiered entry ({@code tiers: [...]}) yields one group per tier: this is how
+		 * per-table rarity gating is written (common plushes in a tier for every table, rarer ones in a
+		 * tier for the richer tables only). Tiers inherit the group's {@code drop_chance} unless they set
+		 * their own.
+		 */
+		private static List<LootGroup> parseGroupEntry(String name, JsonObject obj, ConfigProblems problems) {
+			if (!obj.has("tiers")) {
+				LootGroup group = buildGroup(name, name, obj, null, problems);
+				return group == null ? List.of() : List.of(group);
+			}
+			if (!obj.get("tiers").isJsonArray()) {
+				problems.skip("group " + name, "\"tiers\" must be an array");
+				return List.of();
+			}
+
+			Float groupDropChance = parseDropChance(name, obj, problems);
+			List<LootGroup> tiers = new ArrayList<>();
+			JsonArray tierArray = obj.getAsJsonArray("tiers");
+			for (int i = 0; i < tierArray.size(); i++) {
+				JsonElement tierEl = tierArray.get(i);
+				if (!tierEl.isJsonObject()) {
+					problems.skip("group " + name + " tier #" + i, "a tier must be an object");
+					continue;
+				}
+				JsonObject tierObj = tierEl.getAsJsonObject();
+				// The pool cache key must be unique: the tier's name, or its index.
+				String tierLabel = tierObj.has("name") ? tierObj.get("name").getAsString() : String.valueOf(i);
+				LootGroup tier = buildGroup(name + ":" + tierLabel, name, tierObj, groupDropChance, problems);
+				if (tier != null) tiers.add(tier);
+			}
+			return tiers;
+		}
+
+		/**
+		 * One {@link LootGroup} from its loot tables, plushes and optional drop chance, or {@code null}
+		 * when it has no usable table or plush.
+		 *
+		 * @param cacheName           the unique pool cache key ({@code group} or {@code group:tier})
+		 * @param groupName           the top-level group name, for messages
+		 * @param inheritedDropChance the parent group's drop chance for a tier; {@code null} = global default
+		 */
+		private static LootGroup buildGroup(String cacheName, String groupName, JsonObject obj,
+				Float inheritedDropChance, ConfigProblems problems) {
+			Set<ResourceLocation> tables = new HashSet<>();
+			List<Pattern> wildcards = new ArrayList<>();
+			for (String raw : readStringArray(obj, "loot_tables")) {
+				if (raw.contains("*")) {
+					wildcards.add(YupConfig.globToPattern(raw));
+				} else {
+					ResourceLocation id = ResourceLocation.tryParse(raw);
+					if (id != null) {
+						tables.add(id);
+					} else {
+						problems.skip(raw, "not a valid loot table id (group " + cacheName + ")");
+					}
+				}
+			}
+
+			Set<String> plushKeys = new LinkedHashSet<>();
+			for (String raw : readStringArray(obj, "plushes")) {
+				String[] words = raw.trim().toLowerCase(Locale.ROOT).split("\\s+");
+				Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
+				String unknown = null;
+				for (int i = 1; i < words.length; i++) {
+					ModelFlag flag = ModelFlag.fromTagName(words[i]);
+					if (flag == null) {
+						unknown = words[i];
+						break;
+					}
+					flags.add(flag);
+				}
+				if (unknown != null) {
+					// A mistyped flag must not turn the entry into "every variant of this plush".
+					problems.skip(raw, "'" + unknown + "' is not a flag (group " + cacheName + "; flags: "
+							+ ModelFlag.allTagNames() + ")");
+					continue;
+				}
+				plushKeys.add(PlushRarityOverrides.buildKey(words[0], flags));
+			}
+
+			if (tables.isEmpty() && wildcards.isEmpty()) {
+				problems.skip("group " + cacheName, "it has no valid loot tables");
+				return null;
+			}
+			if (plushKeys.isEmpty()) {
+				problems.skip("group " + cacheName, "it has no plushes");
+				return null;
+			}
+
+			// An explicit drop_chance here wins; otherwise inherit (a tier from its group), and null
+			// falls back to the global default when the pool is built.
+			Float ownDropChance = parseDropChance(groupName, obj, problems);
+			Float dropChance = ownDropChance != null ? ownDropChance : inheritedDropChance;
+			return new LootGroup(cacheName, Set.copyOf(tables), List.copyOf(wildcards), Set.copyOf(plushKeys), dropChance);
+		}
+
+		/** The optional {@code drop_chance} (0.0 to 1.0), or {@code null} (global default) when absent or invalid. */
+		private static Float parseDropChance(String name, JsonObject obj, ConfigProblems problems) {
+			if (!obj.has("drop_chance")) return null;
+			JsonElement el = obj.get("drop_chance");
+			if (el.isJsonPrimitive() && el.getAsJsonPrimitive().isNumber()) {
+				float value = el.getAsFloat();
+				if (value >= 0.0f && value <= 1.0f) return value;
+			}
+			problems.skip("drop_chance " + el, "must be a number from 0.0 to 1.0 (group " + name
+					+ " uses the global default)");
+			return null;
+		}
+
+		private static List<String> readStringArray(JsonObject obj, String key) {
+			List<String> values = new ArrayList<>();
+			if (!obj.has(key) || !obj.get(key).isJsonArray()) return values;
+			for (JsonElement el : obj.getAsJsonArray(key)) {
+				if (!el.isJsonPrimitive() || !el.getAsJsonPrimitive().isString()) continue;
+				String s = el.getAsString().trim();
+				if (!s.isEmpty()) values.add(s);
+			}
+			return values;
+		}
 	}
 }

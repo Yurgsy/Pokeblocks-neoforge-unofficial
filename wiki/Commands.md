@@ -117,10 +117,18 @@ All of these take no arguments and apply changes without a server restart. See [
 
 | Command | Effect | Message |
 | --- | --- | --- |
-| `/yup reload_rarity` | Reloads plush rarity overrides, ignored rarity flags, and acquisition divisors, then rebuilds loot/tooltip weights. | `Reloaded plush rarity overrides` |
-| `/yup reload_weights` | Reloads rarity weights from the config file. | `Rarity weights reloaded from config file` |
-| `/yup recreate_weights` | Recreates the rarity weights config file with bundled defaults. | `Rarity weights config file recreated with defaults` |
-| `/yup reload_loot_groups` | Reloads loot groups and rebuilds the partitioned loot pools. | `Reloaded loot groups (N group(s))` |
+| `/yup reload_rarity` | Reloads the JSON config files (see below). | `Reloaded plush rarities, ignored flags and acquisition divisors. …` |
+| `/yup reload_weights` | Reloads the JSON config files (see below). | `Reloaded rarity weights. …` |
+| `/yup recreate_weights` | Resets `rarity_weights.json` to the bundled default (the previous file is backed up to `config/yup/.sync/backups/`), then reloads. A hidden file isn't created. | `rarity_weights.json reset to the bundled default. …` |
+| `/yup reload_loot_groups` | Reloads the JSON config files (see below) and reports the group count. | `Reloaded loot groups. …`, `N loot group(s) loaded.` |
+
+All four reload every JSON config file together (`plush_rarity.json`, `ignored_rarity_flags.json`,
+`rarity_acquisition_divisors.json`, `plush_names.json`, `plush_descriptions.json`,
+`rarity_weights.json`, `loot_groups.json`) so the loot and tooltip caches stay consistent. They also
+rebuild the served resource pack and re-send it to connected players when the values clients see
+changed. A file that can't be used (for example broken JSON) keeps its previous values; the command
+then reports a failure and the log names the file and the reason. Loot chests use the new values after
+`/reload`.
 
 ```text
 # Hot-reload config-backed data without a restart

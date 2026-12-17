@@ -1,6 +1,7 @@
 package net.yurgsy.yup;
 
 import net.yurgsy.yup.config.ConfigSync;
+import net.yurgsy.yup.config.JsonConfigFile;
 import net.yurgsy.yup.config.YupConfig;
 import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
 import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
@@ -16,61 +17,63 @@ import net.minecraft.server.MinecraftServer;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public final class YupServerLifecycle {
 
-    /** The running server once started (for server-truth test probes), else null. */
+    /** The running server once started, else null. Set on start, cleared when it stops. */
     private static volatile MinecraftServer currentServer;
 
-    /** The running server, or null before the first server has started. */
+    private YupServerLifecycle() {}
+
+    /** The running server, or null when no server is running in this JVM. */
     public static MinecraftServer currentServer() {
         return currentServer;
     }
 
+    /**
+     * Loads the config and builds the served pack. Each step runs on its own, so a failure in one is
+     * logged and the rest still load.
+     */
     public static void onServerAboutToStart(MinecraftServer server) {
-        try {
-            Path serverDir = server.getServerDirectory();
+        Path serverDir = server.getServerDirectory();
 
-            // Clear any loot pool cached from a previous server session so it
-            // gets rebuilt fresh below with the correct set of pokemon.
-            Yup.invalidateLootMap();
-
-            YupConfig.initialize(serverDir);
-
-            Path customDir = serverDir.resolve("config")
-                    .resolve("yup")
-                    .resolve("resourcepack")
-                    .resolve("custom")
-                    .resolve("assets");
-
+        // Clear any loot pool cached from a previous server session so it is rebuilt with this
+        // server's config and plushes.
+        step("reset the loot cache", Yup::invalidateLootMap);
+        step("load config.toml", () -> YupConfig.initialize(serverDir));
+        step("create the custom pack folders", () -> {
+            Path customDir = serverDir.resolve("config").resolve("yup")
+                    .resolve("resourcepack").resolve("custom").resolve("assets");
             Files.createDirectories(customDir.resolve("models"));
             Files.createDirectories(customDir.resolve("textures"));
             Files.createDirectories(customDir.resolve("animations"));
+        });
 
-            // Merge any new/changed bundled defaults into the server's config files before the
-            // loaders read them, preserving admin customizations. Honors the [config_sync]
-            // settings loaded above (auto_update_configs / frozen_files); force = false here.
+        // Merge any new/changed bundled defaults into the server's config files before the loaders
+        // read them, preserving admin customizations. Honors the [config_sync] settings loaded above.
+        step("update the config files", () -> {
             ConfigSync.SyncReport syncReport = ConfigSync.sync(serverDir, false, false);
             if (syncReport.anyChanges()) {
                 YupLog.LOGGER.info("[ConfigSync] Applied config updates: +{} new entr{}, ~{} changed. "
                                 + "See config/yup/.sync/last_sync_report.txt for details.",
                         syncReport.totalAdded(), syncReport.totalAdded() == 1 ? "y" : "ies", syncReport.totalUpdated());
             }
+        });
 
-            PlushRarityOverrides.initialize(serverDir);
-            PlushRarityIgnoredFlags.initialize(serverDir);
-            PlushRarityAcquisitionDivisors.initialize(serverDir);
-            PlushNameOverrides.initialize(serverDir);
-            PlushDescriptionOverrides.initialize(serverDir);
-            RarityWeightConfig.initialize(serverDir);
-            LootGroupConfig.initialize(serverDir);
+        step("load plush_rarity.json", () -> PlushRarityOverrides.initialize(serverDir));
+        step("load ignored_rarity_flags.json", () -> PlushRarityIgnoredFlags.initialize(serverDir));
+        step("load rarity_acquisition_divisors.json", () -> PlushRarityAcquisitionDivisors.initialize(serverDir));
+        step("load plush_names.json", () -> PlushNameOverrides.initialize(serverDir));
+        step("load plush_descriptions.json", () -> PlushDescriptionOverrides.initialize(serverDir));
+        step("load rarity_weights.json", () -> RarityWeightConfig.initialize(serverDir));
+        step("load loot_groups.json", () -> LootGroupConfig.initialize(serverDir));
 
-            // MUST run before resource loading so that custom-pack pokemon
-            // (e.g. "alien") are in PlushRegistry when LootTableLoadEvent fires.
-            CustomPackManager.buildAndCache(server);
-        } catch (Exception e) {
-            YupLog.LOGGER.error("Failed during server pre-start", e);
-        }
+        // MUST run before resource loading so that custom-pack plushes are in PlushRegistry when
+        // the loot tables load.
+        step("build the custom resource pack", () -> CustomPackManager.buildAndCache(server));
     }
 
     public static void onServerStarted(MinecraftServer server) {
@@ -85,5 +88,52 @@ public final class YupServerLifecycle {
         ResourcePackServer.stop();
         ServerPackSync.reset();
         currentServer = null;
+    }
+
+    /**
+     * Re-reads every JSON config file (and pack overrides) and applies the result: the loot cache and
+     * tooltip totals are rebuilt, and the served pack (which carries the values clients show) is
+     * rebuilt and re-sent to connected players when it changed. Used by every reload command.
+     *
+     * @return how many files' admin copy couldn't be used (their previous values were kept), and every
+     *         problem found, one line each (see {@link JsonConfigFile#problems})
+     */
+    public static ReloadResult reloadConfigs(MinecraftServer server) {
+        int unusable = 0;
+        List<String> problems = new ArrayList<>();
+        for (JsonConfigFile<?> file : List.<JsonConfigFile<?>>of(PlushRarityOverrides.FILE, PlushRarityIgnoredFlags.FILE,
+                PlushRarityAcquisitionDivisors.FILE, PlushNameOverrides.FILE, PlushDescriptionOverrides.FILE,
+                RarityWeightConfig.FILE, LootGroupConfig.FILE)) {
+            if (!file.reload()) unusable++;
+            problems.addAll(file.problems());
+        }
+
+        Yup.invalidateLootMap();
+
+        // The served pack embeds the exported values (server_overrides.json) and its fingerprint hashes
+        // them, so this is a no-op when nothing clients see changed.
+        String shaBefore = CustomPackManager.getCachedSha();
+        CustomPackManager.buildAndCache(server);
+        if (CustomPackManager.hasPack() && !Objects.equals(shaBefore, CustomPackManager.getCachedSha())) {
+            ServerPackSync.renegotiateAll(server);
+        }
+        return new ReloadResult(unusable, List.copyOf(problems));
+    }
+
+    /** The outcome of {@link #reloadConfigs}. */
+    public record ReloadResult(int unusableFiles, List<String> problems) {}
+
+    /** A startup step that may throw; logs a failure and lets startup continue. */
+    @FunctionalInterface
+    private interface Step {
+        void run() throws Exception;
+    }
+
+    private static void step(String what, Step step) {
+        try {
+            step.run();
+        } catch (Exception e) {
+            YupLog.LOGGER.error("Server start: failed to {}; continuing without it", what, e);
+        }
     }
 }

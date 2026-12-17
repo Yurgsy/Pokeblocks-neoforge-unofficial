@@ -6,38 +6,32 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.yurgsy.yup.YupLog;
-import net.yurgsy.yup.plush.ModelFlag;
+import net.yurgsy.yup.YupServerLifecycle;
+import net.yurgsy.yup.config.ConfigProblems;
+import net.yurgsy.yup.config.JsonConfigFormat;
 
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.EnumSet;
-import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
- * The server's <b>effective display-override values</b>, carried to clients inside the served
- * resource pack (entry {@value #PACK_PATH}) so that tooltips and compendium screens show the
- * <em>server's</em> rarity/name configuration rather than whatever the client's local files say.
+ * The server's effective display-override values, carried to clients inside the served resource pack
+ * (entry {@value #PACK_PATH}) so that tooltips and compendium screens show the <em>server's</em>
+ * rarity and name configuration rather than the client's local files.
  * <p>
- * <b>Server side</b> — {@link #buildJson()} snapshots the loaded override holders
- * ({@link PlushRarityOverrides}, {@link RarityWeightConfig}, the plushie name/description overrides, …) into one
- * JSON document; the pack builder writes it into every built pack, and the input fingerprint
- * hashes it so config edits re-hash the pack.
+ * <b>Server side</b>: {@link #buildJson()} exports the loaded config files into one JSON document; the
+ * pack builder writes it into every built pack, and the input fingerprint hashes it so config edits
+ * re-hash the pack.
  * <p>
- * <b>Client side</b> — when a resource reload finds the entry (i.e. a server pack is applied),
- * {@link #applyJson(String)} parses it into an immutable {@link Remote} snapshot; when the entry
- * disappears (pack removed on disconnect), {@link #clear()} drops it. While a snapshot is active,
- * the override holders' getters answer from it INSTEAD of their local maps — remote replaces
- * local entirely, because a key absent on the server must also resolve as absent on the client.
+ * <b>Client side</b>: when a resource reload finds the entry (a server pack is applied),
+ * {@link #applyJson(String)} parses it, with the same formats as the config files, into an immutable
+ * {@link Remote} snapshot; when the entry disappears (pack removed on disconnect), {@link #clear()}
+ * drops it. While a snapshot is active, the config holders' getters answer from it instead of their
+ * local values. Remote replaces local entirely, because a key absent on the server must also resolve as
+ * absent on the client.
  * <p>
- * On an integrated server the statics are shared between client and server threads: the snapshot
- * equals the values the server exported from its own holders, so gameplay logic sees identical
- * answers. The field is volatile and snapshots are never mutated after publication.
- * <p>
- * The section formats intentionally mirror the config files they represent (the same
- * whitespace-separated line entries), so admins can read a served pack's values directly.
+ * While this JVM hosts a world (singleplayer or LAN host), {@link #current()} is {@code null}: the local
+ * values are the server's own, and the snapshot (a copy taken when the pack was built) would lag behind
+ * a reload.
  */
 public final class ServerOverrides {
 
@@ -50,8 +44,8 @@ public final class ServerOverrides {
 	/**
 	 * Hard cap on the size of a server's override document. It rides inside the resource pack, so a
 	 * malicious server controls its contents entirely; this bounds how much we allocate while parsing
-	 * it on the client. Far above any real server's overrides (the whole doll roster is a few hundred
-	 * KiB of lines at most). The pack reader ({@code YupClient}) caps its read to this too.
+	 * it on the client. Far above any real server's overrides (the whole roster is a few hundred KiB of
+	 * lines at most). The pack reader ({@code YupClient}) caps its read to this too.
 	 */
 	public static final int MAX_JSON_CHARS = 4 * 1024 * 1024;
 
@@ -59,22 +53,22 @@ public final class ServerOverrides {
 
 	private ServerOverrides() {}
 
-	/**
-	 * An immutable snapshot of the server's effective override values. All maps are unmodifiable;
-	 * doll keys use the canonical {@link PlushRarityOverrides#buildKey} format.
-	 */
+	/** An immutable snapshot of the server's effective values, in the config files' own value types. */
 	public record Remote(
 			Map<String, PlushRarity> plushRarity,
 			Map<String, Integer> acquisitionDivisors,
-			Map<String, Set<ModelFlag>> ignoredFlagsByPlush,
-			Set<ModelFlag> ignoredFlagsGlobal,
+			PlushRarityIgnoredFlags.Rules ignoredFlags,
 			Map<PlushRarity, Integer> rarityWeights,
 			Map<String, String> plushNames,
 			Map<String, String> plushDescriptions
 	) {}
 
-	/** The active server snapshot, or {@code null} when not connected to a server pack. */
+	/**
+	 * The active server snapshot, or {@code null} when not connected to a server pack or when this JVM
+	 * hosts the world itself.
+	 */
 	public static Remote current() {
+		if (YupServerLifecycle.currentServer() != null) return null;
 		return remote;
 	}
 
@@ -88,7 +82,7 @@ public final class ServerOverrides {
 
 	// --- Server side: export ---------------------------------------------------------------
 
-	/** Snapshots the loaded override holders into the JSON document served inside the pack. */
+	/** Exports the loaded config files into the JSON document served inside the pack. */
 	public static String buildJson() {
 		JsonObject root = new JsonObject();
 		root.addProperty("format", FORMAT);
@@ -97,7 +91,7 @@ public final class ServerOverrides {
 		root.add("ignored_rarity_flags", toArray(PlushRarityIgnoredFlags.exportLines()));
 		JsonObject weights = new JsonObject();
 		for (PlushRarity rarity : PlushRarity.values()) {
-			weights.addProperty(rarity.name().toLowerCase(), RarityWeightConfig.getLocalWeight(rarity));
+			weights.addProperty(rarity.name().toLowerCase(Locale.ROOT), RarityWeightConfig.getLocalWeight(rarity));
 		}
 		root.add("rarity_weights", weights);
 		root.add("plush_names", toArray(PlushNameOverrides.exportLines()));
@@ -114,8 +108,8 @@ public final class ServerOverrides {
 	// --- Client side: parse + publish ------------------------------------------------------
 
 	/**
-	 * Parses a served {@code server_overrides.json} into a fresh snapshot and publishes it.
-	 * A malformed document logs and leaves the previous state untouched.
+	 * Parses a served {@code server_overrides.json} into a fresh snapshot and publishes it. A malformed
+	 * document logs and leaves the previous state untouched.
 	 */
 	public static void applyJson(String json) {
 		if (json == null) return;
@@ -126,120 +120,38 @@ public final class ServerOverrides {
 		}
 		try {
 			JsonObject root = GSON.fromJson(json, JsonObject.class);
-			if (root == null) return; // "null"/empty document — leave the current snapshot in place
+			if (root == null) return; // "null"/empty document: leave the current snapshot in place
 
-			Map<String, PlushRarity> plushRarity = new HashMap<>();
-			for (String line : lines(root, "plush_rarity")) parsePlushRarityLine(line, plushRarity);
+			Map<String, PlushRarity> plushRarity = section(root, "plush_rarity", PlushRarityOverrides.FORMAT);
+			Map<String, Integer> divisors = section(root, "rarity_acquisition_divisors", PlushRarityAcquisitionDivisors.FORMAT);
+			PlushRarityIgnoredFlags.Rules ignored = section(root, "ignored_rarity_flags", PlushRarityIgnoredFlags.FORMAT);
+			Map<PlushRarity, Integer> weights = section(root, "rarity_weights", RarityWeightConfig.FORMAT);
+			Map<String, String> names = section(root, "plush_names", PlushNameOverrides.FORMAT);
+			Map<String, String> descriptions = section(root, "plush_descriptions", PlushDescriptionOverrides.FORMAT);
 
-			Map<String, Integer> divisors = new HashMap<>();
-			for (String line : lines(root, "rarity_acquisition_divisors")) parseDivisorLine(line, divisors);
-
-			Map<String, Set<ModelFlag>> ignoredByPlush = new HashMap<>();
-			Set<ModelFlag> ignoredGlobal = EnumSet.noneOf(ModelFlag.class);
-			for (String line : lines(root, "ignored_rarity_flags")) parseIgnoredLine(line, ignoredByPlush, ignoredGlobal);
-
-			Map<PlushRarity, Integer> weights = new EnumMap<>(PlushRarity.class);
-			if (root.has("rarity_weights")) {
-				JsonObject weightsJson = root.getAsJsonObject("rarity_weights");
-				for (PlushRarity rarity : PlushRarity.values()) {
-					String key = rarity.name().toLowerCase();
-					if (weightsJson.has(key)) weights.put(rarity, weightsJson.get(key).getAsInt());
-				}
-			}
-
-			Map<String, String> names = new HashMap<>();
-			for (String line : lines(root, "plush_names")) parseIdValueLine(line, names);
-
-			Map<String, String> descriptions = new HashMap<>();
-			for (String line : lines(root, "plush_descriptions")) parseIdValueLine(line, descriptions);
-
-			remote = new Remote(
-					Collections.unmodifiableMap(plushRarity),
-					Collections.unmodifiableMap(divisors),
-					Collections.unmodifiableMap(ignoredByPlush),
-					Collections.unmodifiableSet(ignoredGlobal),
-					Collections.unmodifiableMap(weights),
-					Collections.unmodifiableMap(names),
-					Collections.unmodifiableMap(descriptions)
-			);
+			remote = new Remote(plushRarity, divisors, ignored, weights, names, descriptions);
 			// Tooltip drop-chance percentages are derived from a cached total weight; the server's
 			// weights/overrides just replaced the inputs, so force a recompute.
 			RarityScoreCalculator.invalidateTotalWeightCache();
 			YupLog.LOGGER.info("[ServerOverrides] Applied server override snapshot: {} rarity, {} divisor, "
 							+ "{} ignored-flag, {} name entr{}",
-					plushRarity.size(), divisors.size(), ignoredByPlush.size() + ignoredGlobal.size(),
+					plushRarity.size(), divisors.size(), ignored.byPlush().size() + ignored.global().size(),
 					names.size(), names.size() == 1 ? "y" : "ies");
 		} catch (Throwable t) {
-			// Untrusted server data: a malformed or deliberately pathological document (deeply nested →
-			// StackOverflowError, enormous → OutOfMemoryError — neither is an Exception) must not escape
-			// into the client resource-reload thread. Catch Throwable so any such input simply leaves
-			// the previous snapshot in place, exactly like an ordinary parse failure.
+			// Untrusted server data: a malformed or deliberately pathological document (deeply nested,
+			// StackOverflowError; enormous, OutOfMemoryError; neither is an Exception) must not escape
+			// into the client resource-reload thread. Any such input leaves the previous snapshot in place.
 			YupLog.LOGGER.error("[ServerOverrides] Failed to parse server_overrides.json; keeping previous state", t);
 		}
 	}
 
-	private static Iterable<String> lines(JsonObject root, String section) {
-		if (!root.has(section)) return Collections.emptyList();
-		Set<String> out = new HashSet<>();
-		for (JsonElement element : root.getAsJsonArray(section)) {
-			String line = element.getAsString().trim();
-			if (!line.isEmpty()) out.add(line);
-		}
-		return out;
+	/** One section parsed with its config file's format; an absent section is empty. */
+	private static <T> T section(JsonObject root, String name, JsonConfigFormat<T> format)
+			throws JsonConfigFormat.FormatException {
+		JsonElement element = root.get(name);
+		if (element == null || element.isJsonNull()) return format.empty();
+		// The server wrote these lines from its own validated config, so skipped entries can only come
+		// from a newer server (e.g. a flag this client doesn't know); they are dropped quietly.
+		return format.parse(element.toString(), ConfigProblems.silent());
 	}
-
-	/** {@code "pokemon [flag ...] rarity"} — mirrors {@link PlushRarityOverrides}. */
-	private static void parsePlushRarityLine(String line, Map<String, PlushRarity> target) {
-		String[] parts = line.split("\\s+");
-		if (parts.length < 2) return;
-		PlushRarity rarity;
-		try {
-			rarity = PlushRarity.valueOf(parts[parts.length - 1].toUpperCase());
-		} catch (IllegalArgumentException e) {
-			return;
-		}
-		Set<ModelFlag> flags = PlushFlagParser.parseFlags(parts, 1, parts.length - 1, line);
-		target.put(PlushRarityOverrides.buildKey(parts[0], flags), rarity);
-	}
-
-	/** {@code "pokemon [flag ...] divisor"} — mirrors {@link PlushRarityAcquisitionDivisors}. */
-	private static void parseDivisorLine(String line, Map<String, Integer> target) {
-		String[] parts = line.split("\\s+");
-		if (parts.length < 2) return;
-		int divisor;
-		try {
-			divisor = Integer.parseInt(parts[parts.length - 1]);
-		} catch (NumberFormatException e) {
-			return;
-		}
-		if (divisor <= 0) return;
-		Set<ModelFlag> flags = PlushFlagParser.parseFlags(parts, 1, parts.length - 1, line);
-		target.put(PlushRarityOverrides.buildKey(parts[0], flags), divisor);
-	}
-
-	/** {@code "flag"} (blanket) or {@code "pokemon flag ..."} — mirrors {@link PlushRarityIgnoredFlags}. */
-	private static void parseIgnoredLine(String line, Map<String, Set<ModelFlag>> byPlush, Set<ModelFlag> global) {
-		String[] parts = line.split("\\s+");
-		if (parts.length == 1) {
-			ModelFlag flag = ModelFlag.fromTagName(parts[0]);
-			if (flag != null) global.add(flag);
-			return;
-		}
-		Set<ModelFlag> flags = PlushFlagParser.parseFlags(parts, 1, parts.length, line);
-		if (!flags.isEmpty()) {
-			byPlush.merge(parts[0].toLowerCase(), flags, (a, b) -> {
-				Set<ModelFlag> merged = EnumSet.copyOf(a);
-				merged.addAll(b);
-				return merged;
-			});
-		}
-	}
-
-	/** {@code "id value with spaces"} — mirrors the plushie name/description overrides. */
-	private static void parseIdValueLine(String line, Map<String, String> target) {
-		String[] parts = line.split("\\s+", 2);
-		if (parts.length < 2) return;
-		target.put(parts[0].toLowerCase(), parts[1].trim());
-	}
-
 }

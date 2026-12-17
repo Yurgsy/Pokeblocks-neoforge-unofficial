@@ -1,35 +1,19 @@
 package net.yurgsy.yup.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.context.CommandContext;
-import net.yurgsy.yup.Yup;
-import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
-import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
-import net.yurgsy.yup.item.PlushRarityOverrides;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.network.chat.Component;
 
+/** {@code /yup reload_rarity}: reloads the config files (all of them, so every cache stays consistent). */
 public class ReloadRarityCMD {
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		dispatcher.register(
 				Commands.literal("yup")
 						.then(Commands.literal("reload_rarity")
 								.requires(src -> src.hasPermission(2))
-								.executes(ReloadRarityCMD::run)
+								.executes(ctx -> ConfigReloads.reloadAndReport(ctx.getSource(),
+										"plush rarities, ignored flags and acquisition divisors"))
 						)
 		);
-	}
-
-	private static int run(CommandContext<CommandSourceStack> ctx) {
-		PlushRarityOverrides.reload();
-		PlushRarityIgnoredFlags.reload();
-		PlushRarityAcquisitionDivisors.reload();
-		// Rarity overrides, ignored flags and acquisition divisors all feed variant weights,
-		// so drop the cached loot map and tooltip weight total to force a rebuild with the new
-		// values (otherwise drop chances and tooltips stay stale until a restart).
-		Yup.invalidateLootMap();
-		ctx.getSource().sendSuccess(() -> Component.literal("Reloaded plush rarity overrides"), true);
-		return 1;
 	}
 }

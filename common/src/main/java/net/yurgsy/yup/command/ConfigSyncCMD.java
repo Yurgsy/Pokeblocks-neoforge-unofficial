@@ -2,17 +2,9 @@ package net.yurgsy.yup.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import net.yurgsy.yup.Yup;
 import net.yurgsy.yup.config.ConfigSync;
 import net.yurgsy.yup.config.ConfigUpdateMode;
 import net.yurgsy.yup.config.YupConfig;
-import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
-import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
-import net.yurgsy.yup.item.PlushRarityOverrides;
-import net.yurgsy.yup.item.PlushDescriptionOverrides;
-import net.yurgsy.yup.item.PlushNameOverrides;
-import net.yurgsy.yup.item.RarityWeightConfig;
-import net.yurgsy.yup.item.loot.LootGroupConfig;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -71,25 +63,11 @@ public class ConfigSyncCMD {
 			return 1;
 		}
 
-		reloadAll();
-
 		source.sendSuccess(() -> Component.literal(summary("Applied", report)).withStyle(ChatFormatting.GREEN), true);
 		sendDetails(source, report);
 		sendSkipped(source, report);
-		return 1;
-	}
-
-	/** Reload every config-backed cache so an applied sync takes effect without a restart. */
-	private static void reloadAll() {
-		PlushRarityOverrides.reload();
-		PlushRarityIgnoredFlags.reload();
-		PlushRarityAcquisitionDivisors.reload();
-		PlushNameOverrides.reload();
-		PlushDescriptionOverrides.reload();
-		RarityWeightConfig.reload();
-		LootGroupConfig.reload();
-		// Rarity/weight/loot-group changes all feed variant weights and the loot map.
-		Yup.invalidateLootMap();
+		// Reload every config-backed cache so the applied sync takes effect without a restart.
+		return ConfigReloads.reloadAndReport(source, "the config files");
 	}
 
 	private static String summary(String verb, ConfigSync.SyncReport report) {

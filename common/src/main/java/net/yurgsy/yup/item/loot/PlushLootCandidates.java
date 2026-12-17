@@ -45,8 +45,8 @@ public final class PlushLootCandidates {
 	/**
 	 * Every doll variant eligible for random sources: all valid flag combinations of every registered
 	 * pokemon, minus variants carrying an excluded flag, variants whose tier resolves to
-	 * {@link PlushRarity#NONE} (the {@code plush_rarity.json} way of saying "never in loot") and variants
-	 * the config or an add-on excludes. Each candidate is tagged with the {@code loot_groups.json} group
+	 * {@link PlushRarity#NONE} (the {@code plush_rarity.json} way of saying "never in loot"), variants
+	 * whose tier has weight 0 in {@code rarity_weights.json}, and variants the config excludes. Each candidate is tagged with the {@code loot_groups.json} group
 	 * it is routed to ({@link LootTableItemMap#DEFAULT_GROUP} when none).
 	 *
 	 * @param excludedFlags flags that disqualify a variant (normally {@link YupConfig#getExcludedLootFlags()})
@@ -55,6 +55,8 @@ public final class PlushLootCandidates {
 		List<PlushCandidate> candidates = new ArrayList<>();
 		for (ScoredVariant variant : RarityScoreCalculator.computeAllVariants(excludedFlags)) {
 			if (variant.rarity() == PlushRarity.NONE) continue;
+			// Weight 0 (the tier's weight is 0 in rarity_weights.json) means "never in loot".
+			if (variant.weight() <= 0) continue;
 			if (YupConfig.isPlushExcludedFromLoot(variant.plush(), variant.flags())) continue;
 			candidates.add(new PlushCandidate(variant.plush(), variant.flags(), variant.rarity(),
 					lootWeight(variant.weight()), groupOf(variant.plush(), variant.flags())));

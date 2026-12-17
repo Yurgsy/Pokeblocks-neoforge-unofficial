@@ -81,8 +81,9 @@ public final class ConfigSync {
      * Unmanaged files are always shown. Hidden files still load their bundled defaults at runtime.
      */
     public static boolean isFileShown(String fileName) {
-        if (YupConfig.getHiddenConfigFiles().contains(fileName)) return false;
-        if (YupConfig.getShownConfigFiles().contains(fileName)) return true;
+        String lower = fileName.toLowerCase(Locale.ROOT);
+        if (YupConfig.getHiddenConfigFiles().contains(lower)) return false;
+        if (YupConfig.getShownConfigFiles().contains(lower)) return true;
         for (Managed m : MANAGED) {
             if (m.file().equals(fileName)) return m.shownByDefault();
         }
@@ -182,7 +183,7 @@ public final class ConfigSync {
             }
             try {
                 Files.createDirectories(live.getParent());
-                Files.writeString(live, theirs);
+                writeAtomically(live, theirs);
                 YupLog.LOGGER.info("[ConfigSync] Extracted default {}", file);
             } catch (Exception e) {
                 YupLog.LOGGER.error("[ConfigSync] Failed to extract {}", file, e);
@@ -190,7 +191,7 @@ public final class ConfigSync {
             }
         }
 
-        boolean isFrozen = frozen.contains(file) || frozen.contains(file.toLowerCase(Locale.ROOT));
+        boolean isFrozen = frozen.contains(file.toLowerCase(Locale.ROOT));
         if (isFrozen || mode == ConfigUpdateMode.OFF) {
             // Do NOT advance the baseline — that lets a later re-enable replay everything since.
             report.skipped.add(file + (isFrozen ? " (frozen)" : " (auto-update off)"));
@@ -205,7 +206,7 @@ public final class ConfigSync {
                 if (!dryRun) {
                     if (backup) backup(live, syncDir, file);
                     try {
-                        Files.writeString(live, theirs);
+                        writeAtomically(live, theirs);
                         YupLog.LOGGER.info("[ConfigSync] Overwrote {} with the bundled default", file);
                     } catch (Exception e) {
                         YupLog.LOGGER.error("[ConfigSync] Failed to overwrite {}", file, e);
@@ -240,8 +241,10 @@ public final class ConfigSync {
 
         ConfigMergers.Outcome outcome = switch (managed.strategy()) {
             case ARRAY_HEAD -> ConfigMergers.mergeStringArray(base, mine, theirs, ConfigMergers::keyHead);
-            case ARRAY_ALL_BUT_LAST -> ConfigMergers.mergeStringArray(base, mine, theirs, ConfigMergers::keyAllButLast);
-            case ARRAY_WHOLE -> ConfigMergers.mergeStringArray(base, mine, theirs, ConfigMergers::keyWhole);
+            // Variant keys sort the flags, matching how the loaders key entries, so an admin entry with its
+            // flags in a different order still counts as the same entry as the bundled one.
+            case ARRAY_ALL_BUT_LAST -> ConfigMergers.mergeStringArray(base, mine, theirs, ConfigMergers::keyVariantAllButLast);
+            case ARRAY_WHOLE -> ConfigMergers.mergeStringArray(base, mine, theirs, ConfigMergers::keyVariantWhole);
             case JSON_OBJECT -> ConfigMergers.mergeJsonObject(base, mine, theirs);
             case JSON_GROUPS -> ConfigMergers.mergeLootGroups(base, mine, theirs);
         };
@@ -253,7 +256,7 @@ public final class ConfigSync {
             if (!dryRun) {
                 if (backup) backup(live, syncDir, file);
                 try {
-                    Files.writeString(live, outcome.content());
+                    writeAtomically(live, outcome.content());
                     YupLog.LOGGER.info("[ConfigSync] Updated {} (+{} new, ~{} changed)",
                             file, outcome.added().size(), outcome.updated().size());
                 } catch (Exception e) {
@@ -274,14 +277,63 @@ public final class ConfigSync {
         }
     }
 
-    private static void backup(Path live, Path syncDir, String file) {
+    /** What {@link #resetToDefault} did. */
+    public enum ResetResult { RESET, CREATED, HIDDEN, FAILED }
+
+    /**
+     * Replaces one managed file with its bundled default, backing up the current file first, and
+     * records the default as the new merge baseline. A hidden file that doesn't exist is left out
+     * (its bundled default already applies).
+     */
+    public static ResetResult resetToDefault(Path serverDir, String file) {
+        String bundled = readBundled(file);
+        if (bundled == null) return ResetResult.FAILED;
+        Path modDir = serverDir.resolve("config").resolve("yup");
+        Path live = modDir.resolve(file);
+        Path syncDir = modDir.resolve(SYNC_DIR);
+        boolean existed = Files.exists(live);
+        if (!existed && !isFileShown(file)) return ResetResult.HIDDEN;
+        try {
+            if (existed && !backup(live, syncDir, file)) return ResetResult.FAILED;
+            Files.createDirectories(modDir);
+            writeAtomically(live, bundled);
+            Path baselineDir = syncDir.resolve(BASELINE_DIR);
+            Files.createDirectories(baselineDir);
+            writeAtomically(baselineDir.resolve(file), bundled);
+            YupLog.LOGGER.info("[ConfigSync] Reset {} to the bundled default", file);
+            return existed ? ResetResult.RESET : ResetResult.CREATED;
+        } catch (Exception e) {
+            YupLog.LOGGER.error("[ConfigSync] Failed to reset {}", file, e);
+            return ResetResult.FAILED;
+        }
+    }
+
+    /** Copies the live file into {@code .sync/backups/}; returns whether it worked. */
+    private static boolean backup(Path live, Path syncDir, String file) {
         try {
             Path dir = syncDir.resolve(BACKUP_DIR);
             Files.createDirectories(dir);
-            String ts = new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date());
+            // Millisecond resolution so two syncs in the same second don't overwrite each other's backup.
+            String ts = new SimpleDateFormat("yyyyMMdd-HHmmss-SSS").format(new Date());
             Files.copy(live, dir.resolve(file + "." + ts + ".bak"), StandardCopyOption.REPLACE_EXISTING);
+            return true;
         } catch (Exception e) {
             YupLog.LOGGER.warn("[ConfigSync] Backup failed for {}", file, e);
+            return false;
+        }
+    }
+
+    /**
+     * Writes through a temporary file and a move, so a crash mid-write never leaves a half-written
+     * config behind. Falls back to a plain replace where the file system can't move atomically.
+     */
+    private static void writeAtomically(Path target, String content) throws java.io.IOException {
+        Path temp = target.resolveSibling(target.getFileName() + ".tmp");
+        Files.writeString(temp, content);
+        try {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

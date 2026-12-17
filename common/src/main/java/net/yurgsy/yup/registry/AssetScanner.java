@@ -15,6 +15,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import java.util.Locale;
 
 /**
  * Shared file-discovery helpers for the asset-scanning registries
@@ -58,7 +59,7 @@ public final class AssetScanner {
 			try (Stream<Path> walk = Files.walk(dirPath, 1)) {
 				walk.filter(Files::isRegularFile)
 						.map(p -> p.getFileName().toString())
-						.filter(name -> nameFilter.test(name.toLowerCase()))
+						.filter(name -> nameFilter.test(name.toLowerCase(Locale.ROOT)))
 						.forEach(output::add);
 			}
 		} catch (Exception e) {

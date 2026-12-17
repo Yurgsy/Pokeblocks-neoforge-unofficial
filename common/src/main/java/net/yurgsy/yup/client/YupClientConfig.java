@@ -60,6 +60,17 @@ public final class YupClientConfig {
 		} catch (IOException e) {
 			YupLog.LOGGER.warn("Could not read {} ({}); using defaults.", path, e.getMessage());
 		}
-		chunkMeshPlushes = Boolean.parseBoolean(properties.getProperty(KEY_CHUNK_MESH_PLUSHES, "true"));
+		chunkMeshPlushes = readBoolean(properties, KEY_CHUNK_MESH_PLUSHES, true, path);
+	}
+
+	/** {@code true}/{@code false} (any case); anything else warns and uses {@code defaultValue}. */
+	private static boolean readBoolean(Properties properties, String key, boolean defaultValue, Path path) {
+		String raw = properties.getProperty(key);
+		if (raw == null) return defaultValue;
+		String value = raw.trim();
+		if (value.equalsIgnoreCase("true")) return true;
+		if (value.equalsIgnoreCase("false")) return false;
+		YupLog.LOGGER.warn("[config] {}: {} must be true or false, got '{}'; using {}.", path, key, raw, defaultValue);
+		return defaultValue;
 	}
 }

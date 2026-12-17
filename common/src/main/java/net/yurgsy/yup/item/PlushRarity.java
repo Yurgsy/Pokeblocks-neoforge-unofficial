@@ -44,14 +44,13 @@ public enum PlushRarity {
 		return sortOrder;
 	}
 
+	/**
+	 * The loot weight: the server's snapshot on a client connected to a server, else the local
+	 * {@code rarity_weights.json} (its bundled default when no server has loaded one), else the
+	 * built-in {@link #getDefaultWeight()}.
+	 */
 	public int getWeight() {
-		// A server override snapshot (multiplayer client) takes precedence even when the local
-		// weight config was never initialized — pure clients don't run the server lifecycle.
-		// Otherwise use the configured weight if available, falling back to the hardcoded default.
-		if (ServerOverrides.current() != null || RarityWeightConfig.isInitialized()) {
-			return RarityWeightConfig.getWeight(this);
-		}
-		return weight;
+		return RarityWeightConfig.getWeight(this);
 	}
 
 	/**
@@ -68,32 +67,15 @@ public enum PlushRarity {
 				.orElse(NONE);
 	}
 
+	/**
+	 * A plush stack's rarity tier, resolved exactly as loot does (see
+	 * {@link RarityScoreCalculator#resolvedRarity}): the {@code plush_rarity.json} override, else the
+	 * highest flag tier after ignored flags are removed, else {@link #COMMON}.
+	 */
 	public static PlushRarity getRarity(ItemStack stack) {
 		String plush = PlushItem.getPlushIdFromStack(stack);
 		Set<ModelFlag> flags = PlushItem.getFlagsFromStack(stack);
-
-		// 1. Check for override
-		PlushRarity override = PlushRarityOverrides.getOverride(plush, flags);
-		if (override != null) {
-			return override;
-		}
-
-		// 2. Check flags for automatic rarity (highest wins)
-		// Only SHINY and GIGANTIC contribute automatic rarity
-		PlushRarity highest = PlushRarity.NONE;
-		for (ModelFlag flag : flags) {
-			PlushRarity flagRarity = flag.getRarity();
-			if (flagRarity.getSortOrder() > highest.getSortOrder()) {
-				highest = flagRarity;
-			}
-		}
-
-		if (highest != PlushRarity.NONE) {
-			return highest;
-		}
-
-		// 3. Default white
-		return PlushRarity.COMMON;
+		return RarityScoreCalculator.resolvedRarity(plush, flags);
 	}
 
 }

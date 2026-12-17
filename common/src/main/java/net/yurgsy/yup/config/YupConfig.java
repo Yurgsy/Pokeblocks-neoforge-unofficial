@@ -211,20 +211,17 @@ public class YupConfig {
 				if (line.isEmpty() || line.startsWith("#")) continue;
 
 				if (line.startsWith("[") && line.endsWith("]")) {
-					currentCategory = line.substring(1, line.length() - 1).trim().toLowerCase();
+					currentCategory = line.substring(1, line.length() - 1).trim().toLowerCase(Locale.ROOT);
 					continue;
 				}
 
 				int eqIndex = line.indexOf('=');
 				if (eqIndex < 0) continue;
 
-				String key = line.substring(0, eqIndex).trim().toLowerCase();
+				String key = line.substring(0, eqIndex).trim().toLowerCase(Locale.ROOT);
 				String value = line.substring(eqIndex + 1).trim();
 
-				int commentIndex = value.indexOf('#');
-				if (commentIndex >= 0) {
-					value = value.substring(0, commentIndex).trim();
-				}
+				value = stripComment(value);
 
 				switch (currentCategory) {
 					case "creative" -> {
@@ -249,7 +246,7 @@ public class YupConfig {
 							case "loot_tables" -> i = parseLootTableList(lines, i, value);
 							case "excluded_flags" -> i = parseExcludedFlagsList(lines, i, value);
 							case "excluded_plushes" -> i = parseExcludedPlushesList(lines, i, value);
-							case "drop_chance" -> lootDropChance = parseFloat(value, DEFAULT_LOOT_DROP_CHANCE);
+							case "drop_chance" -> lootDropChance = parseDropChance(value);
 						}
 					}
 					case "config_sync" -> {
@@ -472,13 +469,13 @@ public class YupConfig {
 			for (String rawLine : lines) {
 				String line = rawLine.trim();
 				if (line.startsWith("[") && line.endsWith("]")) {
-					currentCategory = line.substring(1, line.length() - 1).trim().toLowerCase();
+					currentCategory = line.substring(1, line.length() - 1).trim().toLowerCase(Locale.ROOT);
 					existingKeys.computeIfAbsent(currentCategory, k -> new HashSet<>());
 					continue;
 				}
 				int eqIndex = line.indexOf('=');
 				if (eqIndex > 0 && !line.startsWith("#")) {
-					String key = line.substring(0, eqIndex).trim().toLowerCase();
+					String key = line.substring(0, eqIndex).trim().toLowerCase(Locale.ROOT);
 					existingKeys.computeIfAbsent(currentCategory, k -> new HashSet<>()).add(key);
 				}
 			}
@@ -533,7 +530,7 @@ public class YupConfig {
 			String line = lines.get(i).trim();
 
 			if (line.startsWith("[") && line.endsWith("]")) {
-				String cat = line.substring(1, line.length() - 1).trim().toLowerCase();
+				String cat = line.substring(1, line.length() - 1).trim().toLowerCase(Locale.ROOT);
 				if (cat.equals(category)) {
 					inCategory = true;
 					continue;
@@ -549,178 +546,150 @@ public class YupConfig {
 	}
 
 	private static int parseLootTableList(List<String> lines, int startIndex, String firstLineValue) {
-		StringBuilder builder = new StringBuilder(firstLineValue);
-
-		int i = startIndex;
-
-		while (!builder.toString().contains("]") && i + 1 < lines.size()) {
-			i++;
-			builder.append(lines.get(i).trim());
-		}
-
-		String full = builder.toString();
-
-		int start = full.indexOf('[');
-		int end = full.lastIndexOf(']');
-
-		if (start < 0 || end < 0 || end <= start) return i;
-
-		String inner = full.substring(start + 1, end);
-		String[] entries = inner.split(",");
-
+		List<String> entries = new ArrayList<>();
+		int i = readStringArray(lines, startIndex, firstLineValue, entries);
 		for (String entry : entries) {
-			String cleaned = entry.trim();
-
-			if (cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
-				cleaned = cleaned.substring(1, cleaned.length() - 1);
-			}
-
-			if (!cleaned.isEmpty()) {
-				if (cleaned.contains("*")) {
-					lootTableWildcards.add(globToPattern(cleaned));
+			if (entry.contains("*")) {
+				lootTableWildcards.add(globToPattern(entry));
+			} else {
+				ResourceLocation id = ResourceLocation.tryParse(entry);
+				if (id != null) {
+					lootTables.add(id);
 				} else {
-					ResourceLocation id = ResourceLocation.tryParse(cleaned);
-					if (id != null) {
-						lootTables.add(id);
-					} else {
-						YupLog.LOGGER.warn("Invalid loot table id: {}", cleaned);
-					}
+					YupLog.LOGGER.warn("[config] config.toml: skipped loot_tables entry \"{}\": not a valid loot table id", entry);
 				}
 			}
 		}
-
 		return i;
 	}
 
 	private static int parseExcludedFlagsList(List<String> lines, int startIndex, String firstLineValue) {
-		StringBuilder builder = new StringBuilder(firstLineValue);
-
-		int i = startIndex;
-
-		while (!builder.toString().contains("]") && i + 1 < lines.size()) {
-			i++;
-			builder.append(lines.get(i).trim());
-		}
-
-		String full = builder.toString();
-
-		int start = full.indexOf('[');
-		int end = full.lastIndexOf(']');
-
-		if (start < 0 || end < 0 || end <= start) return i;
-
-		String inner = full.substring(start + 1, end);
-		String[] entries = inner.split(",");
-
+		List<String> entries = new ArrayList<>();
+		int i = readStringArray(lines, startIndex, firstLineValue, entries);
 		excludedLootFlags.clear();
-
 		for (String entry : entries) {
-			String cleaned = entry.trim();
-
-			if (cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
-				cleaned = cleaned.substring(1, cleaned.length() - 1);
-			}
-
-			if (!cleaned.isEmpty()) {
-				ModelFlag flag = ModelFlag.fromTagName(cleaned);
-				if (flag != null) {
-					excludedLootFlags.add(flag);
-				} else {
-					YupLog.LOGGER.warn("Invalid excluded flag: '{}'. Valid flags: {}", cleaned, ModelFlag.allTagNames());
-				}
+			ModelFlag flag = ModelFlag.fromTagName(entry);
+			if (flag != null) {
+				excludedLootFlags.add(flag);
+			} else {
+				YupLog.LOGGER.warn("[config] config.toml: skipped excluded_flags entry \"{}\": not a flag (flags: {})",
+						entry, ModelFlag.allTagNames());
 			}
 		}
-
 		return i;
 	}
 
 	private static int parseExcludedPlushesList(List<String> lines, int startIndex, String firstLineValue) {
-		StringBuilder builder = new StringBuilder(firstLineValue);
-
-		int i = startIndex;
-
-		while (!builder.toString().contains("]") && i + 1 < lines.size()) {
-			i++;
-			builder.append(lines.get(i).trim());
-		}
-
-		String full = builder.toString();
-
-		int start = full.indexOf('[');
-		int end = full.lastIndexOf(']');
-
-		if (start < 0 || end < 0 || end <= start) return i;
-
-		String inner = full.substring(start + 1, end);
-		String[] entries = inner.split(",");
-
+		List<String> entries = new ArrayList<>();
+		int i = readStringArray(lines, startIndex, firstLineValue, entries);
 		excludedLootPlushes.clear();
-
 		for (String entry : entries) {
-			String cleaned = entry.trim();
-
-			if (cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
-				cleaned = cleaned.substring(1, cleaned.length() - 1);
-			}
-
-			cleaned = cleaned.trim().toLowerCase();
-			if (cleaned.isEmpty()) continue;
-
-			// Normalize to canonical key: first word is pokemon, remaining words are flag tag names
-			String[] words = cleaned.split("\\s+");
-			String plush = words[0];
+			// "id" excludes every variant; "id flag ..." excludes that exact variant.
+			String[] words = entry.toLowerCase(Locale.ROOT).split("\\s+");
 			Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
+			String unknown = null;
 			for (int j = 1; j < words.length; j++) {
 				ModelFlag flag = ModelFlag.fromTagName(words[j]);
-				if (flag != null) {
-					flags.add(flag);
-				} else {
-					YupLog.LOGGER.warn("Unknown flag '{}' in excluded_plushes entry: {}", words[j], cleaned);
+				if (flag == null) {
+					unknown = words[j];
+					break;
 				}
+				flags.add(flag);
 			}
-			excludedLootPlushes.add(PlushRarityOverrides.buildKey(plush, flags));
+			if (unknown != null) {
+				// A mistyped flag must not turn the entry into "every variant of this plush".
+				YupLog.LOGGER.warn("[config] config.toml: skipped excluded_plushes entry \"{}\": '{}' is not a flag "
+						+ "(flags: {})", entry, unknown, ModelFlag.allTagNames());
+				continue;
+			}
+			excludedLootPlushes.add(PlushRarityOverrides.buildKey(words[0], flags));
 		}
-
 		return i;
 	}
 
-	/** Parses a (possibly multi-line) JSON string array into {@code target}, one file name per entry. */
+	/** Parses a (possibly multi-line) string array of file names into {@code target}, lower-cased. */
 	private static int parseStringFileList(List<String> lines, int startIndex, String firstLineValue, Set<String> target) {
-		StringBuilder builder = new StringBuilder(firstLineValue);
-
-		int i = startIndex;
-
-		while (!builder.toString().contains("]") && i + 1 < lines.size()) {
-			i++;
-			builder.append(lines.get(i).trim());
-		}
-
-		String full = builder.toString();
-
-		int start = full.indexOf('[');
-		int end = full.lastIndexOf(']');
-
-		if (start < 0 || end < 0 || end <= start) return i;
-
-		String inner = full.substring(start + 1, end);
-		String[] entries = inner.split(",");
-
+		List<String> entries = new ArrayList<>();
+		int i = readStringArray(lines, startIndex, firstLineValue, entries);
 		target.clear();
+		for (String entry : entries) target.add(entry.toLowerCase(Locale.ROOT));
+		return i;
+	}
 
-		for (String entry : entries) {
-			String cleaned = entry.trim();
-
-			if (cleaned.startsWith("\"") && cleaned.endsWith("\"")) {
-				cleaned = cleaned.substring(1, cleaned.length() - 1);
-			}
-
-			cleaned = cleaned.trim();
-			if (!cleaned.isEmpty()) {
-				target.add(cleaned);
-			}
+	/**
+	 * Reads a TOML array of strings that may span several lines, starting with {@code firstLineValue}
+	 * (the text after {@code =}, comment already stripped). Entries may be quoted ({@code "a"} or
+	 * {@code 'a'}) or bare; {@code #} comments outside quotes and blank entries are ignored. Adds the
+	 * trimmed entries to {@code out} and returns the index of the array's last line.
+	 */
+	static int readStringArray(List<String> lines, int startIndex, String firstLineValue, List<String> out) {
+		StringBuilder text = new StringBuilder(firstLineValue);
+		int i = startIndex;
+		while (!closesArray(text) && i + 1 < lines.size()) {
+			i++;
+			text.append('\n').append(stripComment(lines.get(i)));
 		}
 
+		int open = text.indexOf("[");
+		if (open < 0) return i;
+		StringBuilder current = new StringBuilder();
+		char quote = 0;
+		for (int k = open + 1; k < text.length(); k++) {
+			char c = text.charAt(k);
+			if (quote != 0) {
+				if (c == '\\' && quote == '"' && k + 1 < text.length()) {
+					current.append(text.charAt(++k));
+				} else if (c == quote) {
+					quote = 0;
+				} else {
+					current.append(c);
+				}
+			} else if (c == '"' || c == '\'') {
+				quote = c;
+			} else if (c == ',' || c == ']' || c == '\n') {
+				String entry = current.toString().trim();
+				if (!entry.isEmpty()) out.add(entry);
+				current.setLength(0);
+				if (c == ']') break;
+			} else {
+				current.append(c);
+			}
+		}
 		return i;
+	}
+
+	/** Whether {@code text} contains a {@code ]} outside quotes. */
+	private static boolean closesArray(CharSequence text) {
+		char quote = 0;
+		for (int k = 0; k < text.length(); k++) {
+			char c = text.charAt(k);
+			if (quote != 0) {
+				if (c == '\\' && quote == '"') k++;
+				else if (c == quote) quote = 0;
+			} else if (c == '"' || c == '\'') {
+				quote = c;
+			} else if (c == ']') {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** {@code line} without a trailing {@code #} comment; a {@code #} inside quotes is kept. Trimmed. */
+	static String stripComment(String line) {
+		char quote = 0;
+		for (int k = 0; k < line.length(); k++) {
+			char c = line.charAt(k);
+			if (quote != 0) {
+				if (c == '\\' && quote == '"') k++;
+				else if (c == quote) quote = 0;
+			} else if (c == '"' || c == '\'') {
+				quote = c;
+			} else if (c == '#') {
+				return line.substring(0, k).trim();
+			}
+		}
+		return line.trim();
 	}
 
 	/**
@@ -731,7 +700,7 @@ public class YupConfig {
 	public static boolean isPlushExcludedFromLoot(String plush, Set<ModelFlag> flags) {
 		// Bare pokemon name in the set means all variants of that pokemon are excluded.
 		// Lowercase to match the canonical keys (buildKey lowercases) and LootGroup.containsPlush.
-		if (excludedLootPlushes.contains(plush.toLowerCase())) return true;
+		if (excludedLootPlushes.contains(plush.toLowerCase(Locale.ROOT))) return true;
 		// Check for an exact variant match using the canonical key
 		return excludedLootPlushes.contains(PlushRarityOverrides.buildKey(plush, flags));
 	}
@@ -796,8 +765,21 @@ public class YupConfig {
 		return 0;
 	}
 
+	/** {@code [loot] drop_chance}: a number from 0.0 to 1.0; anything else warns and uses the default. */
+	private static float parseDropChance(String value) {
+		try {
+			float parsed = Float.parseFloat(unquote(value).replace("f", ""));
+			if (parsed >= 0f && parsed <= 1f) return parsed;
+		} catch (NumberFormatException ignored) {
+			// fall through to the warning
+		}
+		YupLog.LOGGER.warn("[config] config.toml: drop_chance must be a number from 0.0 to 1.0, got '{}'; "
+				+ "using {}", value, DEFAULT_LOOT_DROP_CHANCE);
+		return DEFAULT_LOOT_DROP_CHANCE;
+	}
+
 	public static boolean parseBoolean(String value, boolean defaultValue) {
-		value = value.toLowerCase();
+		value = value.trim().toLowerCase(Locale.ROOT);
 		if (value.equals("true")) return true;
 		if (value.equals("false")) return false;
 		return defaultValue;

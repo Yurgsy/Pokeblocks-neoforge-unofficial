@@ -7,23 +7,29 @@ The original Pokeblocks changelog is in `archive/docs/CHANGELOG-pokeblocks.md`.
 ## [Unreleased]
 
 ### Added
-- `[resourcepack] self_host_port` in `config.toml`: a fixed port for the self-hosted pack server, so
-  public servers can forward it. The default `0` still picks any free port.
+- `[resourcepack] self_host_port` in `config.toml`: a fixed port for the self-hosted pack server, `0` still picks any free port.
+- Resource packs can override `loot_groups.json` too (a pack's group replaces the one with the same name)
 
 ### Changed
-- `kick_on_decline` now defaults to `false`: players who decline the server pack, or whose download
-  fails, keep playing (custom plushes show as the placeholder for them). Existing `config.toml` files
-  keep the value they have.
+- `kick_on_decline` now defaults to `false`
+- Config entries with a mistyped flag are skipped with a warning instead of quietly changing a different variant; `/yup give` rejects unknown flags
+- A broken config file keeps its previous values on reload (bundled default on server start), and the log says why
+- Reload commands list config problems in chat (skipped entries, unusable files), up to 10 lines
+- All reload commands reload every config file and re-send the server pack when tooltip values changed
+- `/yup recreate_weights` backs up the old file and restores the bundled default
+- Tooltip rarity honors `ignored_rarity_flags.json`, like loot does
 
 ### Fixed
-- Worlds opened to LAN advertise the host's LAN address for the resource pack instead of `127.0.0.1`,
-  so LAN guests can download it.
-- The self-hosted pack server stops when the server stops, including when you leave a singleplayer
-  world. In plain singleplayer it only listens on this computer.
-- Rebuilding the server pack no longer deletes the served zip first, so downloads and joins during a
-  rebuild still get a pack.
-- NeoForge: landing on a placed plush no longer logs "Could not spawn particle effect" errors, and
-  shows the plush's own particles.
+- Worlds opened to LAN advertise the host's LAN address for the resource pack instead of `127.0.0.1`
+- The self-hosted pack server terminates properly
+- Changed process of pack rebuild on server to avoid gap in any files served.
+- NeoForge: stomping a plushie no longer crashes your game
+- Weight `0` in `rarity_weights.json` keeps that tier out of loot, as the file says
+- Config sync no longer adds a duplicate bundled entry when yours lists the flags in another order
+- Config parsing works on Turkish/Azeri system languages
+- `config.toml`: `#` inside quoted values, comment lines inside lists, out-of-range `drop_chance`, case of file names in `frozen_files`/`show_files`/`hide_files`
+- One failing step at server start no longer skips the rest
+- Singleplayer and LAN hosts use the world's own config for tooltips and loot
 
 ## [0.1.0] - 2026-12-15
 

@@ -31,7 +31,7 @@ public class PlushGiveCMD {
 	private static final SuggestionProvider<CommandSourceStack> SUGGEST_RARITY = (context, builder) -> {
 		for (PlushRarity rarity : PlushRarity.values()) {
 			if (rarity != PlushRarity.NONE) {
-				builder.suggest(rarity.name().toLowerCase());
+				builder.suggest(rarity.name().toLowerCase(Locale.ROOT));
 			}
 		}
 		return builder.buildFuture();
@@ -39,7 +39,7 @@ public class PlushGiveCMD {
 
 	private static Set<String> getAvailableFlags(CommandContext<CommandSourceStack> context) {
 		try {
-			String plush = StringArgumentType.getString(context, "plush").toLowerCase();
+			String plush = StringArgumentType.getString(context, "plush").toLowerCase(Locale.ROOT);
 			PlushData data = PlushRegistry.getPlushData(plush);
 			if (data == null) return Collections.emptySet();
 
@@ -59,7 +59,7 @@ public class PlushGiveCMD {
 		Set<String> used = new HashSet<>();
 		for (String name : argNames) {
 			try {
-				used.add(StringArgumentType.getString(context, name).toLowerCase());
+				used.add(StringArgumentType.getString(context, name).toLowerCase(Locale.ROOT));
 			} catch (Exception ignored) {
 			}
 		}
@@ -181,14 +181,14 @@ public class PlushGiveCMD {
 	private static int executeRarity(CommandContext<CommandSourceStack> context) {
 		try {
 			ServerPlayer player = EntityArgument.getPlayer(context, "player");
-			String rarityStr = StringArgumentType.getString(context, "rarity").toUpperCase();
+			String rarityStr = StringArgumentType.getString(context, "rarity").toUpperCase(Locale.ROOT);
 			CommandSourceStack source = context.getSource();
 
 			PlushRarity targetRarity;
 			try {
 				targetRarity = PlushRarity.valueOf(rarityStr);
 			} catch (IllegalArgumentException e) {
-				source.sendFailure(Component.literal("Unknown rarity: " + rarityStr.toLowerCase()));
+				source.sendFailure(Component.literal("Unknown rarity: " + rarityStr.toLowerCase(Locale.ROOT)));
 				return 0;
 			}
 
@@ -298,16 +298,15 @@ public class PlushGiveCMD {
 	private static int executeWithFlags(CommandContext<CommandSourceStack> context, String... argNames) {
 		Set<ModelFlag> flags = EnumSet.noneOf(ModelFlag.class);
 		for (String argName : argNames) {
-			try {
-				String value = StringArgumentType.getString(context, argName).toLowerCase();
-				for (ModelFlag flag : ModelFlag.values()) {
-					if (flag.getTagName().equals(value)) {
-						flags.add(flag);
-						break;
-					}
-				}
-			} catch (Exception ignored) {
+			String value = StringArgumentType.getString(context, argName).toLowerCase(Locale.ROOT);
+			ModelFlag flag = ModelFlag.fromTagName(value);
+			if (flag == null) {
+				// A mistyped flag must not quietly give a different variant.
+				context.getSource().sendFailure(Component.literal("Unknown flag '" + value + "'. Flags: "
+						+ ModelFlag.allTagNames()));
+				return 0;
 			}
+			flags.add(flag);
 		}
 		return givePlush(context, flags);
 	}
@@ -315,7 +314,7 @@ public class PlushGiveCMD {
 	private static int givePlush(CommandContext<CommandSourceStack> context, Set<ModelFlag> activeFlags) {
 		try {
 			ServerPlayer player = EntityArgument.getPlayer(context, "player");
-			String plush = StringArgumentType.getString(context, "plush").toLowerCase();
+			String plush = StringArgumentType.getString(context, "plush").toLowerCase(Locale.ROOT);
 			CommandSourceStack source = context.getSource();
 
 			if (!PlushRegistry.isRegistered(plush)) {

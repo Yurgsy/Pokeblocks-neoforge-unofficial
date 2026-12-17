@@ -356,7 +356,7 @@ public class PlushItem extends BlockItem implements GeoItem, Equipable, Projecti
 		String[] words = s.split(" ");
 		for (int i = 0; i < words.length; i++) {
 			if (!words[i].isEmpty()) {
-				words[i] = words[i].substring(0, 1).toUpperCase() + words[i].substring(1);
+				words[i] = words[i].substring(0, 1).toUpperCase(Locale.ROOT) + words[i].substring(1);
 			}
 		}
 		return String.join(" ", words);
