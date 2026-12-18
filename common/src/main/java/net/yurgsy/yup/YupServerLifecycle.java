@@ -25,6 +25,10 @@ public final class YupServerLifecycle {
 
     /** The running server once started, else null. Set on start, cleared when it stops. */
     private static volatile MinecraftServer currentServer;
+    /** The game directory, set at mod init. */
+    private static volatile Path gameDir;
+    /** Whether the config was loaded for the server that is starting; cleared when it stops. */
+    private static volatile boolean configsLoaded;
 
     private YupServerLifecycle() {}
 
@@ -33,16 +37,39 @@ public final class YupServerLifecycle {
         return currentServer;
     }
 
+    /** Records the game directory at mod init; the server's config lives under it. */
+    public static void init(Path gameDir) {
+        YupServerLifecycle.gameDir = gameDir;
+    }
+
     /**
-     * Loads the config and builds the served pack. Each step runs on its own, so a failure in one is
-     * logged and the rest still load.
+     * Called right before the server's data (loot tables included) is loaded: on server start, and
+     * when the create-world screen loads the datapacks. Loads the config first, so loot tables are
+     * built with the admin's {@code config.toml} and {@code loot_groups.json} instead of the bundled
+     * defaults. A {@code /reload} on a running server keeps the loaded config; the reload commands
+     * re-read it.
+     */
+    public static void onDataLoading() {
+        Path dir = gameDir;
+        if (currentServer != null || dir == null) return;
+        loadConfigs(dir);
+    }
+
+    /**
+     * Loads the config (unless {@link #onDataLoading} already did for this start) and builds the
+     * served pack. Each step runs on its own, so a failure in one is logged and the rest still load.
      */
     public static void onServerAboutToStart(MinecraftServer server) {
         Path serverDir = server.getServerDirectory();
+        if (!configsLoaded) loadConfigs(serverDir);
 
-        // Clear any loot pool cached from a previous server session so it is rebuilt with this
-        // server's config and plushes.
-        step("reset the loot cache", Yup::invalidateLootMap);
+        step("build the custom resource pack", () -> CustomPackManager.buildAndCache(server));
+        // Loot candidates are rolled from the plush registry; drop anything cached before the build.
+        step("reset the loot caches", Yup::invalidateLootCaches);
+    }
+
+    /** Reads {@code config.toml} and every JSON config file from {@code <dir>/config/yup/}. */
+    private static synchronized void loadConfigs(Path serverDir) {
         step("load config.toml", () -> YupConfig.initialize(serverDir));
         step("create the custom pack folders", () -> {
             Path customDir = serverDir.resolve("config").resolve("yup")
@@ -70,10 +97,9 @@ public final class YupServerLifecycle {
         step("load plush_descriptions.json", () -> PlushDescriptionOverrides.initialize(serverDir));
         step("load rarity_weights.json", () -> RarityWeightConfig.initialize(serverDir));
         step("load loot_groups.json", () -> LootGroupConfig.initialize(serverDir));
-
-        // MUST run before resource loading so that custom-pack plushes are in PlushRegistry when
-        // the loot tables load.
-        step("build the custom resource pack", () -> CustomPackManager.buildAndCache(server));
+        // Drop what a previous server session cached, so it is rebuilt with this config.
+        step("reset the loot caches", Yup::invalidateLootCaches);
+        configsLoaded = true;
     }
 
     public static void onServerStarted(MinecraftServer server) {
@@ -88,6 +114,7 @@ public final class YupServerLifecycle {
         ResourcePackServer.stop();
         ServerPackSync.reset();
         currentServer = null;
+        configsLoaded = false;
     }
 
     /**
@@ -108,12 +135,13 @@ public final class YupServerLifecycle {
             problems.addAll(file.problems());
         }
 
-        Yup.invalidateLootMap();
+        Yup.invalidateLootCaches();
 
         // The served pack embeds the exported values (server_overrides.json) and its fingerprint hashes
         // them, so this is a no-op when nothing clients see changed.
         String shaBefore = CustomPackManager.getCachedSha();
         CustomPackManager.buildAndCache(server);
+        Yup.invalidateLootCaches();
         if (CustomPackManager.hasPack() && !Objects.equals(shaBefore, CustomPackManager.getCachedSha())) {
             ServerPackSync.renegotiateAll(server);
         }

@@ -45,6 +45,7 @@ public final class YupFabric implements ModInitializer {
 				(player, data) -> ServerPlayNetworking.send(player, new CompendiumSyncPayloads.ProgressPayload(data)));
 
 		YupConfig.initialize(FabricLoader.getInstance().getGameDir());
+		YupServerLifecycle.init(FabricLoader.getInstance().getGameDir());
 		CustomPackManager.registerCustomAssets(FabricLoader.getInstance().getGameDir());
 
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {

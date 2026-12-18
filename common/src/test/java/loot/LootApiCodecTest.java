@@ -45,8 +45,9 @@ class LootApiCodecTest {
 	void randomPlushRoundTripsAllParameters() {
 		RandomPlushFunction parsed = parse(RandomPlushFunction.CODEC.codec(), """
 				{ "function": "yup:random_plush", "rarity": "Rare", "group": "archaeology:common",
-				  "plush": ["applin", "luvdisc"], "shiny_chance": 0.25 }
+				  "plush": ["applin", "luvdisc"], "shiny_chance": 0.25, "decoratives": true }
 				""");
+		assertTrue(parsed.decoratives());
 		assertEquals(Optional.of(PlushRarity.RARE), parsed.rarity());
 		assertEquals(Optional.of("archaeology:common"), parsed.group());
 		assertEquals(List.of("applin", "luvdisc"), parsed.plush());
@@ -57,6 +58,7 @@ class LootApiCodecTest {
 		assertEquals(parsed.group(), again.group());
 		assertEquals(parsed.plush(), again.plush());
 		assertEquals(parsed.shinyChance(), again.shinyChance(), 0.0f);
+		assertEquals(parsed.decoratives(), again.decoratives());
 	}
 
 	@Test
@@ -66,6 +68,7 @@ class LootApiCodecTest {
 		assertTrue(parsed.group().isEmpty());
 		assertTrue(parsed.plush().isEmpty());
 		assertEquals(0f, parsed.shinyChance(), 0.0f);
+		assertFalse(parsed.decoratives());
 
 		JsonElement encoded = RandomPlushFunction.CODEC.codec().encodeStart(JsonOps.INSTANCE, parsed).getOrThrow();
 		assertFalse(encoded.getAsJsonObject().has("rarity"), "unset optionals must not be written: " + encoded);

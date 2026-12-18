@@ -77,14 +77,15 @@ All parameters are optional:
 
 | Parameter | Type | Meaning |
 |-----------|------|---------|
-| *(none)* | | A rarity-weighted random plush from the **default pool**, the same distribution the mod injects into chests (`[loot] excluded_flags` / `excluded_plushes`, `none`-tier plushes and plushes routed to a `loot_groups.json` group are all left out). |
+| *(none)* | | A rarity-weighted random plush from the **default pool** (`[loot] excluded_flags` / `excluded_plushes`, `none`-tier plushes and plushes routed to a `loot_groups.json` group are all left out). |
+| `decoratives` | boolean | Also roll the decorative blocks of the same pool (shiny or gigantic baskets, heads, fishbowls, …), weighted by their rarity. A decorative pick replaces the stack. With this set, the roll is exactly what the mod puts in chests. Default `false`. |
 | `rarity` | string | Restrict to one resolved tier: `common`, `uncommon`, `rare`, `epic`, `legendary`, `shiny`, `gigantic`. Applied after the other filters. |
 | `group` | string | Roll from that `loot_groups.json` group's pool instead of the default pool. A tiered group's pools are named `group:tier` (e.g. `archaeology:common`). |
 | `plush` | list of strings | Roll only among these plush ids (every eligible variant of each, still rarity-weighted). Replaces `group`: listed plushes are reached wherever they are routed. Unknown ids are ignored. |
 | `shiny_chance` | number 0–1 | After the pick, an independent chance to upgrade it to its shiny counterpart, but only if that plush actually ships a shiny texture for that flag set and the shiny variant is itself allowed in loot. Default `0`. |
 | `conditions` | list | Standard loot conditions, as on every vanilla function. |
 
-Every combination respects the server's exclusions (`[loot] excluded_flags` and `excluded_plushes`). A parameter set that leaves nothing to roll (unknown group, excluded-only list) leaves the stack unchanged and logs one warning for that function.
+Every combination respects the server's exclusions (`[loot] excluded_flags` and `excluded_plushes`). The roll reads the current config each time, so `/yup` reload commands reach it at once. A parameter set that leaves nothing to roll (unknown group, excluded-only list) drops nothing and logs one warning for that function.
 
 ### Example: a structure chest table
 
@@ -219,7 +220,7 @@ If you only want the mod's normal plush pool to appear in **more loot tables** (
 - **`config.toml` → `[loot] loot_tables`** adds tables to the default injection (globs with `*` are allowed, e.g. `somemod:chests/*`). `drop_chance` is the per-table chance that a plush drops at all.
 - **`loot_groups.json`** routes chosen plushes (listed under a group's `"plushes"`) into their own pool that is injected **only** into the tables listed for that group, with an optional per-group `drop_chance`, and removes them from the default pool. Tiered groups let rarer plushes appear only in richer tables.
 
-Both are server-side admin config in `config/yup/`, hot-reloadable with `/yup config sync`; see [Configuration](Configuration) for the file formats. Group names defined there are what `random_plush`'s `group` parameter accepts, so the two routes compose: a datapack can roll "one plush from the archaeology pool" into its own chest.
+Both are server-side admin config in `config/yup/`; see [Configuration](Configuration) for the file formats. Each injected pool is a `yup:plush` entry with `yup:random_plush` (`group` set for a loot group, `decoratives: true`), so what drops follows `/yup` reload commands at once. Which tables get a pool and the drop chances are set when the loot tables load: `loot_groups.json` changes to those apply after `/reload`, `config.toml` changes after a restart. Group names defined there are what `random_plush`'s `group` parameter accepts, so the two routes compose: a datapack can roll "one plush from the archaeology pool" into its own chest.
 
 ---
 
@@ -230,7 +231,9 @@ All paths are under `common/src/main/java/net/yurgsy/yup/`.
 - `item/loot/RandomPlushFunction.java`: the loot function.
 - `item/loot/PlushItemPredicate.java`: the item sub-predicate.
 - `item/loot/YupLootRegistry.java`: registers `yup:random_plush` and `yup:plush`.
-- `item/loot/PlushLootCandidates.java`: the single eligible-plush list shared by chest injection and the functions (this is where exclusions apply).
+- `item/loot/LootInjector.java`: the pools added to chest tables.
+- `item/loot/PlushLootCandidates.java`: the eligible-plush list the function rolls from (this is where exclusions apply), cached until a reload.
+- `item/loot/DecorativeLootCandidates.java`: the same for decorative blocks.
 - `item/loot/PlushLootRolls.java`: the selection and shiny-upgrade rules.
 - `item/YupItemData.java`: the canonical component writer/reader and the bare-plush warning.
 - Tests: `common/src/test/java/loot/`.

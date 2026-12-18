@@ -247,8 +247,8 @@ A resource pack's `yup/config/loot_groups.json` replaces groups with the same na
   still load. An entry with a mistyped flag is skipped rather than read without the flag, so a typo
   can't quietly change a different variant.
 - **A broken file** (not valid JSON, or the wrong shape, such as an object where an array belongs):
-  on a reload the values loaded before stay in effect and the reload command reports it; on server
-  start the bundled default is used until it is fixed. Either way the log says why.
+  on a reload the values loaded before stay in effect; on server start the bundled default is used
+  until it is fixed. Either way the log says why, and reload commands list the problems in chat.
 - `merge` mode also detects invalid JSON, logs an error and leaves the file untouched (reported as
   skipped) rather than corrupting it. Fix the JSON or delete the file to regenerate the default.
 - Ids, flags, rarities and file names in these files are case-insensitive.
@@ -271,8 +271,9 @@ files are still respected.
 
 - **`/yup config status`** is a dry run. It shows the current auto-update mode (green normally,
   yellow when `off`) and previews what would change.
-- **`/yup config sync`** applies pending changes and then hot-reloads every config cache and
-  invalidates the loot map — **no server restart required.**
+- **`/yup config sync`** applies pending changes and then hot-reloads every config file. Loot rolls
+  use the new values at once; changes to a loot group's `loot_tables` or a `drop_chance` apply after
+  `/reload`. **No server restart required.**
 
 To edit a hidden file, add it to `show_files` so it gets written to the folder, then run a sync (or
 restart) to have it created.

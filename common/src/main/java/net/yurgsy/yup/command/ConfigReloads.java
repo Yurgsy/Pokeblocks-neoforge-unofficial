@@ -21,8 +21,9 @@ final class ConfigReloads {
 	 */
 	static int reloadAndReport(CommandSourceStack source, String what) {
 		YupServerLifecycle.ReloadResult result = YupServerLifecycle.reloadConfigs(source.getServer());
-		source.sendSuccess(() -> Component.literal("Reloaded " + what + ". Loot chests use the new values "
-				+ "after /reload."), true);
+		source.sendSuccess(() -> Component.literal("Reloaded " + what + "."), true);
+		hint(source, "Loot rolls use the new values now. Changes to a loot group's loot_tables or a "
+				+ "drop_chance apply after /reload.");
 
 		int unusable = result.unusableFiles();
 		if (unusable > 0) {

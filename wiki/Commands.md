@@ -126,9 +126,12 @@ All four reload every JSON config file together (`plush_rarity.json`, `ignored_r
 `rarity_acquisition_divisors.json`, `plush_names.json`, `plush_descriptions.json`,
 `rarity_weights.json`, `loot_groups.json`) so the loot and tooltip caches stay consistent. They also
 rebuild the served resource pack and re-send it to connected players when the values clients see
-changed. A file that can't be used (for example broken JSON) keeps its previous values; the command
-then reports a failure and the log names the file and the reason. Loot chests use the new values after
-`/reload`.
+changed. A file that can't be used (for example broken JSON) keeps its previous values. Problems
+(skipped entries, unusable files) are listed in chat, up to 10 lines, and in the server log.
+
+Loot rolls use the new values at once: which plush or decorative a chest gives is decided when the
+chest is opened. Which loot tables get a pool (a group's `loot_tables`) and the drop chances are set
+when the loot tables load, so changes to those apply after `/reload`.
 
 ```text
 # Hot-reload config-backed data without a restart
@@ -142,10 +145,10 @@ then reports a failure and the log names the file and the reason. Loot chests us
 
 ### `/yup intable <loot_table> <search_string>` (op level 2)
 
-`<loot_table>` is a resource location suggested from the server's reloadable loot-table registry (substring match anywhere in the id). `<search_string>` is a greedy string. The command searches the codec-serialized vanilla / datapack pools **and** YUP-injected loot entries for the string, then prints clickable chat results:
+`<loot_table>` is a resource location suggested from the server's reloadable loot-table registry (substring match anywhere in the id). `<search_string>` is a greedy string. The command searches the table's entries for the string. For every `yup:random_plush` entry (the pools YUP injects and any datapack's), it searches what that entry can roll under the current config, matching the item id, plush or decorative id and flags. It prints clickable chat results:
 
 - **Vanilla entries** suggest a `/give @s <name>` command.
-- **YUP entries** run the matching give command (`/yup give` or `/yup decorativegive`).
+- **YUP rolls** run the matching give command (`/yup give` or `/yup decorativegive`).
 
 It returns the number of matches found.
 
@@ -164,7 +167,7 @@ Runs a forced sync **preview** (nothing is applied). It prints the current `auto
 
 ### `/yup config sync`
 
-Applies a forced sync, then reloads every config-backed cache — plush rarity overrides / ignored flags / acquisition divisors, plush name / description overrides, rarity weights, and loot groups — and invalidates the loot map, so changes take effect without a restart. Frozen files are respected; it reports the applied `+new` / `~changed` / overwritten / skipped files.
+Applies a forced sync, then reloads every config-backed cache — plush rarity overrides / ignored flags / acquisition divisors, plush name / description overrides, rarity weights, and loot groups — like the reload commands above, so changes take effect without a restart. Frozen files are respected; it reports the applied `+new` / `~changed` / overwritten / skipped files.
 
 ```text
 # Preview vs apply config sync (works even with auto_update_configs off)

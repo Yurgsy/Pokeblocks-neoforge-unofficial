@@ -5,6 +5,7 @@ import net.yurgsy.yup.item.PlushRarityAcquisitionDivisors;
 import net.yurgsy.yup.item.PlushRarityIgnoredFlags;
 import net.yurgsy.yup.item.PlushRarityOverrides;
 import net.yurgsy.yup.item.loot.LootGroupConfig;
+import net.yurgsy.yup.item.loot.PlushLootCandidates;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.Bootstrap;
 
@@ -67,6 +68,8 @@ final class LootTestSupport {
 		PlushRarityAcquisitionDivisors.initialize(serverDir);
 		LootGroupConfig.initialize(serverDir);
 		YupConfig.initialize(serverDir);
+		// Another test may have filled the candidate cache under a different config.
+		PlushLootCandidates.invalidate();
 		ready = true;
 	}
 }

@@ -7,35 +7,40 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.JsonOps;
-import net.yurgsy.yup.Yup;
-import net.yurgsy.yup.item.loot.LootTableItemMap;
+import net.yurgsy.yup.item.custom.PlushItem;
+import net.yurgsy.yup.item.loot.DecorativeLootCandidates;
+import net.yurgsy.yup.item.loot.LootGroup;
+import net.yurgsy.yup.item.loot.LootGroupConfig;
+import net.yurgsy.yup.item.loot.LootInjector;
+import net.yurgsy.yup.item.loot.PlushLootCandidates.DecorativeCandidate;
+import net.yurgsy.yup.item.loot.PlushLootCandidates.LootCandidate;
+import net.yurgsy.yup.item.loot.RandomPlushFunction;
 import net.yurgsy.yup.plush.ModelFlag;
-import net.yurgsy.yup.plush.PlushVariant;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.ResourceLocationArgument;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.Set;
 
 public class IntableSearchCMD {
+
+	private static final String RANDOM_PLUSH = "yup:random_plush";
 
 	/**
 	 * Suggests loot table IDs from the reloadable server registries, filtered by what has
@@ -104,19 +109,15 @@ public class IntableSearchCMD {
 	}
 
 	/**
-	 * Searches a loot table for entries whose serialized JSON or Pokeblocks live entry list
-	 * contains the search string. Returns a list of clickable chat components.
-	 * <p>
-	 * The Pokeblocks injected pool is not reliably reproduced when the table is re-encoded
-	 * via {@code LootTable.DIRECT_CODEC}, so those entries are searched directly from
-	 * {@link Yup#getLootEntriesFor(ResourceLocation)}, which returns exactly the
-	 * entries (default pool plus any matching loot group) that can drop from this table.
+	 * Searches a loot table for entries whose serialized JSON contains the search string, and for
+	 * plushes and decoratives that its {@code yup:random_plush} entries (the mod's injected pools and
+	 * any datapack's) can roll under the current config. Returns a list of clickable chat components.
 	 */
 	private static List<Component> searchLootTable(LootTable table, ResourceLocation tableId, String searchString, MinecraftServer server) {
 		List<Component> results = new ArrayList<>();
 		Set<String> seen = new HashSet<>();
+		List<RandomPlushFunction> rollers = new ArrayList<>();
 
-		// Search the codec-serialized loot table JSON (covers vanilla and datapack entries)
 		var ops = server.reloadableRegistries().get().createSerializationContext(JsonOps.INSTANCE);
 		JsonElement encoded = LootTable.DIRECT_CODEC.encodeStart(ops, table).result().orElse(null);
 		if (encoded != null && encoded.isJsonObject()) {
@@ -124,69 +125,78 @@ public class IntableSearchCMD {
 			if (pools != null) {
 				for (JsonElement poolEl : pools) {
 					if (!poolEl.isJsonObject()) continue;
-					JsonArray entries = poolEl.getAsJsonObject().getAsJsonArray("entries");
-					if (entries == null) continue;
-
-					for (JsonElement entryEl : entries) {
-						if (!entryEl.isJsonObject()) continue;
-						JsonObject entry = entryEl.getAsJsonObject();
-
-						if (entry.toString().toLowerCase(Locale.ROOT).contains(searchString)) {
-							String name = entry.has("name") ? entry.get("name").getAsString() : entry.toString();
-							if (seen.add(name)) {
-								results.add(buildVanillaResult(name));
-							}
-						}
-					}
+					searchEntries(poolEl.getAsJsonObject().getAsJsonArray("entries"), searchString, ops,
+							results, seen, rollers);
 				}
+			}
+		} else {
+			// The table couldn't be encoded (e.g. another mod's entry has no codec): fall back to the
+			// pools this mod injects, from the current config.
+			if (LootInjector.matchesDefaultTables(tableId)) rollers.add(RandomPlushFunction.forPool(Optional.empty()));
+			for (LootGroup group : LootGroupConfig.getGroups()) {
+				if (group.matchesTable(tableId)) rollers.add(RandomPlushFunction.forPool(Optional.of(group.name())));
 			}
 		}
 
-		// Directly search Pokeblocks loot entries (bypasses codec re-encoding).
-		// getLootEntriesFor resolves the default pool plus any loot group that targets this table.
-		List<LootTableItemMap.LootEntry> injectable = Yup.getLootEntriesFor(tableId);
-		if (!injectable.isEmpty()) {
-			for (LootTableItemMap.LootEntry pbEntry : injectable) {
-				ResourceLocation itemKey = BuiltInRegistries.ITEM.getKey(pbEntry.stack().getItem());
-				String itemId = itemKey != null ? itemKey.toString() : "";
-
-				String searchable = itemId;
-				var blockEntityData = pbEntry.stack().get(DataComponents.BLOCK_ENTITY_DATA);
-				if (blockEntityData != null) {
-					searchable = buildSearchableString(itemId, blockEntityData.copyTag());
+		for (RandomPlushFunction roller : rollers) {
+			for (LootCandidate candidate : roller.candidates()) {
+				boolean decorative = candidate instanceof DecorativeCandidate;
+				StringBuilder searchable = new StringBuilder(decorative ? "yup:" : "yup:plush ").append(candidate.id());
+				StringBuilder giveCommand = new StringBuilder(decorative ? "/yup decorativegive @s " : "/yup give @s ")
+						.append(candidate.id());
+				for (ModelFlag flag : ModelFlag.values()) {
+					if (!candidate.flags().contains(flag)) continue;
+					searchable.append(' ').append(flag.getTagName());
+					giveCommand.append(' ').append(flag.getTagName());
 				}
-
-				if (searchable.contains(searchString)) {
-					String giveCommand = buildGiveCommand(pbEntry);
-					if (giveCommand != null && seen.add(giveCommand)) {
-						results.add(buildYupResult(pbEntry, giveCommand));
-					}
+				if (!searchable.toString().toLowerCase(Locale.ROOT).contains(searchString)) continue;
+				if (seen.add(giveCommand.toString())) {
+					results.add(buildYupResult(displayName(candidate), giveCommand.toString()));
 				}
 			}
 		}
-
 		return results;
 	}
 
 	/**
-	 * Builds a searchable string from an item's registry ID and its block entity data tag.
-	 * <p>
-	 * String values are included verbatim. Boolean (byte) values contribute their <em>key name</em>
-	 * only when the value is {@code true} — this prevents false-positives such as matching
-	 * "gigantic" on items that store {@code gigantic:0b} in their tag but are not actually gigantic.
+	 * Adds the entries (and nested children) that contain the search string, and collects the
+	 * {@code yup:random_plush} functions, whose rolls are listed separately.
 	 */
-	private static String buildSearchableString(String itemId, CompoundTag tag) {
-		StringBuilder sb = new StringBuilder(itemId);
-		for (String key : tag.getAllKeys()) {
-			if (tag.contains(key, Tag.TAG_STRING)) {
-				sb.append(" ").append(tag.getString(key));
-			} else if (tag.contains(key, Tag.TAG_BYTE)) {
-				if (tag.getBoolean(key)) {
-					sb.append(" ").append(key);
-				}
+	private static void searchEntries(JsonArray entries, String searchString, DynamicOps<JsonElement> ops,
+			List<Component> results, Set<String> seen, List<RandomPlushFunction> rollers) {
+		if (entries == null) return;
+		for (JsonElement entryEl : entries) {
+			if (!entryEl.isJsonObject()) continue;
+			JsonObject entry = entryEl.getAsJsonObject();
+			searchEntries(entry.getAsJsonArray("children"), searchString, ops, results, seen, rollers);
+
+			boolean rolled = collectRandomPlush(entry.getAsJsonArray("functions"), ops, rollers);
+			if (!rolled && entry.has("name") && entry.toString().toLowerCase(Locale.ROOT).contains(searchString)) {
+				String name = entry.get("name").getAsString();
+				if (seen.add(name)) results.add(buildVanillaResult(name));
 			}
 		}
-		return sb.toString().toLowerCase(Locale.ROOT);
+	}
+
+	/** Adds the entry's {@code yup:random_plush} functions to {@code rollers}; true if it had any. */
+	private static boolean collectRandomPlush(JsonArray functions, DynamicOps<JsonElement> ops,
+			List<RandomPlushFunction> rollers) {
+		if (functions == null) return false;
+		boolean found = false;
+		for (JsonElement fn : functions) {
+			if (!fn.isJsonObject() || !fn.getAsJsonObject().has("function")) continue;
+			if (!RANDOM_PLUSH.equals(fn.getAsJsonObject().get("function").getAsString())) continue;
+			found = true;
+			RandomPlushFunction.CODEC.codec().parse(ops, fn).result().ifPresent(rollers::add);
+		}
+		return found;
+	}
+
+	private static String displayName(LootCandidate candidate) {
+		ItemStack stack = candidate instanceof DecorativeCandidate decorative
+				? DecorativeLootCandidates.createStack(decorative)
+				: PlushItem.createPlush(candidate.id(), candidate.flags().toArray(ModelFlag[]::new));
+		return stack.isEmpty() ? candidate.id() : stack.getHoverName().getString();
 	}
 
 	/**
@@ -202,59 +212,12 @@ public class IntableSearchCMD {
 				);
 	}
 
-	/**
-	 * Builds a clickable chat component for a Pokeblocks loot entry.
-	 * Shows the item's full display name and runs the give command immediately on click.
-	 */
-	private static Component buildYupResult(LootTableItemMap.LootEntry entry, String giveCommand) {
-		String displayName = entry.stack().getHoverName().getString();
-		MutableComponent text = Component.literal("§7- §f" + displayName);
-		return text.withStyle(style -> style
+	/** Builds a clickable chat component for a YUP roll that runs its give command on click. */
+	private static Component buildYupResult(String displayName, String giveCommand) {
+		return Component.literal("§7- §f" + displayName).withStyle(style -> style
 				.withClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND, giveCommand))
 				.withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
 						Component.literal("Click to give to yourself\n§7" + giveCommand)))
 		);
-	}
-
-	/**
-	 * Constructs the appropriate Pokeblocks give command for the given loot entry.
-	 * <ul>
-	 *   <li>Pokedolls  → {@code /yup give @s <plush> [flags...]}</li>
-	 *   <li>Decoratives → {@code /yup decorativegive @s <id> [flags...]}</li>
-	 * </ul>
-	 */
-	private static String buildGiveCommand(LootTableItemMap.LootEntry entry) {
-		ResourceLocation itemKey = BuiltInRegistries.ITEM.getKey(entry.stack().getItem());
-		if (itemKey == null) return null;
-
-		var blockEntityData = entry.stack().get(DataComponents.BLOCK_ENTITY_DATA);
-		if (blockEntityData == null) return null;
-
-		CompoundTag tag = blockEntityData.copyTag();
-		String itemId = itemKey.toString();
-
-		if ("yup:plush".equals(itemId)) {
-			PlushVariant variant = PlushVariant.readFrom(tag);
-			StringBuilder cmd = new StringBuilder("/yup give @s ").append(variant.id());
-			for (ModelFlag flag : variant.flags()) {
-				cmd.append(" ").append(flag.getTagName());
-			}
-			return cmd.toString();
-
-		} else {
-			// Decorative item — extract local ID from block entity "id" field
-			// e.g. "yup:applin_basket" → "applin_basket"
-			String blockEntityId = tag.getString("id");
-			String localId = blockEntityId.contains(":")
-					? blockEntityId.substring(blockEntityId.indexOf(':') + 1)
-					: blockEntityId;
-			StringBuilder cmd = new StringBuilder("/yup decorativegive @s ").append(localId);
-			for (ModelFlag flag : ModelFlag.values()) {
-				if (tag.contains(flag.getTagName()) && tag.getBoolean(flag.getTagName())) {
-					cmd.append(" ").append(flag.getTagName());
-				}
-			}
-			return cmd.toString();
-		}
 	}
 }

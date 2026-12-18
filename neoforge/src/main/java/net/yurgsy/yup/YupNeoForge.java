@@ -65,6 +65,7 @@ public final class YupNeoForge {
 		Yup.doRegistrations();
 
 		YupConfig.initialize(FMLPaths.GAMEDIR.get());
+		YupServerLifecycle.init(FMLPaths.GAMEDIR.get());
 		CustomPackManager.registerCustomAssets(FMLPaths.GAMEDIR.get());
 
 		// Deferred to common setup: the dispenser registry is not thread-safe and the doll item

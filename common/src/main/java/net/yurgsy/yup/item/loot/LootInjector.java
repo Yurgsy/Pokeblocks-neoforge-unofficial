@@ -1,75 +1,59 @@
 package net.yurgsy.yup.item.loot;
 
-import net.yurgsy.yup.Yup;
 import net.yurgsy.yup.config.YupConfig;
-import net.minecraft.core.component.DataComponents;
+import net.yurgsy.yup.registry.ItemRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.storage.loot.LootPool;
 import net.minecraft.world.level.storage.loot.entries.LootItem;
-import net.minecraft.world.level.storage.loot.entries.LootPoolSingletonContainer;
-import net.minecraft.world.level.storage.loot.functions.SetComponentsFunction;
 import net.minecraft.world.level.storage.loot.predicates.LootItemRandomChanceCondition;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
-public class LootInjector {
+/**
+ * The pools the mod adds to loot tables. Each pool holds one {@code yup:plush} entry with
+ * {@link RandomPlushFunction#forPool}, so which plush or decorative comes out is decided when the
+ * loot is rolled, from the current config. Which tables get a pool and the pool's drop chance are
+ * decided when the loot tables load (server start and {@code /reload}).
+ */
+public final class LootInjector {
 
-	public static LootPool buildPool(List<LootTableItemMap.LootEntry> entries, float dropChance) {
-		if (entries == null || entries.isEmpty()) return null;
-
-		LootPool.Builder pool = LootPool.lootPool()
-				.setRolls(ConstantValue.exactly(1))
-				.when(LootItemRandomChanceCondition.randomChance(dropChance));
-
-		for (LootTableItemMap.LootEntry entry : entries) {
-			var blockEntityData = entry.stack().get(DataComponents.BLOCK_ENTITY_DATA);
-
-			LootPoolSingletonContainer.Builder<?> lootEntry = LootItem.lootTableItem(entry.stack().getItem())
-					.setWeight(entry.weight());
-
-			if (blockEntityData != null) {
-				lootEntry.apply(SetComponentsFunction.setComponent(
-						DataComponents.BLOCK_ENTITY_DATA,
-						blockEntityData
-				));
-			}
-
-			pool.add(lootEntry);
-		}
-
-		return pool.build();
-	}
+	private LootInjector() {}
 
 	/**
-	 * Returns every pool that should be added to the given loot table: the default global pool
-	 * if the table is one of the standard configured tables, and the pool of any named {@link LootGroup} (from {@code loot_groups.json}) whose tables
-	 * match. Each returned pool rolls independently against its own drop chance.
+	 * Every pool to add to the given loot table: the default pool if the table is one of the
+	 * {@code [loot] loot_tables} in {@code config.toml}, and the pool of every {@link LootGroup}
+	 * (from {@code loot_groups.json}) whose tables match. Each pool rolls against its own drop chance.
 	 */
 	public static List<LootPool> poolsFor(ResourceLocation tableId) {
 		List<LootPool> pools = new ArrayList<>();
-
 		if (matchesDefaultTables(tableId)) {
-			LootPool pool = Yup.getLootPool(LootTableItemMap.DEFAULT_GROUP);
-			if (pool != null) pools.add(pool);
+			pools.add(buildPool(Optional.empty(), YupConfig.getLootDropChance()));
 		}
-
 		for (LootGroup group : LootGroupConfig.getGroups()) {
 			if (group.matchesTable(tableId)) {
-				LootPool pool = Yup.getLootPool(group.name());
-				if (pool != null) pools.add(pool);
+				pools.add(buildPool(Optional.of(group.name()), group.resolveDropChance()));
 			}
 		}
-
 		return pools;
+	}
+
+	private static LootPool buildPool(Optional<String> group, float dropChance) {
+		return LootPool.lootPool()
+				.setRolls(ConstantValue.exactly(1))
+				.when(LootItemRandomChanceCondition.randomChance(dropChance))
+				.add(LootItem.lootTableItem(ItemRegistry.PLUSH_ITEM.get())
+						.apply(() -> RandomPlushFunction.forPool(group)))
+				.build();
 	}
 
 	/**
 	 * Returns true if the table is one of the standard configured loot tables (the default
-	 * global pool's targets) — i.e. an explicit entry or wildcard match in the {@code [loot]}
-	 * config. This intentionally ignores named loot groups.
+	 * pool's targets): an explicit entry or wildcard match in the {@code [loot]} config. This
+	 * intentionally ignores named loot groups.
 	 */
 	public static boolean matchesDefaultTables(ResourceLocation tableId) {
 		if (YupConfig.getLootTables().contains(tableId)) return true;

@@ -8,7 +8,6 @@ import net.yurgsy.yup.item.RarityScoreCalculator.ScoredVariant;
 import net.yurgsy.yup.item.loot.PlushLootCandidates;
 import net.yurgsy.yup.item.loot.PlushLootCandidates.PlushCandidate;
 import net.yurgsy.yup.item.loot.PlushLootRolls;
-import net.yurgsy.yup.item.loot.LootTableItemMap;
 import net.yurgsy.yup.item.loot.RandomPlushFunction;
 import net.yurgsy.yup.plush.ModelFlag;
 import net.yurgsy.yup.registry.PlushRegistry;
@@ -56,7 +55,7 @@ class RandomPlushRollTest {
 		List<PlushCandidate> candidates = PlushLootRolls.plushCandidates(Optional.empty(), Optional.empty(), List.of());
 		assertFalse(candidates.isEmpty());
 
-		// Independent re-derivation of what LootTableItemMap used to compute inline.
+		// Independent re-derivation of the eligibility rules.
 		Set<ModelFlag> excludedFlags = YupConfig.getExcludedLootFlags();
 		Map<String, Integer> expected = new HashMap<>();
 		for (ScoredVariant variant : RarityScoreCalculator.computeAllVariants(excludedFlags)) {
@@ -67,7 +66,7 @@ class RandomPlushRollTest {
 		}
 		Map<String, Integer> actual = new HashMap<>();
 		for (PlushCandidate candidate : candidates) {
-			assertEquals(LootTableItemMap.DEFAULT_GROUP, candidate.group());
+			assertEquals(PlushLootCandidates.DEFAULT_GROUP, candidate.group());
 			actual.put(candidate.plush() + candidate.flags(), candidate.weight());
 		}
 		assertEquals(expected, actual);
@@ -78,9 +77,9 @@ class RandomPlushRollTest {
 		assertTrue(candidates.stream().noneMatch(c -> c.flags().contains(ModelFlag.GIGANTIC)), "config excluded_flags apply");
 		assertTrue(candidates.stream().noneMatch(c -> c.rarity() == PlushRarity.NONE));
 
-		// And it is the same list LootTableItemMap now builds its doll entries from.
+		// And the cached list the rolls use matches a fresh computation.
 		assertEquals(candidates, PlushLootCandidates.plushes(excludedFlags).stream()
-				.filter(c -> c.group().equals(LootTableItemMap.DEFAULT_GROUP)).toList());
+				.filter(c -> c.group().equals(PlushLootCandidates.DEFAULT_GROUP)).toList());
 	}
 
 	@Test
@@ -183,7 +182,7 @@ class RandomPlushRollTest {
 
 	@Test
 	void functionLeavesOtherItemsUntouched() {
-		RandomPlushFunction function = new RandomPlushFunction(List.of(), Optional.empty(), Optional.empty(), List.of(), 0f);
+		RandomPlushFunction function = new RandomPlushFunction(List.of(), Optional.empty(), Optional.empty(), List.of(), 0f, false);
 		ItemStack stick = new ItemStack(Items.STICK, 3);
 		// No conditions, so the (null) loot context is never consulted for a non-doll stack.
 		ItemStack result = function.apply(stick, null);
